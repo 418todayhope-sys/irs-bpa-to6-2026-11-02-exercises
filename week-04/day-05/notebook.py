@@ -2,6 +2,12 @@
 # MAGIC %md
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
+# MAGIC
+# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. Installing restarts
+# MAGIC Python, so run it before the setup cell, never after your work.
+
+# COMMAND ----------
+# MAGIC %pip install shap
 
 # COMMAND ----------
 import hashlib
@@ -72,10 +78,8 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).rep
 # MAGIC it learned from, and a one-row table for the return. Read the unit it prints before you
 # MAGIC write a number: a logistic regression's pushes are in log-odds, a tree's in score.
 # MAGIC
-# MAGIC SHAP is not on the compute. Installing it restarts Python and clears your variables, so put
-# MAGIC `%pip install shap` in a cell of its own at the top of the notebook, run it first, then the setup
-# MAGIC cell and your cells. Each call prints a line that starts "Background dataset has … Subsampling to 100":
-# MAGIC it is normal.
+# MAGIC SHAP comes from the `%pip install shap` cell at the top. Each call prints a line that starts
+# MAGIC "Background dataset has … Subsampling to 100": it is normal.
 
 # COMMAND ----------
 # Given: each feature's push on one return's output, from SHAP, for a logistic regression or a tree.
@@ -84,7 +88,7 @@ import pandas as pd
 try:
     import shap
 except ImportError:
-    raise ImportError("Run `%pip install shap` in a cell of its own at the top. It restarts Python, so then "
+    raise ImportError("Run the `%pip install shap` cell at the top. It restarts Python, so then "
                       "run the setup cell and your cells again, then this one.")
 
 

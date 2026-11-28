@@ -26,7 +26,7 @@ is relative to that folder.
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.
 4. Open `week-04/day-05/notebook.py` in that folder and select the compute named in Classroom.
-   Its setup cell names the input tables, your MLflow experiment and your own output schema
+   Run its first code cell, `%pip install shap`, before anything else: it restarts Python. Its setup cell names the input tables, your MLflow experiment and your own output schema
    (only if you save tables).
 
 ## 2. Try the connection (ungraded)

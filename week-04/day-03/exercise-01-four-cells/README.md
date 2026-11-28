@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-03/exercise-01-four-cells/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-03/exercise-01-four-cells/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, or ask which environment version to use when you attach the notebook. Close them: they change nothing.
 
 **Done when:** cell 8 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 9 moves the threshold to 0.7.
 
@@ -100,8 +100,8 @@ The threshold is 0.5. A score at or above 0.5 puts the return on the list; below
 
 Six of the ten are sorted for you. Case 205, for example: score 0.997, on the list; label change: `"TP"`.
 
-1. In cell 4, type the cell of the four returns left, cases 905, 463, 37 and 471, between their quotes. The comment beside each gives its score and label.
-2. Run cell 4. It counts your four cells and prints the two sums: all four should add up to 10, and `TP + FN` to the 5 returns labelled change. If a sum does not hold, look again at cell 4.
+1. In cell 4, type the cell of the four returns left, cases 905, 463, 37 and 471, between their quotes. The comment beside each gives its score; its label is in cell 3's table.
+2. Run cell 4. It counts your four cells and prints the two sums: all four should add up to 10, and `TP + FN` to the 5 returns labelled change. If a sum does not hold, look again at cell 4. The sums catch a cell left out, not every mix-up: a false positive typed as a true negative keeps both sums. Cell 8 checks each return.
 
 Notebook cell 4:
 
@@ -111,10 +111,10 @@ my_cells = {
     205: "TP",  # score 0.997, label change
     224: "TP",  # score 0.983, label change
     123: "TP",  # case #123: score 0.964, label change
-    905: "",  # score 0.942, label no change
-    463: "",  # score 0.652, label no change
-    37: "",   # score 0.474, label no change
-    471: "",  # score 0.179, label change
+    905: "",  # score 0.942
+    463: "",  # score 0.652
+    37: "",   # score 0.474
+    471: "",  # score 0.178
     50: "FN",   # score 0.071, label change
     4: "TN",    # score 0.058, label no change
     11: "TN",   # score 0.000, label no change
@@ -130,7 +130,7 @@ print("Sum 2, TP + FN:", my_counts["TP"] + my_counts["FN"], "of", (ten["label"] 
 
 "The two cells whose name starts with *false* are the model's two kinds of error." (the day's reading) A true positive is a case that was worth the hours; a true negative, a return correctly left alone.
 
-1. In cell 5, between the quotes, write what each error means for an examiner, four words or more. Think of who spends hours, and who looks at the return.
+1. In cell 5, between the quotes, write what each error means for an examiner, four words or more. Think of what happens next to the return in each cell.
 2. Run cell 5. You should see your two sentences.
 
 *True* and *false* say whether the list agreed with a past examination's result. They say nothing about a taxpayer.
@@ -158,7 +158,7 @@ Notebook cell 6:
 
 ```python
 # 6. Your guess first, then the counting code on the 200 examined returns at 0.5.
-guess = None  # of the 6 returns labelled change off the list at 0.5: how many score above 0.4?
+guess = None  # a whole number from 0 to 6: of the 6 returns labelled change off the list at 0.5, how many score above 0.4?
 
 from sklearn.metrics import confusion_matrix
 assert "scores" in globals(), "Run cells 1 and 2 first."
@@ -193,7 +193,7 @@ else:
 Notebook cell 7:
 
 ```python
-# 7. The four counts of cell 6's table, by name. Type each in place of None.
+# 7. The four counts of cell 6's table. Row 1: TP, then FN. Row 2: FP, then TN. Type each in place of None.
 all_counts = {"TP": None, "FN": None, "FP": None, "TN": None}
 
 if None in all_counts.values():
@@ -215,25 +215,30 @@ print(check_now(globals()))
 
 ### Finished early?
 
-Optional: cell 8 does not check it.
+Optional: cell 8 does not check it; cell 9 says whether your answer is right.
 
-Move the threshold to 0.7. In cell 9, between the quotes, type the return of the ten that changes cell, and its new cell, such as `205 FN`. Run cell 9. You should see the ten's four counts at 0.5 and at 0.7, and your answer.
+Move the threshold to 0.7. In cell 9, between the quotes of `moved`, type the one return of the ten that moves to another cell, then its new cell, such as `999 TP`. Run cell 9. You should see the ten's four counts at 0.5 and at 0.7, and whether your answer is right.
 
 Notebook cell 9:
 
 ```python
 # 9. Optional: the ten returns at a threshold of 0.7.
-changed = ""  # the return that changes cell, and its new cell
+moved = ""  # the return that moves to another cell at 0.7, then its new cell, such as 999 TP
 
-if not changed:
-    print("Type the return that changes cell, then run this cell again.")
+if not moved:
+    print("Type the return that moves, then its new cell, then run this cell again.")
 else:
     change = ten["label"] == "change"
     for threshold in (0.5, 0.7):
         on = ten["logistic_score"] >= threshold
         counted = {"TP": (on & change).sum(), "FP": (on & ~change).sum(), "FN": (~on & change).sum(), "TN": (~on & ~change).sum()}
         print(f"At {threshold}:", {cell: int(n) for cell, n in counted.items()})
-    print("Yours:", changed)
+    def cells_at(t):  # each of the ten returns' cell at threshold t
+        return {int(c): ("T" if (s >= t) == (l == "change") else "F") + ("P" if s >= t else "N")
+                for c, s, l in zip(ten["case_id"], ten["logistic_score"], ten["label"])}
+    at_5, at_7 = cells_at(0.5), cells_at(0.7)
+    right = " ".join(f"{c} {at_7[c]}" for c in at_5 if at_5[c] != at_7[c])
+    print("Yours:", moved, "|", "right" if " ".join(moved.upper().split()) == right else "not yet: compare each score with 0.7")
 ```
 
 ### Afterwards, together

@@ -20,7 +20,12 @@ TEN = {205: (0.997, "change"), 224: (0.983, "change"), 123: (0.964, "change"), 9
 GIVEN = {205: "TP", 224: "TP", 123: "TP", 50: "FN", 4: "TN", 11: "TN"}  # cell 4 sorts these six for the learner
 START = {"ten": {str(k): list(v) for k, v in TEN.items()}, "my_cells": {str(k): GIVEN.get(k, "") for k in TEN},
          "meaning": {"FP": "", "FN": ""}, "guess": None, "all_counts": {c: None for c in CELLS},
-         "expected_all": {"TP": 34, "FP": 3, "FN": 6, "TN": 157}}
+         "expected_all": {"TP": 34, "FP": 3, "FN": 6, "TN": 157}, "missed_above_04": 3}
+# Cell 5: a word that shows the sentence says what the error costs an examiner (lower case, part of a word).
+COST_WORDS = {"FP": ("hour", "time", "wast", "effort", "spend", "spent", "work", "cost"),
+              "FN": ("miss", "nobody", "no one", "never", "not look", "unseen", "unexamined", "not examin",
+                     "stays", "overlook", "slip", "escape", "lost")}
+COST_HINT = {"FP": "whose hours go on what", "FN": "which return nobody looks at"}
 
 
 def plain(text) -> str:
@@ -61,6 +66,10 @@ def left(f: dict) -> list[str]:
     if short:
         out.append(f"Cell 5: write what {' and '.join(short)} {'mean' if len(short) > 1 else 'means'} for an examiner, "
                    "four words or more. Step 3.")
+    for c in ("FP", "FN"):
+        words = str(f["meaning"].get(c, "")).lower()
+        if c not in short and not any(w in words for w in COST_WORDS[c]):
+            out.append(f"Cell 5: say what {c} costs an examiner: {COST_HINT[c]}. Step 3.")
     guess = f.get("guess")
     if not isinstance(guess, (int, float)) or isinstance(guess, bool) or not 0 <= guess <= 6:
         out.append("Cell 6: type your guess, a whole number from 0 to 6 with no quotes, in place of None. Step 4.")
@@ -82,7 +91,8 @@ def report(f: dict) -> str:
         a = f["all_counts"]
         return (f"Done: at 0.5, the ten returns are {m['TP']} TP, {m['FP']} FP, {m['FN']} FN, {m['TN']} TN; "
                 f"the 200 examined returns are {a['TP']} TP, {a['FP']} FP, {a['FN']} FN, {a['TN']} TN. "
-                f"Your guess, written before you counted: {f['guess']} of the {a['FN']} missed scoring above 0.4.")
+                f"Your guess, written before you counted: {f['guess']} of the {a['FN']} missed scoring above 0.4"
+                + (f"; the count: {f['missed_above_04']}." if f.get("missed_above_04") is not None else "."))
     return "\n".join([f"Not yet: {len(out)} left."] + ["- " + item for item in out])
 
 
@@ -100,7 +110,9 @@ def facts_of(g: dict) -> dict:
             "meaning": dict(g["meaning"]),
             "guess": g.get("guess"),
             "all_counts": {c: number(g["all_counts"].get(c)) for c in CELLS},
-            "expected_all": expected}
+            "expected_all": expected,
+            "missed_above_04": int(((examined["label"] == "change") & (examined["logistic_score"] < 0.5)
+                                    & (examined["logistic_score"] > 0.4)).sum())}
 
 
 def in_notebook(g: dict) -> str:

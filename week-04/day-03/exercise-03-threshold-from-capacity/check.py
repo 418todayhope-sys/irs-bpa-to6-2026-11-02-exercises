@@ -74,7 +74,8 @@ def left(f: dict) -> list[str]:
     why = str(f["why"])
     if len(why.split()) < 8 or not re.search(r"\d", why):
         out.append("Cell 6: write why in one sentence of eight words or more, with the counts of cell 5. Step 5.")
-    elif str(f["missed_at_k"]) not in re.findall(r"\d+", why):
+    elif not re.search(rf"miss\w*\D{{0,30}}\b{f['missed_at_k']}\b|\b{f['missed_at_k']}\b\D{{0,30}}miss", why.lower()):
+        # the missed count beside the word "miss": the list also picks out 20, so the number alone is not enough
         out.append(f"Cell 6: say in why how many returns labelled change the list of {CAPACITY} misses (cell 5): "
                    "that count is what the decision rests on. Step 5.")
     return out
@@ -86,7 +87,7 @@ def report(f: dict) -> str:
     if not out:
         return (f"Done: a list of {f['k']} at threshold {round(float(f['threshold']), 3)}, which misses "
                 f"{f['missed_at_k']} of the 40 returns labelled change; your cost sentence decides "
-                f"{plain(f['decision'])}; {plain(f['chosen'])}. Thursday starts from both.")
+                f"{plain(f['decision'])}; {plain(f['chosen'])}.")
     return "\n".join([f"Not yet: {len(out)} left."] + ["- " + item for item in out])
 
 

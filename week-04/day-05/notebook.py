@@ -1,4 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# dependencies = [
+#   "shap",
+# ]
+# ///
 # MAGIC %md
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
@@ -7,9 +14,11 @@
 # MAGIC Python, so run it before the setup cell, never after your work.
 
 # COMMAND ----------
+
 # MAGIC %pip install shap
 
 # COMMAND ----------
+
 import hashlib
 from pathlib import Path
 
@@ -27,22 +36,42 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
        "outputs": "week-04/day-05/outputs/ beside this notebook"})
 
 # COMMAND ----------
+
+from pathlib import Path
+import json
+
+notebook_path = dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebookPath().get()
+task_root = Path("/Workspace" + notebook_path).parent
+assert (task_root / "CHALLENGE.md").is_file(), "Check the Git folder path"
+practice_result = spark.sql("SELECT 1 AS connection_check").first().asDict()
+assert practice_result == {"connection_check": 1}
+(task_root / "outputs").mkdir(exist_ok=True)
+(task_root / "outputs/connection-practice.json").write_text(
+    json.dumps(practice_result) + "\n", encoding="utf-8"
+)
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 1. Know the group's result
 # MAGIC See CHALLENGE.md, outcome 1, and rule 4.
 
 # COMMAND ----------
+
 # Your work here.
 
 # COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 2. Choose what the model may learn from
 # MAGIC See CHALLENGE.md, outcome 2, and rules 1 to 3.
 
 # COMMAND ----------
+
 # Your work here.
 
 # COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 3. Train and record two candidates
 # MAGIC See CHALLENGE.md, outcome 3, and rules 5 and 6.
@@ -50,9 +79,11 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # MAGIC `outputs/runs.csv` from the runs.
 
 # COMMAND ----------
+
 # Your work here.
 
 # COMMAND ----------
+
 # Given: write outputs/runs.csv from the runs as MLflow returns them. It keeps only the run ID, the run
 # name, the parameters and the metrics: MLflow's other columns hold your user name and notebook path,
 # and this file is pushed to your public fork.
@@ -67,14 +98,17 @@ _runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS 
 print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).replace('tags.mlflow.runName', 'run_name')}")
 
 # COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 4. Set the group's list
 # MAGIC See CHALLENGE.md, outcome 4, and rule 7.
 
 # COMMAND ----------
+
 # Your work here.
 
 # COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 5. Make the list defensible
 # MAGIC See CHALLENGE.md, outcome 5, and rules 3 and 8.
@@ -87,6 +121,7 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).rep
 # MAGIC "Background dataset has … Subsampling to 100": it is normal.
 
 # COMMAND ----------
+
 # Given: each feature's push on one return's output, from SHAP, for a logistic regression or a tree.
 import pandas as pd
 
@@ -119,9 +154,11 @@ def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame
     return table.reindex(table["push"].abs().sort_values(ascending=False).index).reset_index(drop=True)
 
 # COMMAND ----------
+
 # Your work here.
 
 # COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## 6. Two tasks: trained model or prompting; the report and the exports
 # MAGIC See CHALLENGE.md, outcome 6, and "What to submit and how it is checked".
@@ -132,4 +169,5 @@ def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame
 # MAGIC Write SUBMISSION.md beside this notebook and the exports under `OUTPUTS`, in week-04/day-05/ of your fork's Git folder.
 
 # COMMAND ----------
+
 # Your work here.

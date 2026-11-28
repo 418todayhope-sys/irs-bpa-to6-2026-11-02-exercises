@@ -15,6 +15,10 @@ is relative to that folder.
    select your personal account. Keep the `main` branch. A fork of this public repository is
    public; confirm the **Public** label. Use your own fork throughout this task, not the course
    repository, and keep it public so the assessment service can read it without an invitation.
+   **Already forked it for an earlier week?** GitHub allows one fork per account, so keep that
+   fork: open it on GitHub and choose **Sync fork → Update branch**. It then holds
+   `week-04/day-05/`. If you already have a Git folder of that fork in Databricks, use it for
+   steps 3 and 4 and click the branch name → **Pull** first.
 2. In Databricks, open your user menu → **Settings → Linked accounts → Add Git credential**.
    Select GitHub and link your own account, allowing access to your public fork. If you linked
    it for week 3's Challenge, it is already there.
@@ -65,7 +69,9 @@ descriptions in Catalog Explorer. Do not change the shared input tables.
 
 Record your runs in the experiment the setup cell names; open it from the workspace's
 **Experiments** page to see them. The notebook's given cell under heading 3 writes
-`outputs/runs.csv` from the runs, keeping only the columns the brief lists. Genie Code may help if enabled; review and check its suggestions.
+`outputs/runs.csv` from the runs, keeping only the columns the brief lists. Run it after your
+runs exist. Two warnings may show when you record a run, each with `Encountered unexpected error
+during resolving tags`. They are normal: the runs are still saved. Genie Code may help if enabled; review and check its suggestions.
 
 Edit `SUBMISSION.md` in the Databricks file editor, or write it from a notebook Python cell with
 `(task_root / "SUBMISSION.md").write_text(your_text, encoding="utf-8")`. Use the practice

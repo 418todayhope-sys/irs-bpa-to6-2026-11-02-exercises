@@ -50,10 +50,12 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 import mlflow
 
 _runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
+if _runs.empty:
+    raise RuntimeError("No runs in EXPERIMENT yet. Run your cell above that records the two candidates, then this one.")
 _keep = ["run_id", "tags.mlflow.runName"] + sorted(c for c in _runs.columns if c.startswith(("params.", "metrics.")))
 OUTPUTS.mkdir(exist_ok=True)
 _runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS / "runs.csv", index=False)
-print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep)}")
+print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).replace('tags.mlflow.runName', 'run_name')}")
 
 # COMMAND ----------
 # MAGIC %md
@@ -69,6 +71,11 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep)}")
 # MAGIC `pushes(model, X_train, X_return)` with your chosen model (or its pipeline), the training rows
 # MAGIC it learned from, and a one-row table for the return. Read the unit it prints before you
 # MAGIC write a number: a logistic regression's pushes are in log-odds, a tree's in score.
+# MAGIC
+# MAGIC SHAP is not on the compute. Installing it restarts Python and clears your variables, so put
+# MAGIC `%pip install shap` in a cell of its own at the top of the notebook, run it first, then the setup
+# MAGIC cell and your cells. Each call prints a line that starts "Background dataset has … Subsampling to 100":
+# MAGIC it is normal.
 
 # COMMAND ----------
 # Given: each feature's push on one return's output, from SHAP, for a logistic regression or a tree.
@@ -77,7 +84,8 @@ import pandas as pd
 try:
     import shap
 except ImportError:
-    raise ImportError("Run `%pip install shap` in a cell of its own, then run this cell again.")
+    raise ImportError("Run `%pip install shap` in a cell of its own at the top. It restarts Python, so then "
+                      "run the setup cell and your cells again, then this one.")
 
 
 def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame:

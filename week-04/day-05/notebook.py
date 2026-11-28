@@ -29,6 +29,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 1. Know the group's result
+# MAGIC See CHALLENGE.md, outcome 1, and rule 4.
 
 # COMMAND ----------
 # Your work here.
@@ -36,6 +37,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 2. Choose what the model may learn from
+# MAGIC See CHALLENGE.md, outcome 2, and rules 1 to 3.
 
 # COMMAND ----------
 # Your work here.
@@ -43,6 +45,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 3. Train and record two candidates
+# MAGIC See CHALLENGE.md, outcome 3, and rules 5 and 6.
 # MAGIC Record each candidate as its own run in `EXPERIMENT`. Then run the given cell after yours: it writes
 # MAGIC `outputs/runs.csv` from the runs.
 
@@ -66,6 +69,7 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).rep
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 4. Set the group's list
+# MAGIC See CHALLENGE.md, outcome 4, and rule 7.
 
 # COMMAND ----------
 # Your work here.
@@ -73,6 +77,7 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).rep
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 5. Make the list defensible
+# MAGIC See CHALLENGE.md, outcome 5, and rules 3 and 8.
 # MAGIC The given cell below shows Thursday's pushes for one return, for either model type: call
 # MAGIC `pushes(model, X_train, X_return)` with your chosen model (or its pipeline), the training rows
 # MAGIC it learned from, and a one-row table for the return. Read the unit it prints before you
@@ -119,6 +124,7 @@ def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 6. Two tasks: trained model or prompting; the report and the exports
+# MAGIC See CHALLENGE.md, outcome 6, and "What to submit and how it is checked".
 # MAGIC For each task, write your choice, your reasons and who checks the output in SUBMISSION.md:
 # MAGIC - the cover-sheet summary;
 # MAGIC - letters about paying over time, each sent to one of three teams.

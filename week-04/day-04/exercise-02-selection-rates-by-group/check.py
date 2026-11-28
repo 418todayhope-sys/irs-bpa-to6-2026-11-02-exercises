@@ -70,10 +70,14 @@ def left(f: dict) -> list[str]:
             out.append(f"Cell 4: type {name} as a division with no quotes around it, such as 3 / 50. Step 3.")
             continue
         try:
-            ok = not isinstance(typed, bool) and abs(float(typed) - rate) < 0.0006
+            off = None if isinstance(typed, bool) else abs(float(typed) - rate)
         except (TypeError, ValueError):
-            ok = False
-        if not ok:
+            off = None
+        g = f["groups"][group]
+        if off is not None and 1e-9 <= off < 0.006:  # close but not the division: a rounded rate such as 0.093
+            out.append(f"Cell 4: {name} is rounded. Type it as a division, such as {g['on_list']} / {g['returns']}. "
+                       "Step 3.")
+        elif off is None or off >= 1e-9:
             out.append(f"Cell 4: {name} is channel {group}'s returns on the list divided by its returns in "
                        "model_valid, such as 3 / 50. Step 3.")
     result = str(f["result"])

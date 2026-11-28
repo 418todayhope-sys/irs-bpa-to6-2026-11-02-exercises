@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-04/exercise-01-explain-case-123/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-04/exercise-01-explain-case-123/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them: they change nothing, and what you type in a cell is yours to write.
 
 **Done when:** cell 7 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 8 draws the chart of a return the model left off the list.
 
@@ -97,7 +97,7 @@ print("Your top three:", top_three)
 
 1. In cell 4, type `123` in place of `None`. Until you do, the cell stops with `Type the case id in place of None.`
 2. Run cell 4. You should see the chart, then the same chart as a table: a return with average values first, then the twelve features, largest push first, each with case #123's value and the training average, then case #123's output and its score.
-3. Read the axis label: the unit every push is in.
+3. Read the axis label: the unit every push is in. A red bar pushes the score up; a blue bar pushes it down.
 4. Read the sum under the table. "The exact pushes take -4.55 to 3.28; the pushes shown are rounded to one place, and their roundings add up to the difference." (the day's reading) So the pushes shown add up to 3.15, not 3.28.
 
 "The exact pushes in your notebook can differ in the second decimal place with the version of the library that fits the model; the score 0.964, the order of the pushes and every count in this reading stay the same." (the day's reading)
@@ -151,7 +151,7 @@ else:
 
 "A push says that the model moved the score because of this value, not that the value is wrong." (the day's reading)
 
-Keep this notebook. Friday's challenge asks for the same two sentences.
+Friday's challenge asks for two sentences of the same form, for a return of its own; nothing carries over from this notebook.
 
 Notebook cell 6:
 
@@ -196,4 +196,4 @@ print(other_sentences or "Write your two sentences between the quotes.")
 2. How do you check that case #123's pushes are read right?
 3. Why give a push's direction and order, not an amount of score?
 
-The answer, after you try: [`answers/exercise-01-explain-case-123`](../answers/exercise-01-explain-case-123/).
+The answer, after you try: [`answers/exercise-01-explain-case-123`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-04/answers/exercise-01-explain-case-123).

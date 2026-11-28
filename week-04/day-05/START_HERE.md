@@ -21,7 +21,10 @@ is relative to that folder.
    steps 3 and 4 and click the branch name → **Pull** first.
 2. In Databricks, open your user menu → **Settings → Linked accounts → Add Git credential**.
    Select GitHub and link your own account, allowing access to your public fork. If you linked
-   it for week 3's Challenge, it is already there.
+   it for week 3's Challenge, it is already there. Linking alone is not enough to push: if
+   Databricks later says "The link to your GitHub account does not have access", follow its link
+   to the **Databricks GitHub app installation page**, choose your own account (not an
+   organization), choose **Only select repositories**, pick your fork and click **Install**.
 3. Open **Workspace**, go to your own user folder, then **Create → Git folder**. Paste your
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.

@@ -225,4 +225,4 @@ print("Your threshold for 25:", tree_threshold, "| why not 10:", why_not_10 or "
 2. Why read the threshold from capacity, not keep 0.5?
 3. Why can the tree's scores not choose a list of 10?
 
-The answer, after you try: [`answers/exercise-03-threshold-from-capacity`](../answers/exercise-03-threshold-from-capacity/).
+The answer, after you try: [`answers/exercise-03-threshold-from-capacity`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-03-threshold-from-capacity).

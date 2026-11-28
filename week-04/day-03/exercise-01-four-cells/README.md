@@ -247,4 +247,4 @@ else:
 2. Which cell does nobody see once the model is in use?
 3. Which two sums show the tool's table is read right?
 
-The answer, after you try: [`answers/exercise-01-four-cells`](../answers/exercise-01-four-cells/).
+The answer, after you try: [`answers/exercise-01-four-cells`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-01-four-cells).

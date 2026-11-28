@@ -205,4 +205,4 @@ print("The baseline's recall, yours:", baseline_recall, "| why no precision:", w
 2. Why can a precision not be computed for an empty list?
 3. Why write the threshold beside every precision and recall?
 
-The answer, after you try: [`answers/exercise-02-precision-and-recall`](../answers/exercise-02-precision-and-recall/).
+The answer, after you try: [`answers/exercise-02-precision-and-recall`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-02-precision-and-recall).

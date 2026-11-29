@@ -238,7 +238,7 @@ else:
                 for c, s, l in zip(ten["case_id"], ten["logistic_score"], ten["label"])}
     at_5, at_7 = cells_at(0.5), cells_at(0.7)
     right = " ".join(f"{c} {at_7[c]}" for c in at_5 if at_5[c] != at_7[c])
-    print("Yours:", moved, "|", "right" if " ".join(moved.upper().split()) == right else "not yet: compare each score with 0.7")
+    print("Yours:", moved, "|", "right" if " ".join(str(moved).upper().split()) == right else "not yet: compare each score with 0.7")
 ```
 
 ### Afterwards, together

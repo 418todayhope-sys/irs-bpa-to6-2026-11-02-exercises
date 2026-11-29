@@ -17,6 +17,28 @@ NAMES = ("logistic-regression", "decision-tree")
 DECISIONS = ("accept", "more capacity")
 START = {"cost_sentence": "", "guess_30": None, "k": None, "threshold": None, "expected_threshold": 0.844,
          "missed_at_k": 20, "chosen": "", "why_chosen": "", "decision": "", "why": ""}
+# Cell 6's why: a clause ends at a comma, semicolon, colon or bracket, or at and, but, while, whereas or so.
+CLAUSE = re.compile(r"[,;:()]|\b(?:and|but|while|whereas|so)\b")
+
+
+def says_missed(why: str, missed: int) -> bool:
+    """True when the number nearest a word starting miss, in its clause, is the missed count.
+
+    40 (the returns labelled change) and the capacity are left out when they are not the count, so
+    "20 of the 40 labelled change are missed" passes and "picks out 20, missing 6" does not.
+    """
+    context = {40, CAPACITY} - {missed}
+    for clause in CLAUSE.split(why.lower()):
+        words = re.findall(r"\d+(?:\.\d+)?|[a-z]+", clause)
+        numbers = [(i, float(w)) for i, w in enumerate(words) if w[0].isdigit() and float(w) not in context]
+        for i, word in enumerate(words):
+            if word.startswith("miss") and numbers:
+                nearest = min(abs(i - j) for j, _ in numbers)
+                if {n for j, n in numbers if abs(i - j) == nearest} == {float(missed)}:
+                    return True
+    return False
+
+
 FORM = re.compile(r"a (false negative|false positive) costs? more than a (false negative|false positive),? because (.*)")
 
 
@@ -74,7 +96,7 @@ def left(f: dict) -> list[str]:
     why = str(f["why"])
     if len(why.split()) < 8 or not re.search(r"\d", why):
         out.append("Cell 6: write why in one sentence of eight words or more, with the counts of cell 5. Step 5.")
-    elif not re.search(rf"miss\w*\D{{0,30}}\b{f['missed_at_k']}\b|\b{f['missed_at_k']}\b\D{{0,30}}miss", why.lower()):
+    elif not says_missed(why, f["missed_at_k"]):
         # the missed count beside the word "miss": the list also picks out 20, so the number alone is not enough
         out.append(f"Cell 6: say in why how many returns labelled change the list of {CAPACITY} misses (cell 5): "
                    "that count is what the decision rests on. Step 5.")

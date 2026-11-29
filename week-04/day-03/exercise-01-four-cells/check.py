@@ -8,6 +8,7 @@ what you typed with that. Without Databricks, from the course folder:
 reads the same facts from a JSON file (or the notebook's starting state). No model is called.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,10 +22,16 @@ GIVEN = {205: "TP", 224: "TP", 123: "TP", 50: "FN", 4: "TN", 11: "TN"}  # cell 4
 START = {"ten": {str(k): list(v) for k, v in TEN.items()}, "my_cells": {str(k): GIVEN.get(k, "") for k in TEN},
          "meaning": {"FP": "", "FN": ""}, "guess": None, "all_counts": {c: None for c in CELLS},
          "expected_all": {"TP": 34, "FP": 3, "FN": 6, "TN": 157}, "missed_above_04": 3}
-# Cell 5: a word that shows the sentence says what the error costs an examiner (lower case, part of a word).
-COST_WORDS = {"FP": ("hour", "time", "wast", "effort", "spend", "spent", "work", "cost"),
-              "FN": ("miss", "nobody", "no one", "never", "not look", "unseen", "unexamined", "not examin",
-                     "stays", "overlook", "slip", "escape", "lost")}
+# Cell 5: words that show the sentence says what the error costs an examiner. Each is the start of a
+# word (lower case), so "time" matches "times" but not "sometimes", and "work" alone is not enough.
+COST_WORDS = {"FP": (r"hours?\b", r"time", r"wast", r"effort", r"spen[dt]", r"cost", r"for nothing",
+                     r"chang\w* nothing", r"nothing\s+(?:\w+\s+)?chang", r"no change", r"needless",
+                     r"unnecessar", r"pointless", r"useless", r"burden", r"resource"),
+              "FN": (r"miss", r"nobody", r"no one", r"no examiner", r"never", r"unseen", r"unexamined",
+                     r"unnotic", r"uncaught", r"uncollected", r"unflagged", r"ignored", r"overlook", r"slip",
+                     r"escape", r"lost", r"stays", r"left off", r"goes unchecked",
+                     r"(?:not|n't|never)\s+(?:be\s+|get\s+)?(?:look|check|examin|see|seen|caught|catch|flag|notic)")}
+COST_RE = {c: re.compile(r"\b(?:" + "|".join(words) + ")") for c, words in COST_WORDS.items()}
 COST_HINT = {"FP": "whose hours go on what", "FN": "which return nobody looks at"}
 
 
@@ -68,7 +75,7 @@ def left(f: dict) -> list[str]:
                    "four words or more. Step 3.")
     for c in ("FP", "FN"):
         words = str(f["meaning"].get(c, "")).lower()
-        if c not in short and not any(w in words for w in COST_WORDS[c]):
+        if c not in short and not COST_RE[c].search(words):
             out.append(f"Cell 5: say what {c} costs an examiner: {COST_HINT[c]}. Step 3.")
     guess = f.get("guess")
     if not isinstance(guess, (int, float)) or isinstance(guess, bool) or not 0 <= guess <= 6:

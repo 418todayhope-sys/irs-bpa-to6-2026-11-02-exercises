@@ -6,7 +6,7 @@
 
 **AI tool:** none. This is thinking work: you write text in this notebook. One cell lists the columns of the table.
 
-**Where you work:** the notebook `week-04/day-01/exercise-01-name-the-label/exercise.ipynb` in your Git folder of the course, in Databricks. You type in the code cells marked `# 2.` and `# 3.`: cell 2 is the code cell whose first line starts with `# 2.`, and so on. Cell 4 checks what you typed.
+**Where you work:** the notebook `week-04/day-01/exercise-01-name-the-label/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 2.` and `# 3.`: cell 2 is the code cell whose first line starts with `# 2.`, and so on. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`. Cell 4 checks what you typed.
 
 **Done when:** cell 4 prints `Done:`.
 
@@ -101,4 +101,4 @@ Notebook cell 4:
 2. When can a model learn from today's new decisions?
 3. What would you ask about a label before you trust it?
 
-The answer: after the talk together, open `week-04/day-01/answers/exercise-01-name-the-label/` in your Git folder of the course ([link](../answers/exercise-01-name-the-label/)).
+The answer: after the talk together, open `week-04/day-01/answers/exercise-01-name-the-label/` in your Git folder of the course ([link](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-01/answers/exercise-01-name-the-label)).

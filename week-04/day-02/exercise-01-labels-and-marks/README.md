@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 12 to do it, 3 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-02/exercise-01-labels-and-marks/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-02/exercise-01-labels-and-marks/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 8 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 9 asks for one sentence.
 
@@ -208,4 +208,4 @@ print(why_one_missed or "Write your sentence between the quotes.")
 2. What would change your answer on who made these labels?
 3. Why trace a matching feature before you strike it?
 
-The answer, after you try: [`answers/exercise-01-labels-and-marks`](../answers/exercise-01-labels-and-marks/).
+The answer, after you try: [`answers/exercise-01-labels-and-marks`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-02/answers/exercise-01-labels-and-marks).

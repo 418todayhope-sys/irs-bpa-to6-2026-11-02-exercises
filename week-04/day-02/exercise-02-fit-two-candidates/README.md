@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-02/exercise-02-fit-two-candidates/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, such as one about MLflow or Genie Code. Close them: they change nothing.
+**Where you work:** this notebook, `week-04/day-02/exercise-02-fit-two-candidates/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, such as one about MLflow, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 8 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 9 asks for one sentence.
 
@@ -204,4 +204,4 @@ print(by_how_much or "Write your sentence between the quotes.")
 2. What does the logistic regression's gain over the baseline not tell you about the 40 returns whose tax changed (`yes`)?
 3. What would you check first if a candidate's accuracy were 0.999?
 
-The answer, after you try: [`answers/exercise-02-fit-two-candidates`](../answers/exercise-02-fit-two-candidates/).
+The answer, after you try: [`answers/exercise-02-fit-two-candidates`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-02/answers/exercise-02-fit-two-candidates).

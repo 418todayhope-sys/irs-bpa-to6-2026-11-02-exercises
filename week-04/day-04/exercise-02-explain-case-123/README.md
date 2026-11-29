@@ -25,7 +25,7 @@
 - `check.py`, given code that cell 6 runs.
 - The trainer's example: the chart of case 463.
 
-**Start from:** this notebook as the course gives it, attached to the compute the trainer names. Run the notebook's first code cell, `%pip install shap`, before cell 1, each time you attach: Databricks has no SHAP library, and installing it restarts Python, so it never goes after your work. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
+**Start from:** this notebook as the course gives it, attached to the compute the trainer names. Run the notebook's first code cell, `%pip install shap`, before cell 1, each time you attach: Databricks has no SHAP library, and installing it restarts Python, so it never goes after your work. Its output may end with a note that you may need to restart Python: you do not, the cells after it run as they are. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
 
 ### Step 1. Fit the two candidates
 
@@ -46,7 +46,7 @@ Notebook cell 1:
 
 Why: a chart of pushes is drawn from numbers that a library computes.
 
-Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds. If it stops with `ModuleNotFoundError: No module named 'shap'`, run the notebook's first code cell, `%pip install shap`, then cells 1 and 2 again.
+Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds. It may also print a line that starts `Background dataset has 400 samples but max_samples=100. Subsampling to 100`: that is normal. If it stops with `ModuleNotFoundError: No module named 'shap'`, run the notebook's first code cell, `%pip install shap`, then cells 1 and 2 again.
 
 You should see `Pushes computed for 250 returns and 12 features.`
 
@@ -77,7 +77,7 @@ show_case(case_id)
 
 Why: the longest bars moved the score most.
 
-The first two push lines of cell 3 are the largest. Other income of 28,500 pushes up by 3.73. The deduction of 42,000 pushes up by 2.64. In cell 4, type `other_income_amt` between the quotes after `largest`. Type `deduction_amt` between the quotes after `second`. Run cell 4.
+The first two push lines of cell 3 are the largest. Other income of 28,500 pushes up by 3.73. The deduction of 42,000 pushes up by 2.65. In cell 4, type `other_income_amt` between the quotes after `largest`. Type `deduction_amt` between the quotes after `second`. Run cell 4.
 
 You should see `The two largest pushes: other_income_amt then deduction_amt`.
 
@@ -137,7 +137,7 @@ Notebook cell 6:
 
 Run cell 7. Case 471 has the label `yes`, and its score is 0.18, below the threshold. Which line of the return holds its score down most?
 
-You should see `End: -1.52 in log-odds, a score of 0.18.`, and `down` on one of the four push lines.
+You should see `End: -1.53 in log-odds, a score of 0.18.`, and `down` on one of the four push lines.
 
 Notebook cell 7:
 

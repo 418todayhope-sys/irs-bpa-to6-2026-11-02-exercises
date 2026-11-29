@@ -4,9 +4,15 @@
 
 **Scenario:** The model never reads `made_up_channel`, a filing channel that the course invented, A or B. It describes no real person or group. A reviewer asks if the model selects the two channels' returns at the same rate. You count at Wednesday's threshold.
 
-**Where you work:** the notebook `week-04/day-04/exercise-03-selection-rate-by-group/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 2.`, `# 3.`, `# 4.` and `# 5.`. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`. Cell 6 checks what you typed.
+**AI tool:** none.
+
+**Time:** 25 minutes.
+
+**Where you work:** the notebook `week-04/day-04/exercise-03-selection-rate-by-group/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 2.`, `# 3.`, `# 4.` and `# 5.`. Cell 6 checks what you typed.
 
 **Done when:** cell 6 prints `Done:`.
+
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Count the two rates again at a threshold of 0.5, in cell 7.
 
@@ -16,6 +22,7 @@
 
 - `course.returns.model_train` and `course.returns.model_valid` in Unity Catalog. The course made up every row.
 - Cell 1, which fits Tuesday's two candidates again, so you can go on even if you missed a day.
+- `check.py`, given code that cell 6 runs.
 - The trainer's example: the two rates at a threshold of 0.5.
 
 **Start from:** this notebook as the course gives it, attached to the compute the trainer names. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
@@ -37,7 +44,7 @@ Notebook cell 1:
 
 ### Step 2. Select at Wednesday's threshold
 
-Why: "a selection rate is always stated with its threshold."
+Why: "a selection rate is always stated with its threshold." Cell 2 selects the returns at Wednesday's threshold, so every rate after it belongs to that threshold.
 
 Cell 2 holds `threshold = 0.5`, the trainer's example. Change `0.5` to `0.844`, the threshold that Wednesday set from the examiners' capacity. Run cell 2. It counts every scored return, examined or not.
 
@@ -55,7 +62,7 @@ print(f"At a threshold of {threshold}: {valid['selected'].sum()} of {len(valid)}
 
 ### Step 3. Split the count by channel
 
-Why: "The group column is used only to split the count. The model does not read it."
+Why: "The group column is used only to split the count. The model does not read it." Cell 3 counts the selected returns in each channel, which gives each channel's selection rate.
 
 Cell 3 holds `group_column = "tax_year"`. Every validation return is of tax year 2022, so that column makes one group. Change `tax_year` to `made_up_channel`. Run cell 3.
 
@@ -91,7 +98,7 @@ print(f"Channel {selected_more} is selected more often. The gap is {gap_points} 
 
 ### Step 5. State the gap in one sentence
 
-Why: "A gap is a question, not a verdict."
+Why: "A gap is a question, not a verdict." Your sentence gives the gap with its threshold and counts, and says that its reason is not yet known.
 
 In cell 5, write one sentence between the quotes after `sentence`, 12 words or more, with these parts:
 

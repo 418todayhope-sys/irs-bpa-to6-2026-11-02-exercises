@@ -15,15 +15,25 @@ is relative to that folder.
    select your personal account. Keep the `main` branch. A fork of this public repository is
    public; confirm the **Public** label. Use your own fork throughout this task, not the course
    repository, and keep it public so the assessment service can read it without an invitation.
+   **Already forked it for an earlier week?** GitHub allows one fork per account, so keep that
+   fork: open it on GitHub and choose **Sync fork → Update branch**. It then holds
+   `week-04/day-05/`. If you already have a Git folder of that fork in Databricks, use it for
+   steps 3 and 4 and click the branch name → **Pull** first.
 2. In Databricks, open your user menu → **Settings → Linked accounts → Add Git credential**.
    Select GitHub and link your own account, allowing access to your public fork. If you linked
-   it for week 3's Challenge, it is already there.
+   it for week 3's Challenge, it is already there. Linking alone is not enough to push: if
+   Databricks later says "The link to your GitHub account does not have access", follow its link
+   to the **Databricks GitHub app installation page**, choose your own account (not an
+   organization), choose **Only select repositories**, pick your fork and click **Install**. If
+   the app is already installed on your account, the page shows **Configure** instead: add your
+   fork under **Only select repositories** and click **Save**.
 3. Open **Workspace**, go to your own user folder, then **Create → Git folder**. Paste your
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.
 4. Open `week-04/day-05/notebook.py` in that folder and select the compute named in Classroom.
-   Its setup cell names the input tables, your MLflow experiment and your own output schema
-   (only if you save tables).
+   Run its first code cell, `%pip install shap`, before anything else: it restarts Python. Its
+   setup cell names the input tables, your MLflow experiment and your own output schema (only if
+   you save tables).
 
 ## 2. Try the connection (ungraded)
 
@@ -65,7 +75,9 @@ descriptions in Catalog Explorer. Do not change the shared input tables.
 
 Record your runs in the experiment the setup cell names; open it from the workspace's
 **Experiments** page to see them. The notebook's given cell under heading 3 writes
-`outputs/runs.csv` from the runs, keeping only the columns the brief lists. Genie Code may help if enabled; review and check its suggestions.
+`outputs/runs.csv` from the runs, keeping only the columns the brief lists. Run it after your
+runs exist. Two warnings may show when you record a run, each with `Encountered unexpected error
+during resolving tags`. They are normal: the runs are still saved. Genie Code may help if enabled; review and check its suggestions.
 
 Edit `SUBMISSION.md` in the Databricks file editor, or write it from a notebook Python cell with
 `(task_root / "SUBMISSION.md").write_text(your_text, encoding="utf-8")`. Use the practice

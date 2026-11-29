@@ -2,6 +2,12 @@
 # MAGIC %md
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
+# MAGIC
+# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. Installing restarts
+# MAGIC Python, so run it before the setup cell, never after your work.
+
+# COMMAND ----------
+# MAGIC %pip install shap
 
 # COMMAND ----------
 import hashlib
@@ -23,6 +29,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 1. Know the group's result
+# MAGIC See CHALLENGE.md, outcome 1, and rule 4.
 
 # COMMAND ----------
 # Your work here.
@@ -30,6 +37,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 2. Choose what the model may learn from
+# MAGIC See CHALLENGE.md, outcome 2, and rules 1 to 3.
 
 # COMMAND ----------
 # Your work here.
@@ -37,6 +45,7 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 3. Train and record two candidates
+# MAGIC See CHALLENGE.md, outcome 3, and rules 5 and 6.
 # MAGIC Record each candidate as its own run in `EXPERIMENT`. Then run the given cell after yours: it writes
 # MAGIC `outputs/runs.csv` from the runs.
 
@@ -46,18 +55,29 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # Given: write outputs/runs.csv from the runs as MLflow returns them. It keeps only the run ID, the run
 # name, the parameters and the metrics: MLflow's other columns hold your user name and notebook path,
-# and this file is pushed to your public fork.
+# and this file is pushed to your public fork. Only finished runs are kept; runs you delete on the
+# Experiments page are left out.
 import mlflow
 
 _runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
+if _runs.empty:
+    raise RuntimeError("No runs in EXPERIMENT yet. Call mlflow.set_experiment(EXPERIMENT) in your cell above before "
+                       "you record the two candidates, so the runs go to EXPERIMENT; then run this cell.")
+_runs = _runs[_runs["status"] == "FINISHED"]
+if _runs.empty:
+    raise RuntimeError("No finished runs in EXPERIMENT. Record the two candidates again, then run this cell.")
+if len(_runs) != 2:
+    print(f"Note: EXPERIMENT holds {len(_runs)} finished runs, not 2. Delete the trial runs on the Experiments "
+          "page, keeping your two candidates, then run this cell again.")
 _keep = ["run_id", "tags.mlflow.runName"] + sorted(c for c in _runs.columns if c.startswith(("params.", "metrics.")))
 OUTPUTS.mkdir(exist_ok=True)
 _runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS / "runs.csv", index=False)
-print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep)}")
+print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).replace('tags.mlflow.runName', 'run_name')}")
 
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 4. Set the group's list
+# MAGIC See CHALLENGE.md, outcome 4, and rule 7.
 
 # COMMAND ----------
 # Your work here.
@@ -65,10 +85,14 @@ print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep)}")
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 5. Make the list defensible
+# MAGIC See CHALLENGE.md, outcome 5, and rules 3 and 8.
 # MAGIC The given cell below shows Thursday's pushes for one return, for either model type: call
 # MAGIC `pushes(model, X_train, X_return)` with your chosen model (or its pipeline), the training rows
 # MAGIC it learned from, and a one-row table for the return. Read the unit it prints before you
 # MAGIC write a number: a logistic regression's pushes are in log-odds, a tree's in score.
+# MAGIC
+# MAGIC SHAP comes from the `%pip install shap` cell at the top. Each call prints a line that starts
+# MAGIC "Background dataset has … Subsampling to 100": it is normal.
 
 # COMMAND ----------
 # Given: each feature's push on one return's output, from SHAP, for a logistic regression or a tree.
@@ -77,7 +101,8 @@ import pandas as pd
 try:
     import shap
 except ImportError:
-    raise ImportError("Run `%pip install shap` in a cell of its own, then run this cell again.")
+    raise ImportError("Run the `%pip install shap` cell at the top. It restarts Python, so then "
+                      "run the setup cell and your cells again, then this one.")
 
 
 def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame:
@@ -107,6 +132,7 @@ def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## 6. Two tasks: trained model or prompting; the report and the exports
+# MAGIC See CHALLENGE.md, outcome 6, and "What to submit and how it is checked".
 # MAGIC For each task, write your choice, your reasons and who checks the output in SUBMISSION.md:
 # MAGIC - the cover-sheet summary;
 # MAGIC - letters about paying over time, each sent to one of three teams.

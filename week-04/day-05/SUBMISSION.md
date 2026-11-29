@@ -38,8 +38,7 @@ examiner can read.
 ## Groups A and B
 
 The share of each group's 2023 returns on the list, with counts, stated as a result that needs a
-reason. Whether `prior_year_amended` could stand in for a group, the evidence, and whether you
-would add it.
+reason.
 
 ## Two tasks: trained model or prompting
 

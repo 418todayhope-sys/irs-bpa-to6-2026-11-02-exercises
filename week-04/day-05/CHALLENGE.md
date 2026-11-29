@@ -103,8 +103,7 @@ Work toward these connected outcomes. Choose the implementation yourself.
 5. **Make the list defensible.** Explain the return at the top of the 2024 list in two
    sentences an examiner can read; the notebook's given cell shows what moved its score. Compare how much of
    group A's and group B's 2023 returns the list takes, with the counts, as a result that needs a
-   reason. The group also proposes `prior_year_amended` as a new feature: check whether it could
-   stand in for group A or B, and say whether you would add it.
+   reason.
 6. **Choose the technique for two tasks.** Trained model or prompting for the cover-sheet summary:
    decide from the labelled data the group has, the cost, and the harm a wrong summary would do,
    and say who checks the output. Then the second task: trained model or prompting for sending

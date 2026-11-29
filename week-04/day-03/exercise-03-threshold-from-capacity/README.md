@@ -1,228 +1,163 @@
-# Exercise 3: Say which error costs more, then read the threshold from capacity (we do)
+# Exercise 3: Say which error costs more, then set the threshold for the examiners' capacity (we do)
 
-**Goal:** After this exercise, you can state which error costs more in a scenario and set a threshold from the examiners' capacity, with the error it trades.
+**Goal:** After this exercise, you can set a threshold from the number of cases the examiners can take, and say which error that threshold trades.
 
-**Scenario:** The examiners can take 25 cases from the 250 returns of `model_valid`. Their manager asks where the line goes, what it misses, whether case #123 makes the list, and whether to accept a list of 25 or ask for more capacity.
+**Scenario:** At 0.5 the logistic regression selects 42 of the 250 validation returns. In this scenario the examiners can take 25, the course's own number, not an IRS figure. You say which error costs more. Then you find the threshold that selects 25 returns.
 
-**AI tool:** none.
-
-**Time:** 15 minutes: 11 to do it, 4 for setup problems.
-
-**Where you work:** this notebook, `week-04/day-03/exercise-03-threshold-from-capacity/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
+**Where you work:** the notebook `week-04/day-03/exercise-03-threshold-from-capacity/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 2.`, `# 3.`, `# 4.` and `# 6.`. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`. Cell 7 checks what you typed.
 
 **Done when:** cell 7 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
+**Optional part:** Finished early? Find, in cell 8, how many of the top 25 returns have the label `yes`.
 
-**Optional part:** Finished early? Cell 8 reads the tree's threshold from the same capacity.
+**What you need to know first:** "Capacity is the number of cases the examiners can take in the period you are selecting for." The reading writes it as k.
 
 **What you have:**
 
-- `course.returns.model_train` and `course.returns.model_valid`, as in exercises 1 and 2. If they cannot be read, cell 1 makes the same rows from the course's setup file and says so.
-- `load.py` and `check.py`, given code that cells 1 and 7 run.
+- `course.returns.model_train` and `course.returns.model_valid` in Unity Catalog. The course made up every row.
+- Cell 1, which fits Tuesday's two candidates again, so you can go on even if you missed Tuesday.
 
-**Start from:** this notebook as the course gives it, attached to the compute the trainer names. No cell changes your tables. New here: a threshold set from capacity, on all 250 returns.
+**Start from:** this notebook as the course gives it, attached to the compute the trainer names. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
 
-### Step 1. Score the validation returns
+### Step 1. Fit the two candidates
 
-Run cells 1 and 2. You do not need to change them. You should see:
+Why: a score comes from a fitted model. To fit a model is to train it.
 
-1. Which tables cell 1 uses, then 500 returns in `model_train` and 250 in `model_valid`.
-2. Cell 2 fits Tuesday's two candidates again, with Tuesday's lines, on the 400 examined returns of `model_train`. Then each one gives a score to every return of `model_valid`. `predict_proba` gives each return's score from 0 to 1; Tuesday's `predict` gave only `yes` or `no`. You should see 40 returns labelled `change`, 160 `no change` and 50 `never examined`.
-
-A score is one return's number from 0 to 1: a relative risk indicator that a person acts on, never a finding about the taxpayer. A label records a past examination: `change` means it changed the tax (`exam_changed_tax` is `yes`).
+Run cell 1. It takes some seconds. You should see `Fitted 2 candidates on 400 training returns. Scored 250 validation returns.` The 400 are the training returns that have a label.
 
 Notebook cell 1:
 
 ```python
-# 1. Read the course's training and validation sets. You do not need to change this cell.
-import os
-course_folder = os.getcwd().split("/week-04/")[0]  # your Git folder of the course
-folder = f"{course_folder}/week-04/day-03/exercise-03-threshold-from-capacity"
-try:
-    train_table = spark.table("course.returns.model_train")  # the training set: tax years 2020 and 2021
-    valid_table = spark.table("course.returns.model_valid")  # the validation set: tax year 2022
-except Exception:
-    train_table, valid_table = None, None  # not there: load.py makes the same rows
-exec(open(f"{folder}/load.py", encoding="utf-8").read())  # you do not need to read load.py
-train, valid = load_sets(train_table, valid_table)
+# 1. Read the two sets and fit Tuesday's two candidates again. You do not need to read or change this cell.
+# Its code is in the notebook: Tuesday's fit, repeated.
 ```
+
+### Step 2. Say which error costs more
+
+Why: "The costs tell you which way to lean."
+
+The check accepts each of the two answers. In cell 2, type `false positive` or `false negative` between the quotes after `costs_more`. Between the quotes after `reason`, write one sentence of your own, five words or more, on what the error costs in your own experience of the work. A false positive costs "an examiner's hours spent on a return where the tax does not change". A false negative costs "the tax that an examination would have added and now will not".
+
+Stuck? One way to say it: "A false negative costs more here, because the tax is never added and nobody sees the miss."
+
+Run cell 2. You should see your answer and your sentence printed.
 
 Notebook cell 2:
 
 ```python
-# 2. Tuesday's two candidates, fitted again as Tuesday fitted them; each scores every return of model_valid.
-assert "valid" in globals(), "Run cell 1 first."
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
-
-features = ["filing_status", "wages_amt", "taxable_interest_amt", "other_income_amt",
-            "total_income", "agi_amt", "deduction_amt", "deduction_missing",
-            "total_tax_amt", "withholding_amt", "tax_to_agi", "deduction_to_agi"]  # Tuesday's twelve
-examined = train[train["exam_changed_tax"].notna()]  # the 400 examined returns of model_train
-X_train, y_train = examined[features].fillna(0), examined["exam_changed_tax"]
-logistic = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_train, y_train)
-tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
-
-scores = valid[["case_id", "exam_changed_tax"]].copy()  # all 250 returns of model_valid
-scores["label"] = scores["exam_changed_tax"].map({"yes": "change", "no": "no change"}).fillna("never examined")
-scores["logistic_score"] = logistic.predict_proba(valid[features].fillna(0))[:, 1]  # column 1 is "yes"
-scores["tree_score"] = tree.predict_proba(valid[features].fillna(0))[:, 1]
-print(len(scores), "returns of model_valid scored by both candidates:", scores["label"].value_counts().to_dict())
+# 2. Which error costs more in this scenario: "false positive" or "false negative"? Then your reason.
+costs_more = ""
+reason = ""
+print("Costs more:", costs_more)
+print("Because:", reason)
 ```
 
-### Step 2. Say which error costs more, and why
+### Step 3. Sort by score and take the top k
 
-"No model or formula makes that judgment. The people who run the examinations make it, and you must be able to state it in a sentence and defend it." (the day's reading)
+Why: the examiners open the k returns with the highest scores.
 
-- **A false positive:** an examiner spends hours on a return whose examination changes nothing, and the taxpayer goes through an examination that changes nothing.
-- **A false negative:** a return an examination would have changed stays as filed, and nobody looks at it.
+Cell 3 sorts all 250 validation returns by score, highest first, and prints the rows on each side of the capacity line. It holds `k = 40`, the trainer's example. In cell 3, change `40` to `25`. Run cell 3.
 
-1. In cell 3, between the quotes, write one sentence in this form: `In this scenario a false negative costs more than a false positive, because ...`, or the other way round. After `because`, give a reason of five words or more. Either way round can be right; the reason is what a reviewer questions.
-2. Run cell 3. You should see your sentence.
+You should see rank 23 to rank 27, with a line after rank 25. Rank 25 has the score 0.844. Rank 26 has the score 0.818.
 
 Notebook cell 3:
 
 ```python
-# 3. Which error costs more in this scenario, and why. One sentence.
-cost_sentence = ""
-print(cost_sentence or "Write your sentence between the quotes.")
+# 3. Sort all 250 returns by score, highest first, and take the top k. Change only the number k.
+k = 40
+ranked = valid.sort_values("logistic_score", ascending=False).reset_index(drop=True)
+ranked["rank"] = ranked.index + 1
+ranked["score"] = ranked["logistic_score"].round(3)
+print(f"The examiners take the top {k} of {len(ranked)} returns.")
+for row in ranked.iloc[max(k - 3, 0):k + 2].itertuples():
+    if row.rank == k + 1:
+        print("---- the capacity ends here ----")
+    print(f"rank {row.rank:>3}  case {row.case_id:>3}  score {row.score:.3f}")
 ```
 
-### Step 3. Guess, then sort all 250 and keep the top k
+### Step 4. Read the threshold
 
-"A *threshold from capacity* is the score of the k-th return when the returns are sorted by score, highest first." (the day's reading) *Capacity* is the number of cases the examiners can take, written k.
+Why: "Read the score of the k-th return, the last one taken. That score is the threshold."
 
-1. In cell 4, type your guess in place of the first `None`: a list of 30 of all 250, at a threshold of 0.708. How many of the 40 returns labelled change does it pick out? Any whole number from 0 to 40 counts.
-2. In cell 4, type k in place of `None`: the cases the examiners can take, 25.
-3. Run cell 4. It sorts all 250 returns of `model_valid` by the logistic regression's score, highest first, and shows the top k and the next one down. You should see `place`, `case_id`, `logistic_score` and `label`, and where case #123 stands.
+In cell 4, replace `0.0` with `0.844`, the score of rank 25. A return is selected when its score is at or above the threshold, so exactly the first 25 returns are selected.
 
-The 50 never-examined returns are sorted with the others: the list is drawn from every return the examiners could take.
-
-Scores are shown to three places. A score shown as `1.000` is not a certainty: "a logistic regression never gives exactly 0 or 1" (the day's reading).
+Run cell 4. You should see `Returns with a score at or above 0.844: 25. The examiners can take 25.`
 
 Notebook cell 4:
 
 ```python
-# 4. Your guess, then the sort. Type both, then run this cell.
-guess_30 = None  # a list of 30: how many of the 40 labelled change does it pick out?
-k = None        # the cases the examiners can take
-
-assert "scores" in globals(), "Run cells 1 and 2 first."
-if guess_30 is None or not isinstance(k, int):
-    print("Type your guess and k, then run this cell again.")
-else:
-    ranked = scores.sort_values("logistic_score", ascending=False).reset_index(drop=True)
-    ranked.insert(0, "place", range(1, len(ranked) + 1))
-    print(ranked.head(k + 1)[["place", "case_id", "logistic_score", "label"]].round(3).to_string(index=False))
-    place_123 = int(ranked.loc[ranked["case_id"] == 123, "place"].iloc[0])
-    print(f"Places 1 to {k} are on the list; place {k + 1}, the next score down, stays off.")
-    print(f"Case #123 is at place {place_123}: {'on' if place_123 <= k else 'off'} the list.")
+# 4. The threshold: type the score of the last return that the examiners take.
+threshold = 0.0
+at_or_above = int((ranked["score"] >= threshold).sum())
+print(f"Returns with a score at or above {threshold}: {at_or_above}. The examiners can take {k}.")
 ```
 
-### Step 4. Read the threshold, and count what it trades
+### Step 5. See what the threshold trades
 
-"The list never holds more returns than the examiners can take" (the day's reading).
+Why: a threshold from capacity has its own false positives and false negatives.
 
-1. In cell 5, type the threshold in place of `None`: the score at place k of cell 4, to three places.
-2. Run cell 5. You should see the list counted against the labels, beside a list of 30 (compare it with your guess) and the list at 0.5. A never-examined return on the list is in no cell: "You cannot say whether they are right: they have no label" (the day's reading).
+Run cell 5. It counts the 200 examined returns at 0.5 and at your threshold. A return that was never examined is left out, so these counts are lower than 42 and 25. You should see two lines:
+
+- `At 0.5: false positives 3, false negatives 6; precision 34 of 37, recall 34 of 40`
+- `At 0.844: false positives 1, false negatives 20; precision 20 of 21, recall 20 of 40`
 
 Notebook cell 5:
 
 ```python
-# 5. The threshold you read from cell 4: the score at place k, to three places. Type it in place of None.
-threshold = None
-
-if not isinstance(threshold, (int, float)) or "ranked" not in globals():
-    print("Run cell 4, then type the threshold as a number, with no quotes, and run this cell again.")
-elif round(threshold, 3) != round(ranked["logistic_score"].iloc[k - 1], 3):
-    print(f"That is not the score at place {k} of cell 4. Look at the last row on the list.")
-else:
-    examined_scores = scores[scores["label"] != "never examined"]
-    for name, on in ((f"A list of {k}, threshold {threshold}", ranked.head(k)),
-                     (f"A list of 30, threshold {ranked['logistic_score'].iloc[29]:.3f}", ranked.head(30)),
-                     ("The list at 0.5", scores[scores["logistic_score"] >= 0.5])):
-        labelled = on[on["label"] != "never examined"]
-        right = int((labelled["label"] == "change").sum())
-        print(f"{name}: {len(on)} returns, {len(on) - len(labelled)} never examined; right {right} of "
-              f"{len(labelled)}, wrong {len(labelled) - right}. The list picks out {right} of the 40 labelled change "
-              f"and misses {40 - right}.")
+# 5. The 200 examined returns at 0.5 and at your threshold. You do not need to change this cell.
+# Its code is in the notebook.
 ```
 
-### Step 5. Decide, and check
+### Step 6. Write which error the threshold trades
 
-"If a missed return costs more, the list at 0.5 is better, and a capacity of 25 is a known weakness: say how many returns labelled *change* it misses, and that more capacity would pick out more. If an examiner's wasted hours cost more, the list at 25 is better." (the day's reading)
+Why: the people who set the capacity must see what it costs.
 
-So your cost sentence of cell 3 decides:
+In cell 6, type `recall` between the quotes after `gives_up`. Recall fell from 34 of 40 to 20 of 40, because the false negatives rose from 6 to 20. Precision rose: "So when capacity is small, the threshold is high, and the model trades recall for precision."
 
-- A false negative costs more: ask for `more capacity`.
-- A false positive costs more: `accept` the list of 25, and say how many returns labelled change it misses.
+Between the quotes after `sentence`, write one sentence of your own, five words or more, with the threshold and the count of non-compliant returns that stay unopened. Compare the trade with your answer in cell 2.
 
-Then choose the candidate you put in front of the manager, and say why with counts. Two things decide it: the precision and recall of each candidate at 0.5, from exercise 2, and whether its scores can choose a list of any size the examiners' capacity asks for, such as 20 or 10 (cell 4 shows them).
+Stuck? One way to say it: "At 0.844 the false negatives rise from 6 to 20, so 20 of the 40 non-compliant returns stay unopened."
 
-1. In cell 6, type your decision for the examiners' manager. The table says what each value holds.
-
-| Value | Type this | Why |
-|---|---|---|
-| `chosen` | `logistic-regression` or `decision-tree` | the candidate you put in front of the manager |
-| `why_chosen` | one sentence of eight words or more, with counts | why this candidate and not the other |
-| `decision` | `more capacity` or `accept` | the one your cost sentence of cell 3 decides |
-| `why` | one sentence of eight words or more, with the counts of cell 5 | if you accept, it says how many returns labelled change the list misses |
-
-2. Run cell 6. You should see your decision.
-3. Run cell 7. It prints `Done:`, or `Not yet:` and what is left.
-
-The list is a recommendation: the model recommends, and a person decides.
+Run cell 6. You should see your two answers printed.
 
 Notebook cell 6:
 
 ```python
-# 6. Your decision for the examiners' manager.
-chosen = ""      # the candidate: logistic-regression or decision-tree
-why_chosen = ""  # one sentence: why this candidate, with counts
-decision = ""  # more capacity, or accept
-why = ""       # one sentence, with the counts of cell 5
-print("Chosen:", chosen or "(not yet)", "| decision:", decision or "(not yet)")
-print("Why this candidate:", why_chosen or "(not yet)")
-print("Why:", why or "(not yet)")
+# 6. The measure that your threshold gives up: "precision" or "recall". Then one sentence with the counts.
+gives_up = ""
+sentence = ""
+print("The threshold gives up:", gives_up)
+print(sentence)
 ```
+
+### Step 7. Check
+
+Run cell 7. You should see `Done:` when every step is complete. If you see `Not yet:`, it says how many things are left, with one line for each. You do not need to read its code.
 
 Notebook cell 7:
 
 ```python
-# 7. Check. You do not need to read this code. It runs check.py, beside this notebook.
-_check = {"__name__": "check"}
-exec(open(f"{folder}/check.py", encoding="utf-8").read(), _check)
-check_now = _check["in_notebook"]
-print(check_now(globals()))
+# 7. Check. You do not need to read this code.
+# Do not change this cell. It runs check.py, beside this notebook.
 ```
 
-### Finished early?
+### Optional. How many of the top k are right, and where is case 123
 
-Optional: cell 7 does not check it.
-
-1. Run cell 8. You should see how many of the 250 returns share each of the tree's highest scores.
-2. In cell 8, type the tree's threshold for a list of 25 in place of `None`.
-3. Between the quotes, type why the tree's scores cannot choose a list of 10.
-4. Run cell 8 again.
+Run cell 8. You should see the labels of the top 25 returns counted, then the rank of case 123. Nobody can count a return that was never examined as right or as wrong. The last line gives the rank of case 123. Is it on the examiners' list?
 
 Notebook cell 8:
 
 ```python
-# 8. Optional: the tree's highest scores, and how many returns share each.
-tree_threshold = None  # the tree's threshold for a list of 25
-why_not_10 = ""        # why the tree's scores cannot choose a list of 10
-
-print(scores["tree_score"].round(3).value_counts().sort_index(ascending=False).head(3).to_string())
-print("Your threshold for 25:", tree_threshold, "| why not 10:", why_not_10 or "(not yet)")
+# 8. Optional. The labels of the top k returns, and the rank of case 123.
+top = ranked.head(k)
+print(top["exam_changed_tax"].fillna("never examined").value_counts().to_string())
+print("Case 123 is at rank", int(ranked.loc[ranked["case_id"] == 123, "rank"].iloc[0]), "of", len(ranked))
 ```
 
 ### Afterwards, together
 
-1. What would change your sentence on which error costs more?
-2. Why read the threshold from capacity, not keep 0.5?
-3. Why can the tree's scores not choose a list of 10?
+1. The examiners get five more people, and k goes up. Which way does the threshold move, and which error becomes less frequent?
+2. Think of two returns with the same score at rank 25 and rank 26. Why would the threshold then select more than 25?
+3. Who in your own group would set k, and what would you show them from today?
 
-The answer, after you try: [`answers/exercise-03-threshold-from-capacity`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-03-threshold-from-capacity).
+The answer, after the talk together: `week-04/day-03/answers/exercise-03-threshold-from-capacity/` in your Git folder of the course ([link](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-03-threshold-from-capacity)).

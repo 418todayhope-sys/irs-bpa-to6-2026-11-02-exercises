@@ -25,7 +25,7 @@
 - `check.py`, given code that cell 7 runs.
 - The trainer's example: the decision tree's ranked list.
 
-**Start from:** this notebook as the course gives it, attached to the compute the trainer names. Run the notebook's first code cell, `%pip install shap`, before cell 1, each time you attach: Databricks has no SHAP library, and installing it restarts Python, so it never goes after your work. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
+**Start from:** this notebook as the course gives it, attached to the compute the trainer names. Run the notebook's first code cell, `%pip install shap`, before cell 1, each time you attach: Databricks has no SHAP library, and installing it restarts Python, so it never goes after your work. Its output may end with a note that you may need to restart Python: you do not, the cells after it run as they are. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
 
 ### Step 1. Fit the two candidates
 
@@ -46,7 +46,7 @@ Notebook cell 1:
 
 Why: your model's list is read from its pushes.
 
-Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds. If it stops with `ModuleNotFoundError: No module named 'shap'`, run the notebook's first code cell, `%pip install shap`, then cells 1 and 2 again.
+Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds. It may also print a line that starts `Background dataset has 400 samples but max_samples=100. Subsampling to 100`: that is normal. If it stops with `ModuleNotFoundError: No module named 'shap'`, run the notebook's first code cell, `%pip install shap`, then cells 1 and 2 again.
 
 You should see `Pushes computed for 250 returns and 12 features.`
 
@@ -63,7 +63,7 @@ Why: "A fitted model can lean hard on two or three features and hardly touch the
 
 Cell 3 holds `model = "tree"`, the trainer's example. For the tree, each number is a feature importance, the share of the tree's sorting that the feature did. Change `tree` to `logistic`, the model that Wednesday chose. Run cell 3. Now each number is the average size of the feature's push over the 250 validation returns, in the model's own units. The cell also draws the list as a bar chart.
 
-You should see a heading, then twelve lines, largest first, then the chart. The top three lines are `other_income_amt` 1.54, `wages_amt` 1.17 and `tax_to_agi` 1.14. The second decimal place can differ with the library versions of your compute; the three names stay the same.
+You should see a heading, then twelve lines, largest first, then the chart. The top three lines are `other_income_amt` 1.53, `wages_amt` 1.16 and `tax_to_agi` 1.14. The second decimal place can differ with the library versions of your compute; the three names stay the same.
 
 Notebook cell 3:
 

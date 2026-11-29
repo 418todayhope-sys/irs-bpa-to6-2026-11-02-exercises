@@ -92,7 +92,7 @@ def draw_ranking() -> list:
     plt.figure(figsize=(6, 3.4))
     plt.barh(ranked.index[::-1], ranked.values[::-1], color="#1f77b4")
     plt.title("Features the model leans on most")
-    plt.xlabel("average size of push, log-odds, over the 250 returns of model_valid")
+    plt.xlabel("average size of push, log-odds,\nover the 250 returns of model_valid")  # two lines: one is cut off
     plt.tight_layout()
     plt.show()
     plt.close()
@@ -137,7 +137,7 @@ def explain(case_id) -> dict:
     chart = case_chart(case_id)
     i = row_of(case_id)
     order = sorted(features, key=lambda f: -abs(chart["pushes"][f]))
-    value = valid.loc[i, features].fillna(0)
+    value = valid.loc[i, features].astype(float).fillna(0)  # a float row: no pandas warning about object dtype
     average = X_train.mean()
     if chart["how"].startswith("the SHAP library"):
         import shap

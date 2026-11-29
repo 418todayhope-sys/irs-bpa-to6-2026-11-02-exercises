@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 13 to do it, 2 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-04/exercise-03-choose-the-technique/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-04/exercise-03-choose-the-technique/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 4 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 5 asks where retrieval would help.
 
@@ -109,7 +109,7 @@ print(drafts)
 
 Run cell 4. It prints `Done:`, or `Not yet:` and what is left. It checks that each line is there, the choice that labelled data points to, and that each reason uses the words of a row: `label`, `cost` or `calls`, or `risk`. It does not judge your reasons: the discussion afterwards does.
 
-Keep this notebook. Friday's challenge asks for your choice for two tasks.
+Friday's challenge asks for the same choice, for two tasks of its own; nothing carries over from this notebook.
 
 Notebook cell 4:
 
@@ -143,4 +143,4 @@ print(retrieval or "Write your sentence between the quotes.")
 2. What would change your choice for the draft answers?
 3. Who checks a wrong answer in each task, and how?
 
-The answer, after you try: [`answers/exercise-03-choose-the-technique`](../answers/exercise-03-choose-the-technique/).
+The answer, after you try: [`answers/exercise-03-choose-the-technique`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-04/answers/exercise-03-choose-the-technique).

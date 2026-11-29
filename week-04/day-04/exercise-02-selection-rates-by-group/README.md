@@ -10,11 +10,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-04/exercise-02-selection-rates-by-group/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-04/exercise-02-selection-rates-by-group/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 5 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional last step:** Finished early? Step 5 and cell 6 ask whether one feature could stand in for the channel.
 
@@ -114,11 +114,7 @@ print("Your guess:", "(not yet)" if guess_50 is None else guess_50)
 
 The labels' line is why a gap needs a reason: "So a gap in the list can come from the labels as well as from the model." (the day's reading) Do not call the model fair or unfair from one number.
 
-<details><summary>Stuck? One way to start</summary>
-
-At a threshold of 0.844, the model puts ... of channel A's ... returns on the list, ..., and ...
-
-</details>
+Stuck? Start your sentence like this: "At a threshold of 0.844, the model puts ... of channel A's ... returns on the list, ..., and ..."
 
 Notebook cell 4:
 
@@ -146,7 +142,7 @@ print(result or "Write your sentence between the quotes.")
 
 Run cell 5. It prints `Done:`, or `Not yet:` and what is left.
 
-Keep this notebook. Friday's challenge asks for the result sentence of cell 4.
+Friday's challenge asks for a result sentence of the same form, on returns of its own; nothing carries over from this notebook.
 
 Notebook cell 5:
 
@@ -189,4 +185,4 @@ print(proxy_sentence or "Write your sentence between the quotes.")
 
 <!-- For the trainer: question 3 goes with the proxy segment. -->
 
-The answer, after you try: [`answers/exercise-02-selection-rates-by-group`](../answers/exercise-02-selection-rates-by-group/).
+The answer, after you try: [`answers/exercise-02-selection-rates-by-group`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-04/answers/exercise-02-selection-rates-by-group).

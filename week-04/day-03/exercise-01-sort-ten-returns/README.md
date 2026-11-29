@@ -4,9 +4,15 @@
 
 **Scenario:** The logistic regression gave each validation return a score. An examination group asks what kinds of mistake it makes. You sort ten examined returns, case 123 among them.
 
-**Where you work:** the notebook `week-04/day-03/exercise-01-sort-ten-returns/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 3.`, `# 4.` and `# 6.`. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`. Cell 7 checks what you typed.
+**AI tool:** none.
+
+**Time:** 25 minutes.
+
+**Where you work:** the notebook `week-04/day-03/exercise-01-sort-ten-returns/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 3.`, `# 4.` and `# 6.`. Cell 7 checks what you typed.
 
 **Done when:** cell 7 prints `Done:`.
+
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Count the ten returns again at a threshold of 0.7, in cell 8.
 
@@ -16,6 +22,7 @@
 
 - `course.returns.model_train` and `course.returns.model_valid` in Unity Catalog. The course made up every row.
 - Cell 1, which fits Tuesday's two candidates again, so you can go on even if you missed Tuesday.
+- `check.py`, given code that cell 7 runs.
 
 **Start from:** this notebook as the course gives it, attached to the compute the trainer names. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
 
@@ -127,6 +134,8 @@ for cell, letter in meaning.items():
 ```
 
 ### Step 7. Check
+
+Why: the check counts again from the tables and reads what you typed.
 
 Run cell 7. You should see `Done:` when every step is complete. If you see `Not yet:`, it says how many things are left, with one line for each. You do not need to read its code.
 

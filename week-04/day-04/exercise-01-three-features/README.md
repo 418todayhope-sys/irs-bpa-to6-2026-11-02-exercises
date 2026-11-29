@@ -4,9 +4,15 @@
 
 **Scenario:** Wednesday chose the logistic regression. An examination group asks which lines of a return move its scores most. You rank its twelve features. Then you write one sentence on each of the top three.
 
-**Where you work:** the notebook `week-04/day-04/exercise-01-three-features/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 3.`, `# 4.` and `# 6.`. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`. Cell 7 checks what you typed.
+**AI tool:** none.
+
+**Time:** 25 minutes.
+
+**Where you work:** the notebook `week-04/day-04/exercise-01-three-features/exercise.ipynb` in your Git folder of the course, in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write. You type in the code cells marked `# 3.`, `# 4.` and `# 6.`. Cell 7 checks what you typed.
 
 **Done when:** cell 7 prints `Done:`.
+
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Compare the top three features of the two candidates, in cell 8.
 
@@ -16,6 +22,7 @@
 
 - `course.returns.model_train` and `course.returns.model_valid` in Unity Catalog. The course made up every row.
 - Cell 1, which fits Tuesday's two candidates again, so you can go on even if you missed a day.
+- `check.py`, given code that cell 7 runs.
 - The trainer's example: the decision tree's ranked list.
 
 **Start from:** this notebook as the course gives it, attached to the compute the trainer names. Run the notebook's first code cell, `%pip install shap`, before cell 1, each time you attach: Databricks has no SHAP library, and installing it restarts Python, so it never goes after your work. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
@@ -39,7 +46,7 @@ Notebook cell 1:
 
 Why: your model's list is read from its pushes.
 
-Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds.
+Run cell 2. It uses SHAP, the library that computes each feature's push for each return. It takes some seconds. If it stops with `ModuleNotFoundError: No module named 'shap'`, run the notebook's first code cell, `%pip install shap`, then cells 1 and 2 again.
 
 You should see `Pushes computed for 250 returns and 12 features.`
 
@@ -52,7 +59,7 @@ Notebook cell 2:
 
 ### Step 3. Rank your model's features
 
-Why: "A fitted model can lean hard on two or three features and hardly touch the rest."
+Why: "A fitted model can lean hard on two or three features and hardly touch the rest." Cell 3 ranks the twelve features by the average size of their pushes, so you see which few the model uses most.
 
 Cell 3 holds `model = "tree"`, the trainer's example. For the tree, each number is a feature importance, the share of the tree's sorting that the feature did. Change `tree` to `logistic`, the model that Wednesday chose. Run cell 3. Now each number is the average size of the feature's push over the 250 validation returns, in the model's own units. The cell also draws the list as a bar chart.
 
@@ -87,7 +94,7 @@ print("Top three:", ", ".join(top_three))
 
 ### Step 5. Read which way each feature moves the score
 
-Why: "The ranked chart has no direction."
+Why: "The ranked chart has no direction." Cell 5 reads the sign of each feature's weight: whether a high or a low value raises the score.
 
 Run cell 5. For each of your three features, it prints what the feature holds. It also prints the sign of the feature's weight, the number by which the model multiplies the feature.
 
@@ -102,7 +109,7 @@ Notebook cell 5:
 
 ### Step 6. Write one sentence for each feature
 
-Why: "A feature name is not a reason."
+Why: "A feature name is not a reason." Each sentence says, in an examiner's words, what the feature holds and which way it moves the score.
 
 In cell 6, write one sentence for each feature between its quotes, in the order of cell 4, six words or more each. Each sentence says two things, from cell 5's lines:
 

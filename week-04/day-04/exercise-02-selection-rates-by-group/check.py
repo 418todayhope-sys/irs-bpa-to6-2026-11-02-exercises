@@ -73,11 +73,12 @@ def left(f: dict) -> list[str]:
             off = None if isinstance(typed, bool) else abs(float(typed) - rate)
         except (TypeError, ValueError):
             off = None
-        g = f["groups"][group]
-        if off is not None and 1e-9 <= off < 0.006:  # close but not the division: a rounded rate such as 0.093
-            out.append(f"Cell 4: {name} is rounded. Type it as a division, such as {g['on_list']} / {g['returns']}. "
-                       "Step 3.")
-        elif off is None or off >= 1e-9:
+        if off is not None and off < 1e-9:  # the division itself; NaN fails here, as every comparison with it does
+            continue
+        if off is not None and any(abs(float(typed) - round(rate, k)) < 1e-12 for k in range(1, 7)):
+            # the rate rounded to some places, such as 0.093: name no counts, so the message gives nothing away
+            out.append(f"Cell 4: {name} is rounded. Type it as a division, such as 3 / 50. Step 3.")
+        else:
             out.append(f"Cell 4: {name} is channel {group}'s returns on the list divided by its returns in "
                        "model_valid, such as 3 / 50. Step 3.")
     result = str(f["result"])

@@ -1,11 +1,10 @@
 #!/bin/sh
 # Exercise 3's answer, checked with no Databricks and no model call:
 #   sh week-04/day-03/answers/exercise-03-threshold-from-capacity/commands.sh
-# Run it from the course folder. It runs the exercise's check on the notebook's starting state
-# (it prints Not yet), then on values.json beside this file (it prints Done:). values.json holds
-# the facts the check reads from the answer's run, as a stand-in in plain Python computed them
-# from the course's week 4 tables (week-04/setup/day-01-course-data.py). In Databricks, the
-# notebook's cell 7 reads the same facts from the notebook.
+# Run it from the course folder. It loads the week's five tables into DuckDB, a stand-in for Spark
+# (week-04/day-03/answers/stand_in.py), and runs every code cell of the exercise's starting
+# notebook (its check prints Not yet), then of exercise.ipynb beside this file (it prints Done:).
+# scikit-learn fits the two candidates as in Databricks. In Databricks, the notebook's check cell
+# runs the same check.py against the live tables.
 set -e
-python3 week-04/day-03/exercise-03-threshold-from-capacity/check.py --start
-python3 week-04/day-03/exercise-03-threshold-from-capacity/check.py week-04/day-03/answers/exercise-03-threshold-from-capacity/values.json
+uv run --no-project --python 3.12 --with duckdb==1.4.3 --with pandas==3.1.1 --with scikit-learn==1.5.2 python week-04/day-03/answers/stand_in.py exercise-03-threshold-from-capacity

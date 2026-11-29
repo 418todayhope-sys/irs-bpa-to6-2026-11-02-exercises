@@ -23,7 +23,7 @@ optional. The trainer may assign the [optional Codex route](OPTIONAL_TOOLS.md).
 
 This week you named a label, set a baseline, defended features, traced a column, fitted and
 recorded two candidates, counted the four cells, read a threshold from capacity, explained one
-return, compared two groups' rates and chose a technique. Week 3 gave you quality checks, year
+return, compared two groups' rates and discussed when to train a model and when to prompt one. Week 3 gave you quality checks, year
 splits and the need-to-know rule. This is a new group with new returns: its column names, its
 label, its capacity and its years differ from the exercises. Read this task's tables and rules
 rather than copying the exercises' names or order. The task does not tell you the steps.

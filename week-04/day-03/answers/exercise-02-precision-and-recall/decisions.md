@@ -1,52 +1,51 @@
 # Exercise 2: decisions
 
-The answer is `exercise.ipynb` beside this file. It reads the course's shared tables and scores `model_valid` with Tuesday's two candidates, fitted again in cell 2 as in exercise 1. Cell 6 records both candidates in two new runs in `week-04-candidates`; it needs no run made before.
+The answer is `exercise.ipynb` beside this file.
 
 ## Each answer, and why
 
 | Cell | Answer | Why |
 |---|---|---|
-| 1, 2 | run as given | As exercise 1. |
-| 3 | a whole number from 0 to 40 (the answer types 36) | The guess: at a threshold of 0.4, how many of the 40 labelled change the logistic regression puts on the list; the reading does not give it. A guess cannot be wrong. Cell 4 shows the counts only once it is typed: 37, the 34 at 0.5 and the 3 scoring from 0.4 to 0.5. |
-| 4 | run as given | logistic-regression 34, 3, 6, 157; decision-tree 31, 12, 9, 148; both sums 200 and 40. |
-| 5 | logistic-regression `34 / 37`, `34 / 40`; decision-tree `31 / 43`, `31 / 40` | 0.919, 0.85; 0.721, 0.775; beside the accuracies 0.955 and 0.895 on the same 200 returns. The check accepts any value within 0.0005; a rounded value such as `0.92` gets `Not yet` with the division to type, `34 / 37`. At 0.5 the logistic regression is ahead on both measures. |
-| 6 | run as given | Starts a new run of each name and logs `threshold` 0.5 (a parameter), `validation_accuracy`, `precision` and `recall` (metrics), all on the same 200 examined returns: logistic-regression 0.955, decision-tree 0.895, as Tuesday measured them. Run again, it makes two more runs; cell 7 and **Compare** read the newest of each name. |
-| 8, optional | `0 / 40` | The baseline puts no return on the list: recall 0 of 40, and precision cannot be computed, since there is nothing to divide by. |
+| 2 | `prediction = 38` (any whole number from 0 to 40) | The prediction is the learner's own guess. 38 is the guess of a learner who reads an accuracy of 0.955 as "it finds nearly all of them": the debrief starts from the gap to 34. |
+| 3 | prints both matrices | Logistic regression: label `no` 157 and 3, label `yes` 6 and 34. Decision tree: label `no` 148 and 12, label `yes` 9 and 31. |
+| 4 | `lr_tp = 34`, `lr_fp = 3`, `lr_fn = 6` | Precision 34 of 37 = 0.919: the selected column. Recall 34 of 40 = 0.850: the row of label `yes`. |
+| 5 | `tree_tp = 31`, `tree_fp = 12`, `tree_fn = 9` | Precision 31 of 43 = 0.721. Recall 31 of 40 = 0.775. |
+| 6 | `chosen = "logistic regression"` | It is higher on precision and on recall at 0.5. |
+| 8 (optional) | `baseline_recall = 0` | The baseline selects no return, so it selects 0 of the 40 non-compliant returns. scikit-learn prints the same four measures as cells 4 and 5. |
 
-## What version 2.0 cut, and why
+What else the check accepts: a count typed as `34.0` or `"34"`; the candidate's name in any capitals. If no candidate were higher on both measures, the check would accept each name. The check does not read cell 8.
 
-Learners of this cohort could not finish some exercises. 25 minutes became 15.
+## Debrief
 
-- The made-up file `validation-scores.csv` (1,000 returns) is gone; the counts are the course's, and they are the reading's own table. Version 1 logged `accuracy_same_rows` because its rows were not Tuesday's; on the course's tables Tuesday's `validation_accuracy` is on the same rows, so that metric and the `rows` parameter are gone.
-- Steps, 7 to 4. Typed values, 6 to 5: one guess and the four divisions. The Compare page is optional: cell 7 checks the runs themselves.
+1. The tree selects 43 returns and finds 31; the logistic regression selects 37 and finds 34. A longer list holds more compliant returns when the scores do not put the non-compliant returns first.
+2. The baseline selects no return, so precision would divide 0 by 0. Its recall is 0 of 40.
+3. Recall. A higher threshold selects fewer returns, so more of the 40 fall below it. Precision tends to rise. Exercise 3 shows both.
 
 ## Where each rule comes from (for the trainer, never in a learner cell)
 
+All in `days/day-03/curated.md` of the course's internal material. The italic and bold marks of the reading are left out of each quote.
+
 | Quote in the exercise | From |
 |---|---|
-| "*Precision* is the share of the returns on the list that are labelled *change*." "*Recall* is the share of the returns labelled *change* that are on the list." | `days/day-03/curated.md` § Count precision and recall from the matrix, In general |
-| "write the threshold beside every precision and every recall" | the same section, In general |
-| the guess before the counts | the same section, Why this matters to you |
+| "of the returns the model selected, what share are non-compliant?" | line 183, § Count precision and recall from the matrix, Precision |
+| "of the returns that are non-compliant, what share did the model select?" | line 195, same section, Recall |
+| "precision = TP divided by (TP + FP)" | line 187, Precision |
+| "recall = TP divided by (TP + FN)" | line 199, Recall |
 
-The exercise is deck slide 32; its debrief is slide 33; the demo is slide 31.
-
-## Simulated data added
-
-None beyond the course's tables.
+Debrief 2 rests on lines 238 and 239 (the baseline's precision is 0 divided by 0). The deck is not built yet. The deck's owner adds the slide numbers.
 
 ## Where it ran
 
-- Not run in Databricks: a trainer gap. What only a run there confirms: `mlflow.start_run(run_name=...)` making the two runs in a learner's own experiment, and **Compare** showing the four measures.
-- Run on a laptop, 2026-11-21, Python 3.11, on a stand-in for Spark and MLflow over the course's week 4 tables made by `week-04/setup/day-01-course-data.py`: with no table readable: start `Not yet: 7 left.`, answer `Done:`. `commands.sh` prints `Not yet: 7 left.`, then `Done:`.
-- Run on a laptop, 2026-11-27, Python 3.12, MLflow 3.18 with a local store and no run made before, after cell 6 was changed to always make new runs (the self-contained rule): cells 1 to 7 of the answer print `Logged into a new run` twice, then `Done:`; run a second time, the experiment holds 4 runs and cell 7 still prints `Done:`. The start notebook prints `Not yet: 7 left.`
+- Not run in Databricks: a trainer gap. Only that run shows what `spark.table(...).toPandas()` returns in the class workspace, that the class's compute has scikit-learn, and that its version gives the same two matrices.
+- Run on a laptop, 2026-11-20 UTC, by `commands.sh` (Python 3.12, scikit-learn 1.5.2, pandas 3.1.1, DuckDB 1.4.3 as the stand-in for Spark): the start prints `Not yet: 8 left.` The answer prints `Done: at 0.5 on the 200 examined returns, the logistic regression has precision 34 of 37 (0.919) and recall 34 of 40 (0.850); the decision tree has precision 31 of 43 (0.721) and recall 31 of 40 (0.775). You chose the logistic regression. Your prediction was 38 of 40; the logistic regression selects 34 of them.`
+- Both matrices are the ones `week-04/setup/day-03-model-check.py` prints (its lines W2).
 
-## Pages behind the steps (opened 2026-11-20)
+## Pages behind the steps
 
-| Step | Page |
-|---|---|
-| precision and recall | Google Machine Learning Crash Course, https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall (a Source of the day's reading) |
-| logging into a run | MLflow Tracking documentation (a Source of Tuesday's reading) |
+- `confusion_matrix`: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html
+- `precision_score` and `recall_score` (cell 8): https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html and https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html
+- scikit-learn on Databricks compute: https://docs.databricks.com/aws/en/machine-learning/train-model/scikit-learn
 
 ## Modelled on
 
-None found that is proven. Closest: the outline's reference, the Google page above, whose "Check your understanding" items ask which measure to use for a stated cost. Shape taken: predict, count with given code, divide by hand, record.
+Google Machine Learning Crash Course, "Classification: Accuracy, recall, precision, and related metrics", https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall, which the day plan names. It says: "Precision improves as false positives decrease, while recall improves when false negatives decrease." Its "Exercise: Check your understanding" gives the four counts of a model and asks for its precision and recall, each answer shown with its reason. The course page says "Since 2018, millions of people worldwide have relied on Machine Learning Crash Course" (https://developers.google.com/machine-learning/crash-course). Shape taken: predict, read the counts, then compute by hand.

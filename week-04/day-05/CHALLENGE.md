@@ -26,8 +26,8 @@ manager has seen another group's list and writes to you:
 Everything here is made up by the course: the group, its returns, its amounts and its results.
 Groups A and B are synthetic and stand for no real or protected class. A score is a relative
 risk indicator, never a finding: the list says which returns an examiner opens first and says
-nothing about any taxpayer. Whether a return is selected for examination is always a person's
-decision, never the model's.
+nothing about any taxpayer. A return the list selects is only ordered for an examiner: whether
+anyone opens it, and whether it is examined, is always a person's decision, never the model's.
 
 ## Work in Databricks
 

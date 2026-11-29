@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-03/exercise-03-threshold-from-capacity/exercise.ipynb`, in your Git folder of the course in Databricks.
+**Where you work:** this notebook, `week-04/day-03/exercise-03-threshold-from-capacity/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, or ask which environment version to use when you attach the notebook. Close them: they change nothing.
 
 **Done when:** cell 7 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 8 reads the tree's threshold from the same capacity.
 
@@ -95,8 +95,8 @@ print(cost_sentence or "Write your sentence between the quotes.")
 
 "A *threshold from capacity* is the score of the k-th return when the returns are sorted by score, highest first." (the day's reading) *Capacity* is the number of cases the examiners can take, written k.
 
-1. In cell 4, type your guess in place of the first `None`: a list of 30 of all 250, at a threshold of 0.709. How many of the 40 returns labelled change does it pick out? Any whole number from 0 to 40 counts.
-2. In cell 4, type k in place of `None`: the cases the examiners can take.
+1. In cell 4, type your guess in place of the first `None`: a list of 30 of all 250, at a threshold of 0.708. How many of the 40 returns labelled change does it pick out? Any whole number from 0 to 40 counts.
+2. In cell 4, type k in place of `None`: the cases the examiners can take, 25.
 3. Run cell 4. It sorts all 250 returns of `model_valid` by the logistic regression's score, highest first, and shows the top k and the next one down. You should see `place`, `case_id`, `logistic_score` and `label`, and where case #123 stands.
 
 The 50 never-examined returns are sorted with the others: the list is drawn from every return the examiners could take.
@@ -174,7 +174,7 @@ Then choose the candidate you put in front of the manager, and say why with coun
 2. Run cell 6. You should see your decision.
 3. Run cell 7. It prints `Done:`, or `Not yet:` and what is left.
 
-The list is a recommendation: the model recommends, and a person decides. Keep this notebook. Thursday starts from the candidate you chose and the threshold of cell 5.
+The list is a recommendation: the model recommends, and a person decides.
 
 Notebook cell 6:
 
@@ -225,4 +225,4 @@ print("Your threshold for 25:", tree_threshold, "| why not 10:", why_not_10 or "
 2. Why read the threshold from capacity, not keep 0.5?
 3. Why can the tree's scores not choose a list of 10?
 
-The answer, after you try: [`answers/exercise-03-threshold-from-capacity`](../answers/exercise-03-threshold-from-capacity/).
+The answer, after you try: [`answers/exercise-03-threshold-from-capacity`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-03/answers/exercise-03-threshold-from-capacity).

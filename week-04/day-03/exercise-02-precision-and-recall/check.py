@@ -30,6 +30,11 @@ def close(a, b) -> bool:
     return abs(float(a) - float(b)) < 0.0005
 
 
+def exact(a, b) -> bool:
+    """A division typed by hand, such as 34 / 37, equals the count's division; a rounded 0.919 does not."""
+    return abs(float(a) - float(b)) < 1e-9
+
+
 def left(f: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
@@ -53,7 +58,7 @@ def left(f: dict) -> list[str]:
             elif isinstance(typed[measure], str):
                 out.append(f"Cell 5: type the {measure} of {name} with no quotes, such as 3 / 5, so Python "
                            "divides it. Step 3.")
-            elif abs(float(typed[measure]) - want[measure]) < 0.006 and not close(typed[measure], want[measure]):
+            elif abs(float(typed[measure]) - want[measure]) < 0.006 and not exact(typed[measure], want[measure]):
                 top, bottom = c["TP"], c["TP"] + (c["FP"] if measure == "precision" else c["FN"])
                 out.append(f"Cell 5: the {measure} of {name} is rounded. Type it as a division, such as "
                            f"`{top} / {bottom}`. Step 3.")
@@ -63,6 +68,8 @@ def left(f: dict) -> list[str]:
     for name in NAMES:
         run = f["logged"].get(name)
         typed = f["by_hand"].get(name, {})
+        if any(v is None or isinstance(v, str) for v in typed.values()):
+            continue  # cell 5's own line above says what to type; cell 6 logs nothing for it until then
         if not run or run.get("precision") is None or run.get("recall") is None:
             out.append(f"Cell 6 has not logged precision and recall into the run {name}. Run cells 5 and 6. Step 4.")
         elif str(run.get("threshold")) != "0.5":

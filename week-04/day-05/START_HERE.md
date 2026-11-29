@@ -24,13 +24,16 @@ is relative to that folder.
    it for week 3's Challenge, it is already there. Linking alone is not enough to push: if
    Databricks later says "The link to your GitHub account does not have access", follow its link
    to the **Databricks GitHub app installation page**, choose your own account (not an
-   organization), choose **Only select repositories**, pick your fork and click **Install**.
+   organization), choose **Only select repositories**, pick your fork and click **Install**. If
+   the app is already installed on your account, the page shows **Configure** instead: add your
+   fork under **Only select repositories** and click **Save**.
 3. Open **Workspace**, go to your own user folder, then **Create → Git folder**. Paste your
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.
 4. Open `week-04/day-05/notebook.py` in that folder and select the compute named in Classroom.
-   Run its first code cell, `%pip install shap`, before anything else: it restarts Python. Its setup cell names the input tables, your MLflow experiment and your own output schema
-   (only if you save tables).
+   Run its first code cell, `%pip install shap`, before anything else: it restarts Python. Its
+   setup cell names the input tables, your MLflow experiment and your own output schema (only if
+   you save tables).
 
 ## 2. Try the connection (ungraded)
 

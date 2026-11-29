@@ -55,12 +55,20 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # COMMAND ----------
 # Given: write outputs/runs.csv from the runs as MLflow returns them. It keeps only the run ID, the run
 # name, the parameters and the metrics: MLflow's other columns hold your user name and notebook path,
-# and this file is pushed to your public fork.
+# and this file is pushed to your public fork. Only finished runs are kept; runs you delete on the
+# Experiments page are left out.
 import mlflow
 
 _runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
 if _runs.empty:
-    raise RuntimeError("No runs in EXPERIMENT yet. Run your cell above that records the two candidates, then this one.")
+    raise RuntimeError("No runs in EXPERIMENT yet. Call mlflow.set_experiment(EXPERIMENT) in your cell above before "
+                       "you record the two candidates, so the runs go to EXPERIMENT; then run this cell.")
+_runs = _runs[_runs["status"] == "FINISHED"]
+if _runs.empty:
+    raise RuntimeError("No finished runs in EXPERIMENT. Record the two candidates again, then run this cell.")
+if len(_runs) != 2:
+    print(f"Note: EXPERIMENT holds {len(_runs)} finished runs, not 2. Delete the trial runs on the Experiments "
+          "page, keeping your two candidates, then run this cell again.")
 _keep = ["run_id", "tags.mlflow.runName"] + sorted(c for c in _runs.columns if c.startswith(("params.", "metrics.")))
 OUTPUTS.mkdir(exist_ok=True)
 _runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS / "runs.csv", index=False)

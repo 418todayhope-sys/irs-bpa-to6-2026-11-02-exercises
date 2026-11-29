@@ -8,7 +8,7 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-03/exercise-01-four-cells/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, or ask which environment version to use when you attach the notebook. Close them: they change nothing.
+**Where you work:** this notebook, `week-04/day-03/exercise-01-four-cells/exercise.ipynb`, in your Git folder of the course in Databricks. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 8 prints `Done:`.
 

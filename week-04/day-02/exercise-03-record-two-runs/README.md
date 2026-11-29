@@ -8,11 +8,11 @@
 
 **Time:** 15 minutes: 11 to do it, 4 for setup problems.
 
-**Where you work:** this notebook, `week-04/day-02/exercise-03-record-two-runs/exercise.ipynb`, in your Git folder of the course in Databricks, then the workspace's Experiments page. Databricks may show tips under a cell, such as one about MLflow or Genie Code. Close them: they change nothing.
+**Where you work:** this notebook, `week-04/day-02/exercise-03-record-two-runs/exercise.ipynb`, in your Git folder of the course in Databricks, then the workspace's Experiments page. Databricks may show tips under a cell, such as one about MLflow, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. The tips and the version question change nothing; Genie Code's fix would rewrite your cell, and what you type in a cell is yours to write.
 
 **Done when:** cell 8 prints `Done:`.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number.
+**Cells:** a cell's number is the `# N.` comment on its first line, such as `# 1.`; text cells have no number. The gray number Databricks shows above a cell counts text cells too, so go by the `# N.`.
 
 **Optional part:** Finished early? Cell 9 asks for one sentence on retraining.
 
@@ -189,4 +189,4 @@ print(retrain or "Write your sentence between the quotes.")
 2. What makes two runs a fair comparison?
 3. Asked for a model's parameters, what do you ask back?
 
-The answer, after you try: [`answers/exercise-03-record-two-runs`](../answers/exercise-03-record-two-runs/).
+The answer, after you try: [`answers/exercise-03-record-two-runs`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-04/day-02/answers/exercise-03-record-two-runs).

@@ -106,6 +106,8 @@ def left(found: dict, values: dict) -> list[str]:
         typed = str(meaning.get(cell, "")).strip().upper()
         if not typed:
             out.append(f"Cell 6: {cell} has no letter yet. Step 6.")
+        elif typed not in "ABCD" or len(typed) != 1:
+            out.append(f"Cell 6: {typed} is not one of the sentences. Type a letter from A to D for {cell}. Step 6.")
         elif typed != letter:
             out.append(f"Cell 6: {cell} does not mean sentence {typed}. Was the return selected, and is its label yes? Step 6.")
     return out

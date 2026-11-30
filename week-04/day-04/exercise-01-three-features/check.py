@@ -4,6 +4,7 @@ of the 250 returns of course.returns.model_valid with SHAP, ranks the features b
 of the push, then compares. It reads each sentence for its parts, never for its exact words. No
 model is called. Without Databricks: week-04/day-04/answers/stand_in.py runs the whole notebook.
 """
+import re
 
 TRAIN = "course.returns.model_train"
 VALID = "course.returns.model_valid"
@@ -20,8 +21,8 @@ MEASURES = {"filing_status": ("filing status",), "wages_amt": ("wage", "salar"),
             "deduction_amt": ("deduction",), "deduction_missing": ("deduction", "blank", "missing", "empty"),
             "total_tax_amt": ("tax",), "withholding_amt": ("withh",), "tax_to_agi": ("tax",),
             "deduction_to_agi": ("deduction",)}
-# A sentence says which way the feature moves the score with one of these words.
-SIZE = ("high", "low", "large", "small", "more", "less", "big", "little", "above", "below", "great", "much")
+# A sentence says which way the feature moves the score with a word that starts with one of these.
+SIZE = {"high": ("high", "large", "big", "more", "above", "great", "much"), "low": ("low", "small", "less", "little", "below")}
 
 
 def scored(spark: object) -> tuple:
@@ -94,6 +95,11 @@ def has_one(sentence: str, parts: tuple) -> bool:
     return any(part in sentence.lower() for part in parts)
 
 
+def says(sentence: str, words: tuple) -> bool:
+    """Say if a word of the sentence starts with one of the words: "low" is read in "lower", not in "below" or "allowed"."""
+    return re.search(r"\b(?:" + "|".join(words) + ")", sentence.lower()) is not None
+
+
 def left(found: dict, values: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
@@ -114,6 +120,8 @@ def left(found: dict, values: dict) -> list[str]:
         wrong = [name for name in typed if name and name not in top]
         out.append(f"Cell 4: type the first {TOP} names of the logistic regression's list in cell 3, largest first. "
                    + (f"Not among them: {', '.join(wrong)}. " if wrong else "") + "Step 4.")
+    elif typed != top:
+        out.append(f"Cell 4: these are the right {TOP} names, but not largest first. Type them in the order of cell 3's list. Step 4.")
     for n, sentence in enumerate(values["sentences"], 1):
         feature = typed[n - 1] if n <= len(typed) and typed[n - 1] in MEASURES else top[n - 1]
         sentence = str(sentence)
@@ -124,9 +132,12 @@ def left(found: dict, values: dict) -> list[str]:
                        "Say what it measures in an examiner's words. Step 6.")
         elif not has_one(sentence, MEASURES[feature]):
             out.append(f"Cell 6: sentence_{n} does not yet say what {feature} measures on the return. Read its line in cell 5. Step 6.")
-        elif not has_one(sentence, SIZE):
+        elif not any(says(sentence, words) for words in SIZE.values()):
             out.append(f"Cell 6: sentence_{n} does not yet say if a high value or a low value raises the score. "
                        "Read its line in cell 5. Step 6.")
+        elif found["raises"].get(feature) and not says(sentence, SIZE[found["raises"][feature]]):
+            out.append(f"Cell 6: sentence_{n} says which value raises the score the other way round from cell 5. "
+                       f"Read the sign of {feature}'s weight in cell 5 again. Step 6.")
     return out
 
 

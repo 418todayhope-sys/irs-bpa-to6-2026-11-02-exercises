@@ -5,6 +5,7 @@ exercise's case, then compares. It reads the two sentences for their parts, neve
 words. No model is called. Without Databricks: week-04/day-04/answers/stand_in.py runs the whole
 notebook.
 """
+import re
 
 TRAIN = "course.returns.model_train"
 VALID = "course.returns.model_valid"
@@ -23,6 +24,8 @@ MEASURES = {"filing_status": ("filing status",), "wages_amt": ("wage", "salar"),
             "deduction_to_agi": ("deduction",)}
 # The sentences give the direction of a push with one of these words.
 WAYS = {"up": ("up", "rais", "rise", "increas", "higher", "lift"), "down": ("down", "lower", "reduc", "decreas")}
+# Words that say the return is wrong, not what the model did. "not wrong" and the like are left alone.
+CLAIM = re.compile(r"\b(?:fraud\w*|cheat\w*|(?:is|was) (?:wrong|false|incorrect|non-?compliant))")
 
 
 def scored(spark: object) -> tuple:
@@ -102,6 +105,21 @@ def way(push: float) -> str:
     return f"{'up' if push > 0 else 'down'} by {abs(push):.2f}"
 
 
+def says(sentence: str, words: tuple) -> bool:
+    """Say if a word of the sentence starts with one of the words: "up" is read in "up", not in "supports"."""
+    return re.search(r"\b(?:" + "|".join(words) + ")", sentence.lower()) is not None
+
+
+def claims_wrong(sentence: str) -> bool:
+    """Say if the sentence says the return is wrong, with no "not" or "no" in the five words before."""
+    text = sentence.lower()
+    for match in CLAIM.finditer(text):
+        before = text[:match.start()].split()[-5:]
+        if not any(word in ("not", "no", "never") or word.endswith("n't") for word in before):
+            return True
+    return False
+
+
 def left(found: dict, values: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
@@ -133,8 +151,11 @@ def left(found: dict, values: dict) -> list[str]:
             if not has_one(both, MEASURES[feature]):
                 out.append(f"Cell 5: your sentences do not yet name the line of the return that {feature} holds. Step 5.")
         ways = sorted({"up" if push > 0 else "down" for push in (first_push, second_push)})
-        if not all(has_one(both, WAYS[direction]) for direction in ways):
+        if not all(says(both, WAYS[direction]) for direction in ways):
             out.append(f"Cell 5: your sentences do not yet give the direction of the pushes: {' and '.join(ways)}. Step 5.")
+        if claims_wrong(both):
+            out.append("Cell 5: your sentences say that the return is wrong. Say what the model did: a clear explanation "
+                       "is not evidence that the model was correct. Step 5.")
     return out
 
 

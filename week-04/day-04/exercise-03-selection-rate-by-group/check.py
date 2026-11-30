@@ -15,7 +15,8 @@ FEATURES = ["filing_status", "wages_amt", "taxable_interest_amt", "other_income_
             "tax_to_agi", "deduction_to_agi"]
 GROUP = "made_up_channel"   # the group column: a filing channel that the course invented
 CAPACITY = 25      # Wednesday's scenario: the examiners can take 25 of the 250 validation returns
-NEAR = 0.15        # how far a typed rate or gap may be from the counted one, in points
+NEAR = 0.15        # how far a typed rate may be from the counted one, in points
+EXACT = 0.05       # how far a typed gap may be from the counted one: the same to 1 decimal place
 WORDS = 12         # the fewest words of the sentence
 
 
@@ -86,9 +87,9 @@ def missing(found: dict, sentence: str) -> list[str]:
         out.append(f"the threshold, {found['threshold']}")
     for group, g in found["groups"].items():
         counts = g["selected"] in held and g["total"] in held
-        if not counts and not any(abs(n - g["rate"]) <= NEAR for n in held):
+        if not counts or not any(abs(n - g["rate"]) <= NEAR for n in held):
             out.append(f"channel {group}'s rate with its counts")
-    if not any(abs(n - found["gap"]) <= NEAR for n in held):
+    if not any(abs(n - found["gap"]) <= EXACT for n in held):
         out.append("the gap in points")
     return out
 
@@ -114,7 +115,7 @@ def left(found: dict, values: dict) -> list[str]:
     if str(values["selected_more"]).strip().upper() != found["more"]:
         out.append('Cell 4: after selected_more =, type "A" or "B": the channel with the higher percentage in cell 3. Step 4.')
     gap = as_number(values["gap_points"])
-    if gap is None or abs(gap - found["gap"]) > NEAR:
+    if gap is None or abs(gap - found["gap"]) > EXACT:
         out.append("Cell 4: after gap_points =, type the higher percentage of cell 3 less the lower, to 1 decimal place. Step 4.")
     sentence = str(values["sentence"])
     if len(sentence.split()) < WORDS:

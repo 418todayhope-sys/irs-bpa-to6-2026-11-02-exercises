@@ -31,7 +31,7 @@
 
 Why: a score comes from a fitted model. To fit a model is to train it.
 
-Run cell 1. It takes some seconds.
+First run the notebook's first code cell, `%pip install shap`, the one above cell 1. It installs SHAP, which step 2 uses, and restarts Python, so run it before cell 1 each time you attach. Its last line, in red, says that you may need to restart: you do not. Then run cell 1. It takes some seconds.
 
 You should see `Fitted 2 candidates on 400 training returns. Scored 250 validation returns.`
 
@@ -122,7 +122,7 @@ print(sentence_2)
 
 Why: the check counts again from the tables and reads what you typed.
 
-Run cell 6. If it prints `Not yet:`, it says how many things are left, with one line for each. You do not need to read its code.
+Run cell 6. If it prints `Not yet:`, it says how many things are left, with one line for each. You do not need to read its code. It may first print the line that starts `Background dataset has 400 samples`, as in step 2: that is normal.
 
 You should see `Done:` when every step is complete.
 

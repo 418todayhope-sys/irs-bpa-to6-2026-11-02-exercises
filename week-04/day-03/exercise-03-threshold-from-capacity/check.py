@@ -4,6 +4,7 @@ course.returns.model_valid by score and reads the threshold for the scenario's c
 compares. No model is called. Without Databricks: week-04/day-03/answers/stand_in.py runs the
 whole notebook.
 """
+import re
 
 TRAIN = "course.returns.model_train"
 VALID = "course.returns.model_valid"
@@ -120,8 +121,17 @@ def left(found: dict, values: dict) -> list[str]:
         out.append('Cell 6: type "precision" or "recall" after gives_up =. Step 6.')
     elif falls and clean(values["gives_up"]) not in falls:
         out.append("Cell 6: that measure did not fall. Compare cell 5's two lines: which share is lower at your threshold? Step 6.")
-    if len(str(values["sentence"]).split()) < WORDS:
+    sentence = str(values["sentence"])
+    if len(sentence.split()) < WORDS:
         out.append(f"Cell 6: write your sentence after sentence =, {WORDS} words or more. Step 6.")
+    else:
+        numbers = [float(n) for n in re.findall(r"\d*\.\d+|\d+", sentence)]
+        tp, total = found["capacity"]["recall"]
+        if not any(abs(n - found["threshold"]) < 0.0005 for n in numbers):
+            out.append("Cell 6: your sentence does not yet give the threshold, the number you typed in cell 4. Step 6.")
+        if total - tp not in numbers:
+            out.append(f"Cell 6: your sentence does not yet say how many of the {total} non-compliant returns stay "
+                       "unopened: the false negatives at your threshold, in cell 5's second line. Step 6.")
     return out
 
 

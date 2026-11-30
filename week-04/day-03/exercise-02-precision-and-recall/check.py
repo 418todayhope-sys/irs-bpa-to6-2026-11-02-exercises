@@ -91,7 +91,12 @@ def left(found: dict, values: dict) -> list[str]:
         out.append(f"Cell 2: type your guess after prediction =, a whole number from 0 to {non_compliant}. Step 2.")
     for name, (short, _, cell) in CANDIDATES.items():
         for key, place in PLACES.items():
-            if as_count(values[f"{short}_{key}"]) != found[name][key]:
+            typed = as_count(values[f"{short}_{key}"])
+            if typed == found[name][key]:
+                continue
+            if not typed:  # still the notebook's 0, or not a number: nothing typed yet
+                out.append(f"Cell {cell}: type {short}_{key}, the count in the {name}'s matrix at {place}. Step {cell}.")
+            else:
                 out.append(f"Cell {cell}: {short}_{key} is not the count in the {name}'s matrix at {place}. Step {cell}.")
     best = higher_on_both(found)
     chosen = " ".join(str(values["chosen"]).strip().lower().split())

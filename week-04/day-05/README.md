@@ -1,23 +1,10 @@
 # Week 4, day 5: Challenge 4, a second examination group's list
 
-This is Challenge 4.
-
-A made-up examination group that has never used a model asks for its own list of new returns to
-open first, learned from its own past results. Decide which error costs more for this group, set
-its list by that, and make the list defensible. You work in Databricks, in this folder
-(`week-04/day-05/`) of your own public fork of the course repository, and submit the code and
-evidence there.
-
-1. Follow [START_HERE.md](START_HERE.md) to fork the course repository, connect your fork and try
-   the ungraded check.
-2. Complete the outcomes in [CHALLENGE.md](CHALLENGE.md), starting from `notebook.py`.
-3. Fill in [SUBMISSION.md](SUBMISSION.md), commit your notebook and the exports in `outputs/`
-   (all in your fork's `week-04/day-05/`), and check them on GitHub. Submit your fork's URL,
-   `main` and final commit SHA in Classroom.
-
-The Classroom assignment gives the opening time, deadline and submission instructions. Keep this
-README as your navigation page. The task can be completed in the browser; Genie Code is
-optional. The trainer may assign the [optional Codex route](OPTIONAL_TOOLS.md).
+Start Friday’s task in the [standalone Harbor starter](https://github.com/GitRollTraining/to6-databricks-harbor-challenge-starter). Follow its
+[Databricks setup guide](https://github.com/GitRollTraining/to6-databricks-harbor-challenge-starter/blob/main/START_HERE.md) to fork that repository
+and connect the fork to Databricks. Complete the [Challenge](https://github.com/GitRollTraining/to6-databricks-harbor-challenge-starter/blob/main/CHALLENGE.md)
+there, commit the notebook, report and three CSVs at the paths given in the brief, and submit
+that fork’s URL, branch and final commit SHA in Classroom.
 
 ## How this builds on the week's practice
 

@@ -154,6 +154,17 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 | 4 | [Three exercise notebooks](week-04/day-04/README.md) | [The features the model leans on, case #123 explained, and selection rates by group](week-04/day-04/README.md) |
 | 5 | [Harbor Challenge starter](https://github.com/GitRollTraining/to6-databricks-harbor-challenge-starter) | [A second examination group's list: the error that costs more, its list, and its defence](https://github.com/GitRollTraining/to6-databricks-harbor-challenge-starter/blob/main/CHALLENGE.md) |
 
+## Week 5
+
+Monday to Thursday run in the class's Databricks workspace, from your Git folder of this repository. Pull it at the start of each day. On Wednesday, exercises 2 and 3 run on your Workstation instead, in VS Code, from your clone of this repository: pull it there too.
+
+| Day | Notebook | Exercises |
+|---|---|---|
+| 1 | [Three exercise notebooks](week-05/day-01/README.md) | [The week 4 model put in the catalog, served, and asked about one return](week-05/day-01/README.md) |
+| 2 | [Three exercise notebooks](week-05/day-02/README.md) | [The model called from Python, the call's contract, and a call that fails](week-05/day-02/README.md) |
+| 3 | [Three exercise notebooks](week-05/day-03/README.md) | [A second version promoted and rolled back, then the score and its explanation on the case page](week-05/day-03/README.md) |
+| 4 | [Two exercise notebooks](week-05/day-04/README.md) | [The served model watched: the endpoint's health, and drift in one feature](week-05/day-04/README.md) |
+
 ## When an exercise needs AI access
 
 Two exercises call a model through `model.py`, which sends each request through the Codex CLI that you signed in to in step 1: `same-note-five-times` and `system-prompt` on Day 2. Before those exercises, check access from the course folder:

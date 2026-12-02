@@ -28,7 +28,16 @@
 - `check.py`, given code beside this notebook. Cells 4, 6 and 7 use it.
 - A serving endpoint: your own, or the trainer's spare endpoint. The class's token, in a secret that the trainer made before class.
 
-**Start from:** this notebook as the course gives it. No earlier exercise is needed: cells 1 and 2 make the call again. New here: a secret and a contract.
+**Start from:** this notebook, pulled today, as the course gives it. No earlier exercise is needed: cells 1 and 2 make the call again. New here: a secret and a contract.
+
+### Before step 1. Pull today's files
+
+Why: the course changes its exercises between days, and only a pull brings the current version into your copy.
+
+1. In your Git folder of the course, click the branch name beside the notebook's name.
+2. Click **Pull**. Then close the dialog.
+
+You should see the folder `exercise-02-token-and-contract` under `week-05/day-02`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
 ### Step 1. Type your endpoint's name, then run the setup
 

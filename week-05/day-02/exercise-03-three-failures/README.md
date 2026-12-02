@@ -27,7 +27,16 @@
 - A serving endpoint: your own, or the trainer's spare endpoint. The class's token, in a secret that the trainer made before class.
 - In cells 4, 5 and 7: a made-up wrong token, a return with one field taken out, and a timeout that is far too short. Each cell puts the right value back after its call.
 
-**Start from:** this notebook as the course gives it. No earlier exercise is needed: cell 2 gives the function from the talk, with one line left for you. New here: a timeout, and an answer in place of a score.
+**Start from:** this notebook, pulled today, as the course gives it. No earlier exercise is needed: cell 2 gives the function from the talk, with one line left for you. New here: a timeout, and an answer in place of a score.
+
+### Before step 1. Pull today's files
+
+Why: the course changes its exercises between days, and only a pull brings the current version into your copy.
+
+1. In your Git folder of the course, click the branch name beside the notebook's name.
+2. Click **Pull**. Then close the dialog.
+
+You should see the folder `exercise-03-three-failures` under `week-05/day-02`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
 ### Step 1. Type your endpoint's name, then run the setup
 

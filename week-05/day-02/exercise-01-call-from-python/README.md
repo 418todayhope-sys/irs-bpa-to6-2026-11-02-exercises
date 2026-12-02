@@ -27,7 +27,16 @@
 - A serving endpoint: your own, or the spare endpoint that the trainer started before class, which serves the same course model. The trainer gives you its name.
 - The class's token, in a secret that the trainer made before class. Cell 1 reads it. You do not see it.
 
-**Start from:** this notebook as the course gives it. No earlier exercise is needed. New here: a status code and a token.
+**Start from:** this notebook, pulled today, as the course gives it. No earlier exercise is needed. New here: a status code and a token.
+
+### Before step 1. Pull today's files
+
+Why: the course changes its exercises between days, and only a pull brings the current version into your copy.
+
+1. In your Git folder of the course, click the branch name beside the notebook's name.
+2. Click **Pull**. Then close the dialog.
+
+You should see the folder `exercise-01-call-from-python` under `week-05/day-02`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
 ### Step 1. Type your endpoint's name, then run the setup
 

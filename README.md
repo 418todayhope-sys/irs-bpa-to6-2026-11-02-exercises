@@ -160,6 +160,7 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 
 | Day | Notebook | Exercises |
 |---|---|---|
+| 4 | [Two exercise notebooks](week-05/day-04/README.md) | [The served model watched: the endpoint's health, and drift in one feature](week-05/day-04/README.md) |
 
 ## When an exercise needs AI access
 

@@ -160,6 +160,7 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 
 | Day | Notebook | Exercises |
 |---|---|---|
+| 3 | [Three exercise notebooks](week-05/day-03/README.md) | [A second version promoted and rolled back, then the score and its explanation on the case page](week-05/day-03/README.md) |
 
 ## When an exercise needs AI access
 

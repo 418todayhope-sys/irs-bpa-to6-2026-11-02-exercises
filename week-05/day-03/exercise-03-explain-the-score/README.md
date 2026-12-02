@@ -23,7 +23,22 @@
 - From the trainer: the address, the class's token and a wrong token.
 - Your endpoint, `learner-NN-case-selection`, with your two-digit learner number, such as `07`. It serves your model from Unity Catalog. If it does not answer, use the name of the spare endpoint, which the trainer started.
 
-**Start from:** `exercise-03-explain-the-score` as the course gives it, at step 1. To start again, run `python3 reset.py exercise-03-explain-the-score` in the course folder.
+**Start from:** `exercise-03-explain-the-score`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-03-explain-the-score` in the course folder.
+
+### Before step 1. Pull today's files
+
+Why: the course changes its exercises between days, and only a pull brings the current version into your clone.
+
+1. Open a terminal (**Terminal > New Terminal**). It opens in the course folder.
+2. Run this command:
+
+**Terminal**
+
+```bash
+git pull
+```
+
+You should see `Already up to date.`, or a list of the files that changed. Then you should see the folder `exercise-03-explain-the-score` under `week-05/day-03`. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
 ### Step 1. See the start
 

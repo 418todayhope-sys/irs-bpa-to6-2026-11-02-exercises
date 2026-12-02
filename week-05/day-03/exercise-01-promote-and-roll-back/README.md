@@ -18,9 +18,18 @@ Cell 7 prints `Done:` when these are true and cell 5 holds the right prediction.
 
 - `missed-cases.md`: a message from the case review team, the examiners who check selected returns. The course made it up.
 
-**Start from:** this notebook, attached to compute, the machine that runs the cells. At the top of the notebook, open the compute menu. Select the compute that the trainer names. Cell 2 supplies your model, the retrained model and your endpoint if missing. You need no earlier exercise.
+**Start from:** this notebook, pulled today, attached to compute, the machine that runs the cells. At the top of the notebook, open the compute menu. Select the compute that the trainer names. Cell 2 supplies your model, the retrained model and your endpoint if missing. You need no earlier exercise.
 
 **To start again:** you need no reset. Cell 6 puts version 1 back at any time.
+
+### Before step 1. Pull today's files
+
+Why: the course changes its exercises between days, and only a pull brings the current version into your copy.
+
+1. In your Git folder of the course, click the branch name beside the notebook's name.
+2. Click **Pull**. Then close the dialog.
+
+You should see the folder `exercise-01-promote-and-roll-back` under `week-05/day-03`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
 ### Step 1. Install, then find your model
 

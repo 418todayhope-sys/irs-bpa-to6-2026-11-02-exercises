@@ -160,6 +160,7 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 
 | Day | Notebook | Exercises |
 |---|---|---|
+| 2 | [Three exercise notebooks](week-05/day-02/README.md) | [The model called from Python, the call's contract, and a call that fails](week-05/day-02/README.md) |
 
 ## When an exercise needs AI access
 

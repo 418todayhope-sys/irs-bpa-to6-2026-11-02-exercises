@@ -21,7 +21,7 @@ It checks your prediction in cell 3. It cannot see your screen. It checks that c
 - `supply.py` (the course's copy of `get_score`, as written on Tuesday) and `check.py`, beside this notebook.
 - The class's token, in a secret: a value that code reads by name. Its scope is the named collection of secrets that holds it.
 
-**Start from:** this notebook, pulled today, attached to the compute the trainer names. No earlier exercise is needed.
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. No earlier exercise is needed.
 
 ### Before step 1. Pull today's files
 

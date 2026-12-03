@@ -29,7 +29,8 @@ week 4 day 2's logging cell is `mlflow.sklearn.log_model(model, name='model')` w
 without proper signatures" (curated § 1). So `supply.py` trains the same model (week 4's logistic
 regression on the twelve features of `course.returns.model_train`) and logs it with a signature and
 its validation accuracy in a new run of the learner's experiment `/Users/<user>/week-05-course-model`,
-the experiment exercise 2's `supply.py` uses. Exercise 2's cell 2 finds the champion this exercise set
+the experiment exercise 2's `supply.py` uses. It makes the learner's schema first if there is none, as
+exercise 2's `supply.py` does, so a learner with no schema from week 3 can still register. Exercise 2's cell 2 finds the champion this exercise set
 and changes nothing; with none, it registers its own.
 
 ## Where it ran
@@ -42,18 +43,36 @@ and changes nothing; with none, it registers its own.
   `Done: course.learner_07.case_selection_model version 1 comes from your run, and the alias champion
   names it.`, cell 7's run metric `validation_accuracy` 0.955. MLflow also printed
   `Successfully registered model ...` and `Created version '1' ...` under cell 3.
-- `values.json` holds that run's facts, with the placeholder schema `learner_NN`.
-- Not run in Databricks: trainer gaps, below.
+- 2026-12-03, in the course Databricks workspace, as a learner would run it: serverless compute in a
+  one-time job run, MLflow 3.18.0 and scikit-learn 1.7.2 after the install cell, an administrator's
+  account, test schemas that were deleted afterwards. Start (schema typed, cells 1, 2, 6): `Not yet: 5
+  left.`, the same five lines as `commands.sh`. A wrong model name in cell 3, with `i_expect` and cell 5
+  empty: `Not yet: 4 left.`, with Steps 2, 2, 4 and 5. Every cell typed: cell 3 `version 1`, cell 4
+  `champion now names version 1`, cell 6 `Done: ... version 1 comes from your run, and the alias
+  champion names it.`, cell 7's run metric `validation_accuracy` 0.955. Attached again (install,
+  restart, cells 1, 2, 3, 5, 6): cell 2 gave the same run, cell 3 `version 2`, cell 6 `Done:` naming
+  version 1. A schema that did not exist: cell 2 made it, and every cell typed reached `Done:`.
+  Besides the lines the README names, Databricks printed: red `ERROR: pip's dependency resolver` lines
+  under the install cell; under cell 2, an MLflow Tracing note, an `INFO` line that it creates the
+  experiment on the first run, and a link to the logged model; under cell 3, `Successfully registered
+  model`, a `WARNING` that the run has no artifacts at the path `model` (MLflow 3 keeps the model as a
+  logged model and registers it from there), and a link to the new version. The README names these.
+  The answer notebook, run in its own folder, stops at cell 2 (`No module named 'supply'`); copied
+  beside `supply.py` and `check.py`, with its schema and run ID typed, it reached `Done:`.
+- `values.json` holds the local run's facts, with the placeholder schema `learner_NN`. The Databricks
+  run returned the same version, alias and metric, with its own run ID.
 
 ## Trainer gaps
 
-1. The run in the class workspace, as a learner's account: whether a learner may create a model in
+1. The run in the class workspace as a learner's account (the run of 2026-12-03 used an
+   administrator's account): whether a learner may create a model, and a schema, in
    `course.learner_NN` (the tutorial "Register a model in Unity Catalog",
    https://docs.databricks.com/aws/en/getting-started/starter-journey/predictive-analytics/save-model-to-unity-catalog,
-   names USE CATALOG, USE SCHEMA and CREATE MODEL), and that `supply.py` runs on the class compute
-   (exercise 2's install and restart cells ran there on 2026-12-01).
+   names USE CATALOG, USE SCHEMA and CREATE MODEL; a new schema needs CREATE SCHEMA on `course`).
+   `supply.py` runs on serverless compute (2026-12-03).
 2. Catalog Explorer's labels and places in step 3 (Catalog in the sidebar; the model under the schema;
    the version's page and its link to the source run), from
    https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle/ ("This page includes a link
    to the MLflow source run that created the version"). Proposed: as written; the trainer corrects any
-   label that differs.
+   label that differs. The API shows that version 1 keeps its source run's ID (2026-12-03); the page
+   itself was not opened.

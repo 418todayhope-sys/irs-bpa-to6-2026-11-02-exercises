@@ -3,8 +3,8 @@
 Week 4 logged its model without a model signature, and Unity Catalog refuses a model without one. So
 this file trains the week 4 model again, the same way (a logistic regression on the twelve features of
 course.returns.model_train), and logs it with a signature in a new run of your own experiment. It also
-records the run's validation accuracy, as week 4 did. It registers nothing and changes no table: you
-register the run in cell 3. Run again, it gives the same run. You do not need to read it.
+records the run's validation accuracy, as week 4 did. It makes your schema if you have none yet. It
+registers nothing and changes no table: you register the run in cell 3. Run again, it gives the same run. You do not need to read it.
 """
 import mlflow
 from mlflow.models import infer_signature
@@ -45,6 +45,7 @@ def supply(spark, schema: str, experiment: str) -> dict:
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS course.{schema}")  # your schema, made if you have none yet
     mlflow.set_experiment(experiment)
     earlier = mlflow.search_runs(filter_string="tags.mlflow.runName = 'week-04-model-with-signature'",
                                  order_by=["start_time ASC"], max_results=1)

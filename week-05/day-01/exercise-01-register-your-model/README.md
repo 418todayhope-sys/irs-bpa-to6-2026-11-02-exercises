@@ -8,7 +8,7 @@
 
 **AI tool:** none.
 
-**Where you work:** this notebook, `week-05/day-01/exercise-01-register-your-model/exercise.ipynb`, in your Git folder of the course in Databricks, and the workspace's **Catalog Explorer**. Close each tip, environment version question or Genie Code offer that Databricks shows. They change nothing you need.
+**Where you work:** this notebook, `week-05/day-01/exercise-01-register-your-model/exercise.ipynb`, in your Git folder of the course in Databricks, and the workspace's **Catalog Explorer**, the page where you find what the catalog holds. You type in the code cells marked `# 1.`, `# 3.`, `# 4.` and `# 5.`, and in `# 7.` if you do the optional part. Cell 6 checks what you typed. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. Genie Code's fix would rewrite your cell, which is yours to write.
 
 **Done when:** Catalog Explorer shows version 1, the alias champion on it, and the link to its run.
 
@@ -20,17 +20,25 @@
 
 **Optional part:** Finished early? Cell 7 asks one more question.
 
+**What you need to know first:**
+
+- MLflow is the library that keeps a record of each model you train. One record is a run, and a run ID is the name MLflow gives one run.
+- A model signature is the list of inputs that a model takes, each with a stated type, such as number or text (the reading's "concrete type definition"), and what the model returns.
+- To register a model is to copy it from a run into the catalog, under a three-part name, as a numbered version.
+- An alias is a label on one version of a registered model. Code can ask for the model by its alias instead of its number. This course's alias, champion, marks the version in use.
+- An endpoint is a web address where one registered version runs and answers each request with a score. You make one in exercise 2.
+
 **What you have:**
 
-- Your schema in the course catalog, `course.learner_NN`, from week 3 (NN is your number).
-- `course.returns.model_train`, the course's made-up training set in Unity Catalog.
+- Your schema in the course catalog, `course.learner_NN` (NN is your number). Cell 2 makes it if you do not have one yet.
+- `course.returns.model_train` and `course.returns.model_valid`, the course's training and validation sets in Unity Catalog. The course made up every row.
 - `supply.py` and `check.py`, given code beside this notebook. Cell 2 runs `supply.py`. Cell 6 runs `check.py`.
 
 **Start from:** this notebook, pulled today, as the course gives it, attached to the compute that the trainer names at the start of class. Your week 4 run logged its model without a model signature. The day's reading says why that matters:
 
 > Unity Catalog enforces concrete type definitions for all registered models and will reject models without proper signatures.
 
-A concrete type definition is a stated type for each input, such as number or text. So cell 2 trains the week 4 model again, the same way, and logs it with a signature in a new run of your own. You register that run, not your week 4 run. New here: a version and its alias.
+So cell 2 trains the week 4 model again, the same way, and logs it with a signature in a new run of your own. You register that run, not your week 4 run. New here: a version and its alias. To start again, copy each cell that you changed from its code block in this exercise's `README.md`.
 
 ### Before step 1. Pull today's files
 
@@ -43,13 +51,15 @@ You should see the folder `exercise-01-register-your-model` under `week-05/day-0
 
 ### Step 1. Install, then get your run
 
-1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. It installs the libraries that cell 2 uses.
+Why: cell 2 gives you a run whose model the catalog accepts.
+
+1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. It installs the libraries that cell 2 uses. Red lines that start `ERROR: pip's dependency resolver` are expected. Go on.
 2. Run the restart cell after it. The restart loads the new libraries in place of the older ones.
 3. In cell 1, type your schema in place of `learner_NN`, such as `learner_07`.
 4. Run cell 1.
 5. Run cell 2. It can take a minute.
 
-You should see two lines from cell 2:
+You should see two lines from cell 2, below some lines that MLflow prints, which you do not need:
 
 1. `Your run ID:` and a long string of letters and numbers. A run ID is the name MLflow gives one run.
 2. `Your model's name: course.learner_07.case_selection_model`, with your number. It has three parts, catalog, schema and model, as a table name has.
@@ -95,16 +105,18 @@ print("Your model's name:", given["model"])
 
 ### Step 2. Register the model from your run
 
+Why: registering puts your model in the catalog under a name and a number. Anyone in the workspace can then find the version and the run that made it.
+
 Cell 3 is the given registration cell. You change only two names in it: the run and the model's name. The day's reading gives the rule for the number:
 
 > When a new model is added to the Model Registry, it is added as version 1.
 
 1. In cell 3, type the run ID that cell 2 printed between the first pair of quotes. Do not use your week 4 run's ID. That run has no signature.
 2. Type your model's name, as cell 2 printed it, between the second pair of quotes.
-3. Before you run the cell, type the version number that you expect between the third pair of quotes, such as `"3"`.
+3. Before you run the cell, type the version number that you expect between the third pair of quotes. Use the rule in the quote above. Cell 3 then shows whether you were right.
 4. Run cell 3.
 
-You should see `Registered course.learner_07.case_selection_model version 1`, with your number. MLflow also prints two lines of its own about the new version.
+You should see `Registered course.learner_07.case_selection_model version 1`, with your number. MLflow also prints three lines of its own. One is a `WARNING` that the run has no artifacts at the path `model`: that is expected.
 
 If you run cell 3 a second time, the registry adds version 2. That is not an error. Leave `i_expect` as it is. In step 4, use the number that cell 3 printed last.
 
@@ -126,7 +138,7 @@ print("Registered", model_name, "version", registered.version)
 
 ### Step 3. Find version 1 in Catalog Explorer
 
-Catalog Explorer is the workspace's page for finding what the catalog holds.
+Why: a reviewer who asks which model scored a case looks here. The version's page shows its number, its alias and the run that made it.
 
 1. In the workspace's left sidebar, click **Catalog**.
 2. Open the catalog `course`.
@@ -140,7 +152,9 @@ The day's reading says of that page:
 
 ### Step 4. Give the version the alias champion
 
-An alias is a label, Databricks' and MLflow's word, that points at one version of a model; code can ask for the model by its alias instead of its number. This course's alias, champion, marks the version in use. The day's reading says:
+Why: code asks for the model by its alias, not by its number. When champion names version 1, version 1 is the version in use.
+
+The day's reading says of aliases:
 
 > Model aliases allow you to assign a mutable, named reference to a particular version of a registered model.
 
@@ -162,6 +176,8 @@ print("champion now names version", version)
 ```
 
 ### Step 5. Say what moving the alias changes
+
+Why: on Wednesday you move champion to a better version. Here you say, before you do it, what that move changes and what it leaves as it is.
 
 On Wednesday you register a better model as version 2 and move champion to it. The day's reading says what each name does:
 
@@ -190,9 +206,13 @@ print("Stays:", what_stays or "(empty)")
 
 ### Step 6. Check
 
+Why: cell 6 reads the catalog and confirms that champion names a version that your run made.
+
 1. Run cell 6. It prints `Done:`, or `Not yet:` and a list of what to do.
 2. If it says `Not yet:`, do the step it names.
 3. Run cell 6 again.
+
+You should see `Done: course.learner_07.case_selection_model version 1 comes from your run, and the alias champion names it.`, with your number.
 
 Notebook cell 6:
 
@@ -207,10 +227,14 @@ print(check.in_notebook(globals()))
 
 Optional: cell 6 does not check it.
 
+Why: the run's page keeps the model's record, with the measure it reached on returns it did not train on.
+
 1. On version 1's page, click the link to its run.
 2. On the run's page, find the one metric that cell 2's run recorded, and its value.
 3. In cell 7, type them between the quotes, such as `validation_accuracy 0.9`.
 4. Run cell 7.
+
+You should see the metric's name and its value.
 
 Notebook cell 7:
 

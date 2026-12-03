@@ -2,33 +2,34 @@
 
 **Goal:** After this exercise, you can send one return to an endpoint and read its answer: a score, or a message for a missing field.
 
-**Scenario:** Tuesday's code will send exactly this request. You send it by hand first. Then you see what one changed value does to the score, and what the endpoint does when a field is missing.
+**Scenario:** Tuesday's code will send this request. You send it by hand first, then see what one changed value does to the score, and what happens when a field is missing.
 
-**(we do):** you do the steps that the trainer just showed, on your own endpoint.
+**(we do):** you do the steps that the trainer just showed, on your own screen.
 
 **AI tool:** none.
 
-**Where you work:** **Query endpoint**, on your endpoint's page in the workspace's **Serving** page. Also this notebook, `week-05/day-01/exercise-03-send-one-return/exercise.ipynb`, in your Git folder of the course in Databricks. Close each tip or Genie Code offer that Databricks shows. They change nothing you need.
+**Where you work:** **Query endpoint**, on the endpoint's page under **Serving**, sends each request by hand, with no code. You type in cell 2 of this notebook, `week-05/day-01/exercise-03-send-one-return/exercise.ipynb`, in your Git folder of the course. Close each tip or Genie Code offer.
 
-**Done when:** cell 2 holds three results: two scores and the message for a missing field.
+**Done when:** cell 3 prints `Done:`: your first score is the endpoint's, the fields you name are the request's, and cell 2 holds `i_expect` and the message.
 
-The two scores are for the given return and for the return with one changed value.
-
-**The check:** cell 3. It prints `Done:` when three things are true. First, your first score is the score that the endpoint gives for the given return. Second, the fields that you name are fields of the request. Third, cell 2 holds what you expected, `i_expect`, and the message.
-
-**Cells:** a cell's number is the `# N.` comment on its first line. Do not use the gray number that Databricks shows.
-
-**The day's reading:** today's text on the week page, which the trainer taught from. A quote marked "The day's reading says" comes from it.
+**Cells:** a cell's number is the `# N.` comment on its first line, not Databricks' gray number.
 
 **Optional part:** Finished early? Cell 4 asks one more question.
 
+**What you need to know first:**
+
+- An endpoint is a model that Databricks keeps running at a web address. A request goes to it; a response comes back.
+- A request body is the data a request carries, here in JSON: names and values in braces `{ }`, lists in brackets `[ ]`.
+- A field is one named value of a return, such as `wages_amt`: one of the model's twelve features from week 4.
+- The signature, saved with the model, lists the fields it takes. The day's reading (today's text on the week page): "Think of it as a contract that specifies exactly what data your model expects and what it will return."
+
 **What you have:**
 
-- `request.json`, beside this notebook: the request body for one return that the course made up. Its field names are the model's signature: the twelve features of the model that week 4 trained. Cell 1 prints it.
-- `check.py`, given code beside this notebook. Cell 3 runs it.
-- An endpoint that serves the course's model. Your endpoint from exercise 2 is not needed: the trainer's spare endpoint serves the same model, and the trainer writes its name in the chat.
+- `request.json`, beside this notebook: the body for one return that the course made up. Cell 1 prints it.
+- `check.py`, beside this notebook, which cell 3 runs.
+- The trainer's spare endpoint, which serves the course's model; its name is in the chat. Your exercise 2 endpoint is not needed, but works if **Ready**.
 
-**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names, and an endpoint whose state is Ready. New here: the signature and a JSON body.
+**Start from:** this notebook, pulled today, as the course gives it: in your Git folder of the course, open `week-05/day-01/exercise-03-send-one-return/exercise.ipynb`. Attach the compute (the machine that runs cells) that the trainer names. To start again, copy cell 2 from this README and run cell 1.
 
 ### Before step 1. Pull today's files
 
@@ -41,88 +42,92 @@ You should see the folder `exercise-03-send-one-return` under `week-05/day-01`, 
 
 ### Step 1. Send the given return
 
-The request body is JSON in the form `dataframe_split`: a list of column names, `columns`, and a list of rows, `data`. This body has one row, one return. Each number sits at the same place as its name in `columns`. The names are the return's amounts and ratios, as week 4 built its features. You do not need their meanings today.
+Why: cell 3 compares your first score with the endpoint's answer for this request, which Tuesday's code will send.
 
-Your endpoint: your own endpoint is not needed. The spare endpoint serves the course's model, and the trainer writes its name in the chat. If you have an endpoint of your own whose state is **Ready**, you can use it instead. This week every learner's model is the course's model, so both take these twelve fields.
+Where: cell 1 prints the body, Query endpoint sends it, and cell 2 keeps the answer for cell 3.
 
-1. Run cell 1. You should see the request body, which starts with `{"dataframe_split":`.
-2. Select the whole body that cell 1 printed, from the first `{` to the last `}`.
-3. Copy it.
-4. In the workspace's left sidebar, click **Serving**.
-5. Click the name of your endpoint. You should see its state: **Ready**. If it is not ready, see "If the endpoint does not answer".
-6. Click **Query endpoint**, at the top right of the endpoint's page.
-7. Click the **Browser** tab. It is a tab of Query endpoint, for a request that you send from this page.
-8. Delete the text in the request box.
-9. Paste the body.
-10. Click **Send Request**.
+1. Run cell 1. It prints the request body: `columns` holds the twelve field names, `data` one return, each number at its name's place.
+2. Copy the whole body, from the first `{` to the last `}`.
+3. In the workspace's left sidebar, click **Serving**.
+4. Click the endpoint's name. You should see its state: **Ready**. If not, see "If the endpoint does not answer".
+5. Click **Query endpoint**, at the top right of the endpoint's page.
+6. Click the **Browser** tab.
+7. Replace the text in the request box with the body.
+8. Click **Send Request**.
+9. Read the response, under the request: `predictions` and a list with one value, the score. For this model the score is `yes` or `no`, not a number from 0 to 1: its prediction of week 4's label `exam_changed_tax`.
+10. In cell 2, type the endpoint's name as `endpoint_name`.
+11. Type the value as `first_score`. Brackets and quotes around it do not matter.
 
-You should see a response under the request, such as `{"predictions": [...]}` with one value in the list. The day's reading says what it is:
-
-> You sent one row; in this training's reading, one value comes back: the score for that return.
-
-11. In cell 2, type your endpoint's name as `endpoint_name`.
-12. Type that value as `first_score`. Brackets and quotes around it do not matter.
-
-Do not run cell 2 yet.
+You should see the endpoint's name and `yes` or `no` in cell 2. Do not run cell 2 yet.
 
 Notebook cell 1:
 
 ```python
 # 1. The request body for one made-up return. You do not need to change this cell.
 import json, os, sys
-sys.path.insert(0, os.getcwd())  # the folder of this notebook, which holds request.json and check.py
+folder = os.getcwd()  # this notebook's folder; the answer's copy uses the exercise's folder
+if not os.path.exists(os.path.join(folder, "request.json")):
+    folder = os.path.join(folder, "..", "..", "exercise-03-send-one-return")
+sys.path.insert(0, folder)  # for cell 3
 
-body = json.loads(open("request.json", encoding="utf-8").read())
+body = json.loads(open(os.path.join(folder, "request.json"), encoding="utf-8").read())
 print(json.dumps(body))
 ```
 
 ### Step 2. Change one value and send again
 
-The request box still holds the body you sent.
+Why: one changed value shows whether one field moves the model's answer: a push, as week 4 called it.
 
-1. In the row, change one number. Keep it at its place. Keep the commas between the numbers. If you are not sure which, change `other_income_amt`, the fourth number, from `22860` to `0`: a return with no other income.
-2. Leave the other numbers as they are, `total_income` too. You test one value at a time.
+Where: Query endpoint, which still holds the body, then cell 2.
+
+1. Under `data`, change one number, keeping its place and the commas. If unsure, change `other_income_amt`, the fourth number, from `22860` to `0`: no other income.
+2. Leave the other numbers as they are, `total_income` too.
 3. Click **Send Request**.
-4. In cell 2, type the name of the field you changed as `changed_field`.
+4. In cell 2, type the field that you changed as `changed_field`.
 5. Type the new value under `predictions` as `second_score`.
 
-You should see one value under `predictions` again. It can be the same as the first score, or another value.
+You should see one value under `predictions`: the same word, or the other.
 
 ### Step 3. Predict: a score, or a message?
 
-Next you send the body with one field left out. The model's signature requires each of the twelve fields. The day's reading says what the signature is:
+Why: a prediction made before you send tests what you understood of the signature.
 
-> Think of it as a contract that specifies exactly what data your model expects and what it will return.
+Where: cell 2, which cell 3 reads.
 
-1. In cell 2, type what you expect back as `i_expect`: `a score` or `a message`.
+1. Type what a body with one field left out will get back, as `i_expect`: `a score` or `a message`.
+
+You should see your prediction after `i_expect`.
 
 ### Step 4. Leave a field out
 
-1. Run cell 1 again. You start again from the given return, not from your changed one.
-2. Copy the body that cell 1 printed.
-3. In the request box, delete the text.
-4. Paste the body.
-5. In `columns`, delete the last name, `"deduction_to_agi"`, and the comma before it. The last one is the easiest to delete, as no comma comes after it.
-6. In the row, delete the last number, `0.459`, and the comma before it.
-7. Click **Send Request**.
+Why: this shows the endpoint's answer to a request that breaks the signature, which Tuesday's code must handle.
 
-You should see no `predictions`. You should see a message. MLflow gives the rule for a required field: "Must be present or validation fails".
+Where: as in step 1: cell 1, Query endpoint, then cell 2.
 
-8. In cell 2, type the field you deleted as `removed_field`.
-9. Find the part of the message that names the field you deleted. Copy it into cell 2 as `message`. If no part names it, copy the message's first sentence.
-10. Run cell 2. You should see your results.
+1. Run cell 1 again for the given return.
+2. Copy the body.
+3. Replace the text in the request box with the body.
+4. In `columns`, delete the last name, `"deduction_to_agi"`, and the comma before it.
+5. In the row, delete the last number, `0.459`, and the comma before it.
+6. Click **Send Request**.
+7. Read the response. It has no `predictions`, but `"error_code": "BAD_REQUEST"` and a long `message`: it starts `Failed to enforce schema of data`, shows your row and the twelve required fields, and ends by naming the missing field: `Model is missing inputs [...]`.
+8. In cell 2, type the field that you deleted as `removed_field`.
+9. Copy the message's last sentence into cell 2 as `message`.
+10. Run cell 2.
+
+You should see your two scores, then the deleted field, your prediction and the message.
 
 Notebook cell 2:
 
 ```python
 # 2. Your results. Type each one between the quotes. Run this cell in step 4.
-endpoint_name = ""     # step 1: the endpoint you sent to, such as learner-07-case-selection
+endpoint_name = ""     # step 1: the endpoint you sent to
 first_score = ""       # step 1: the value under predictions
-changed_field = ""     # step 2: the field whose value you changed
-second_score = ""      # step 2: the value under predictions after the change
+changed_field = ""     # step 2: the field you changed
+second_score = ""      # step 2: the value after the change
 i_expect = ""          # step 3: a score, or a message
 removed_field = ""     # step 4: the field you deleted
-message = ""           # step 4: the part of the message that names it
+message = ""           # step 4: the message's last sentence
 
 print(f"Score: {first_score}. After {changed_field} changed: {second_score}.")
 print(f"Without {removed_field}, you expected {i_expect}, and the endpoint said: {message}")
@@ -130,10 +135,15 @@ print(f"Without {removed_field}, you expected {i_expect}, and the endpoint said:
 
 ### Step 5. Check
 
-1. Run cell 3. It sends the given body to the endpoint in cell 2 once more, and compares the score with your first score. It prints `Done:`, or `Not yet:` and a list of what to do.
-2. If it says `Not yet:`, do the step it names.
-3. Run cell 2.
-4. Run cell 3 again.
+Why: cell 3 asks the endpoint itself, to check that your first score is its answer.
+
+Where: cell 3.
+
+1. Run cell 3. It sends the given body to your endpoint again and compares the score with yours.
+2. If it prints `Not yet:`, each line under it ends with the step to do again. Do it.
+3. Run cell 2, then cell 3 again.
+
+You should see `Done:`, the endpoint's name, your two scores and the deleted field.
 
 Notebook cell 3:
 
@@ -152,7 +162,7 @@ Do this if one of these is true:
 - **Send Request** waits for more than a minute.
 - The response to the given body is an error.
 
-1. Look at the endpoint's state on the **Serving** page. An endpoint that scaled to zero answers after a cold start, so the first request can wait.
+1. Look at the endpoint's state on the **Serving** page. An endpoint with scale to zero on stops while no request comes, and the next request waits while it starts again.
 2. If it is still not ready, tell the trainer, and use the spare endpoint whose name the trainer gives you.
 3. If the response to the given body is an error, copy the body from cell 1 again: a deleted character changes the JSON.
 

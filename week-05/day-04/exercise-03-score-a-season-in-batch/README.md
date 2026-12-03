@@ -96,7 +96,7 @@ model = twin.fit(labelled)
 scored = model.transform(rows)
 ```
 
-4. Run cell 3. It can take a few minutes.
+4. Run cell 3. It takes about half a minute on the class's compute.
 
 Both lines start at the left edge of the cell, with no spaces before them.
 
@@ -188,7 +188,7 @@ A return whose chance of `yes` is near one half can get `yes` from one model and
 1. In cell 5, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection`. If the **Serving** page does not show your endpoint's state as **Ready**, type the spare endpoint's name from the chat.
 2. Run cell 5.
 
-You should see five lines, such as `case 5099836: twin no, endpoint no`. An endpoint label is `yes`, `no`, or `no score now` when the call failed.
+You should see five lines, such as `case 5000014: twin no, endpoint no`. An endpoint label is `yes`, `no`, or `no score now` when the call failed.
 
 If all five show `no score now`, the endpoint can be waking from scale to zero: an endpoint with no calls for a while stops, and starts again at the next call. Wait one minute, then run cell 5 again. After three tries, type the spare endpoint's name and run cell 5 again.
 

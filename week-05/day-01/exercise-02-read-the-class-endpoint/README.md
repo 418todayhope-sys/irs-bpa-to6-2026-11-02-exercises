@@ -129,7 +129,7 @@ Why: the alias and the endpoint answer two different questions. The day's readin
 
 > In this training's reading, the alias names the version that code loads, and the endpoint serves the version it was pointed at.
 
-1. In cell 4, write one sentence: tomorrow the trainer moves champion to version 2 and does not touch the endpoint. Which version does the endpoint serve then, and why?
+1. In cell 4, write one sentence. There are two aliases named champion: yours, on your model, and the trainer's, on the model this endpoint serves. On Wednesday the trainer moves the trainer's champion to version 2, then points the endpoint at it. Between the two moves, which version does the endpoint serve, and why?
 2. Run cell 4.
 3. In the text cell under cell 4, write one or two sentences: which application in your work would ask such an endpoint, and when? Cell 5 does not check it.
 

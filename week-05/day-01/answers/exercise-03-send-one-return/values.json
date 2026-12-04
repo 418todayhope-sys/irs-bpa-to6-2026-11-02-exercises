@@ -1,5 +1,5 @@
 {
- "endpoint_name": "learner-NN-case-selection",
+ "endpoint_name": "trainer-case-selection",
  "first_score": "yes",
  "changed_field": "other_income_amt",
  "second_score": "no",

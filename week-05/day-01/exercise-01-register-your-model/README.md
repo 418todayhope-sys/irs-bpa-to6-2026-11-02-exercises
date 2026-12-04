@@ -26,7 +26,7 @@
 - A model signature is the list of inputs that a model takes, each with a stated type, such as number or text (the reading's "concrete type definition"), and what the model returns.
 - To register a model is to copy it from a run into the catalog, under a three-part name, as a numbered version.
 - An alias is a label on one version of a registered model. Code can ask for the model by its alias instead of its number. This course's alias, champion, marks the version in use.
-- An endpoint is a web address where one registered version runs and answers each request with a score. You make one in exercise 2.
+- An endpoint is a web address where one registered version runs and answers each request with a score. The class shares one, which the trainer runs. You read it in exercise 2.
 
 **What you have:**
 

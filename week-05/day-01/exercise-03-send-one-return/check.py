@@ -1,5 +1,5 @@
 """The done check for exercise 3. In Databricks, cell 3 of the notebook runs it: it sends the given body,
-request.json, to the endpoint you named in cell 2, once, and compares the score with your first score;
+request.json, to the class's endpoint that cell 1 names, once, and compares the score with your first score;
 then it reads the rest of cell 2. Without Databricks, from the course folder:
 
     python3 week-05/day-01/exercise-03-send-one-return/check.py --start
@@ -26,7 +26,7 @@ def left(f: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
     Args:
-        f: the values typed in cell 2 (endpoint_name, first_score, changed_field, second_score, i_expect,
+        f: endpoint_name (the class's endpoint, which cell 1 names) and the values typed in cell 2 (first_score, changed_field, second_score, i_expect,
             removed_field, message) and endpoint_score: the score the endpoint gives for request.json,
             or None when it could not be asked, or a text that starts with "error:".
 
@@ -36,7 +36,7 @@ def left(f: dict) -> list[str]:
     out = []
     got = f["endpoint_score"]
     if not str(f["endpoint_name"]).strip():
-        out.append("In cell 2, type the name of the endpoint you sent to. Step 1.")
+        out.append("Run cell 1 first: it names the class's endpoint. Step 1.")
     elif got is None or str(got).startswith("error:"):
         out.append(f"Cell 3 could not ask {f['endpoint_name']} ({got or 'no answer'}). "
                    "See \"If the endpoint does not answer\".")
@@ -82,7 +82,8 @@ def endpoint_score(name: str) -> str | None:
 
 def in_notebook(g: dict) -> str:
     """Return what the check cell prints, from the notebook's values (cell 3 passes them)."""
-    facts = {k: str(g.get(k, "")) for k in START if k != "endpoint_score"}
+    facts = {k: str(g.get(k, "")) for k in START if k not in ("endpoint_name", "endpoint_score")}
+    facts["endpoint_name"] = str(g.get("ENDPOINT", ""))  # cell 1 names it
     facts["endpoint_score"] = endpoint_score(facts["endpoint_name"].strip()) if facts["endpoint_name"].strip() else None
     return report(facts)
 

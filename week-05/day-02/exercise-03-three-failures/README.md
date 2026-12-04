@@ -45,7 +45,7 @@ You should see the folder `exercise-03-three-failures` under `week-05/day-02`, a
 
 You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
-Cell 1 also sets `TIMEOUT_SECONDS`, how long the call waits for the response. The day's reading: "No Source for this day gives a number that is right for a scoring call; the value in the cell is the course's choice." If you run cell 1 again later, run cells 2 to 8 again: cell 1 starts the results over.
+Cell 1 also sets `TIMEOUT_SECONDS`, how long the call waits for the response. The day's reading: "No Source for this day gives a number that is right for a scoring call; the value in the cell is the course's choice." If you run cell 1 again later, run again each of cells 3, 4, 5 and 7 that you had already run: cell 1 starts the results over.
 
 Notebook cell 1:
 
@@ -175,7 +175,7 @@ Notebook cell 6:
 # 6. Your prediction: will cell 7 print a status code? Write yes or no, and why.
 prediction = ""
 
-print(prediction or "Write your prediction between the quotes.")
+print(prediction.strip() or "Write your prediction between the quotes.")
 ```
 
 Notebook cell 7:
@@ -236,7 +236,7 @@ Notebook cell 10:
 # 10. Optional: whose fault is each failure?
 whose_fault = ""
 
-print(whose_fault or "Write your answer between the quotes.")
+print(whose_fault.strip() or "Write your answer between the quotes.")
 ```
 
 ### Afterwards, together

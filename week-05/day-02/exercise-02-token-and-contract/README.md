@@ -112,7 +112,7 @@ print(f"The token is read from scope {scope_name}, key {key_name}." if scope_nam
 
 1. Run cell 4. It reads this notebook as Databricks saved it, and counts the cells that hold the token itself.
 
-You should see `The token is in 0 cells.` If you see a number above 0, a token was pasted into a cell. Delete it from that cell. Wait 15 seconds while Databricks saves the notebook. Then run cell 4 again. A token pasted into a cell goes wherever the notebook goes: shared, exported or committed.
+You should see `The token is in 0 cells.` If you see a number above 0, a token was pasted into a cell. Delete it from that cell. Wait 15 seconds while Databricks saves the notebook. Then run cell 4 again. If the number is still above 0, wait 15 seconds more and run it again. After a minute, tell the trainer. A token pasted into a cell goes wherever the notebook goes: shared, exported or committed.
 
 Notebook cell 4:
 
@@ -193,7 +193,7 @@ The day's reading: "A small change to a response field can break a mobile app or
 
 1. Run cell 8. It runs the same test on a saved response: status code 200, and the score under another name.
 2. Read which assert stopped the test, and what the response held.
-3. Run cells 2 and 6 again, before you run cell 7 again. Then `r` and `test_result` are your own call's again.
+3. Run cell 2 again, then cell 6. You should see `The test passed.` again on your own call.
 
 You should see `The test failed` and the second assert.
 

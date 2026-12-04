@@ -23,7 +23,7 @@ def left(f: dict) -> list[str]:
         f: the facts: model (your model's full name), endpoint (the endpoint's name), champion (the
             version the alias champion names), typed (the version typed in cell 3) and found (the
             endpoint as the workspace holds it, or None: its entity, version, size, scale_to_zero,
-            ready and update).
+            ready, update and updating, True while a change to a running endpoint is still pending).
 
     Returns:
         One line per problem; an empty list when the exercise is done.
@@ -33,13 +33,17 @@ def left(f: dict) -> list[str]:
         out.append("In cell 3, type the version number that cell 2 printed for champion. Step 2.")
     e = f["found"]
     if e is None:
-        out.append(f"No endpoint named {f['endpoint']} yet. Create it on the Serving page. Step 3.")
+        out.append(f"No endpoint named {f['endpoint']} yet. If you made one with another name, delete it on the "
+                   f"Serving page, then create {f['endpoint']}. Step 3.")
+        return out
+    if e.get("updating"):  # the settings shown are the old ones until the pending change is in place
+        out.append("Your endpoint is updating. Run cell 4 again in a few minutes, then this cell. Step 5.")
         return out
     if e.get("entity") != f["model"] or str(e.get("version")) != str(f["champion"]):
         out.append(f"Your endpoint serves {e.get('entity')} version {e.get('version')}, not {f['model']} "
                    f"version {f['champion']}. See \"If a setting is wrong\".")
     if str(e.get("size")).lower() != "small" or e.get("scale_to_zero") is not True:
-        out.append(f"Your endpoint is size {e.get('size')}, scale to zero {'on' if e.get('scale_to_zero') else 'off'}. "
+        out.append(f"Your endpoint is size {e.get('size') or 'Custom'}, scale to zero {'on' if e.get('scale_to_zero') else 'off'}. "
                    "It must be Small, with scale to zero on. See \"If a setting is wrong\".")
     if e.get("update") == "UPDATE_FAILED":
         out.append("Your endpoint failed to start. Tell the trainer. See \"If your endpoint does not become ready\".")
@@ -72,13 +76,17 @@ def endpoint_facts(name: str) -> dict | None:
     first = served[0] if served else None
     ready = e.state.ready.value if e.state and e.state.ready else None
     update = e.state.config_update.value if e.state and e.state.config_update else None
+    running = bool(e.config and e.config.served_entities)  # an endpoint that has served before, not a new one
+    pending = bool(e.pending_config and e.pending_config.served_entities)
     return {"entity": getattr(first, "entity_name", None), "version": getattr(first, "entity_version", None),
             "size": getattr(first, "workload_size", None), "scale_to_zero": getattr(first, "scale_to_zero_enabled", None),
-            "ready": ready, "update": update}
+            "ready": ready, "update": update, "updating": running and (pending or update == "IN_PROGRESS")}
 
 
 def in_notebook(g: dict) -> str:
     """Return what the check cell prints, from the notebook's values (cell 5 passes them)."""
+    if "given" not in g:  # cells 1 and 2 not run since the last restart
+        return "Not yet: 1 left.\n- Run cells 1 and 2 first: cell 2 gives what this check reads. Step 1."
     given = g["given"]
     facts = {"model": given["model"], "endpoint": given["endpoint"], "champion": given["champion"],
              "typed": g.get("version_to_serve", ""), "found": endpoint_facts(given["endpoint"])}

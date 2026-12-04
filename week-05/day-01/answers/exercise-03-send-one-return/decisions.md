@@ -24,8 +24,13 @@ float64").
 | `removed_field` | `deduction_to_agi` | the last field, the simplest to delete with its comma | curated § 4, "What you do" item 3 |
 | `message` | `Model is missing inputs ['deduction_to_agi'].`, the last sentence of the endpoint's message | validation fails on a missing required field; the step asks for the last sentence because the whole message also names the field in its list of required fields | curated § 4, MLflow: a required field "Must be present or validation fails" |
 
-The check accepts any message that does not hold `predictions`, so a learner who copies another part of
-the message, such as `'deduction_to_agi': double (required)`, still passes.
+What else the check accepts. `first_score`: the endpoint's score with brackets, quotes, spaces or a full
+stop around it, in any case, such as `["yes"]` or `Yes.`. `second_score`: `yes` or `no`, written the same
+ways. `i_expect`: `score`, `message`, `a score` or `a message`, written the same ways. `message`: any text
+that holds `missing inputs`, in any case; a learner who copies another part of the message, such as
+`'deduction_to_agi': double (required)`, gets `Not yet` and is asked for the last sentence.
+`removed_field`: a field of `columns` that the message names; a field the message does not name gets
+`Not yet`.
 
 Single changes, from the given body, the same in the local run and in Databricks: `other_income_amt` 0 and `deduction_amt` 0 move
 the score; `withholding_amt` 8000, `filing_status` 1 and `wages_amt` 60000 leave it as it was. Debrief

@@ -8,7 +8,7 @@
 
 **AI tool:** none.
 
-**Where you work:** this notebook, `week-05/day-01/exercise-02-serve-your-champion/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cell 1, cell 3 and the text cell under cell 4, and in cell 6 if you do the optional part. Step 3 alone is on the workspace's **Serving** page, because an endpoint is created there. Close each tip, environment version question or Genie Code offer that Databricks shows. They change nothing you need.
+**Where you work:** this notebook, `week-05/day-01/exercise-02-serve-your-champion/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cell 1, cell 3 and the text cell under cell 4, and in cell 6 if you do the optional part. Step 3 alone is on the workspace's **Serving** page, because an endpoint is created there. Close each tip, environment version question or Genie Code offer that Databricks shows. They change nothing you need. If a cell shows Genie Code's **Quick Fix** with **Accept & Run**, click **Reject**. In testing it rewrote a typed model name to a placeholder and a typed version to the answer.
 
 **Done when:** cell 5 prints `Done:`. It prints it when cell 3 holds the version number that champion names, and your endpoint serves that version, at size Small with scale to zero on, and is ready.
 
@@ -46,7 +46,7 @@ You should see the folder `exercise-02-serve-your-champion` under `week-05/day-0
 
 Why: cell 2 needs two libraries, code that others wrote. Cell 2 gives you the names that the later steps use.
 
-1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. MLflow registers models, and scikit-learn fits them. The cell can print a red `ERROR` about dependency conflicts. It changes nothing you need.
+1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. MLflow registers models, and scikit-learn fits them. The cell can print a red `ERROR` about dependency conflicts, a red line `Note: you may need to restart the kernel`, or an orange box, **Core Python package version(s) changed**. They change nothing you need: close the box and go on.
 2. Run the restart cell after it. The restart starts Python again, so that it uses the new libraries.
 3. In cell 1, type your schema in place of `learner_NN`, such as `learner_07`.
 4. Run cell 1.
@@ -81,7 +81,7 @@ schema = "learner_NN"
 
 import os, sys
 sys.path.insert(0, os.getcwd())  # the folder of this notebook, which holds supply.py and check.py
-assert schema != "learner_NN", "Type your own schema, such as learner_07, in place of learner_NN."
+assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
 print("Your schema:", f"course.{schema}")
 ```
 
@@ -120,10 +120,10 @@ Why: an endpoint is created on the Serving page, whose form shows each setting b
 2. Click **Create serving endpoint**.
 3. In **Name**, type the name cell 2 printed, such as `learner-07-case-selection`. Cell 5 finds your endpoint by this name.
 4. Click the **Entity** box. **Entity** is where you choose what the endpoint serves.
-5. In the form that opens, select **My models - Unity Catalog**.
-6. Select your model, `course.learner_NN.case_selection_model` with your number.
-7. In the box for the version, which shows after you select the model, select the number you typed in cell 3. The endpoint serves the version you select. It does not follow the alias by itself.
-8. Under **Compute scale-out**, select **Small**. Up to 4 requests at the same time is enough for you.
+5. In the dialog that opens, **Select served entity**, select **My models** under **Source**.
+6. Type `case_selection_model` in the search box, and select `course.learner_NN.case_selection_model` with your number. Click **Confirm**.
+7. Back on the form, in the **Version** box beside **Entity**, select the number you typed in cell 3. The endpoint serves the version you select. It does not follow the alias by itself.
+8. Under **Compute scale-out**, the form starts on **Custom**. Change it to **Small**; the list holds Small, Medium, Large and Custom. Up to 4 requests at the same time is enough for you.
 9. Select **Scale to zero**.
 10. Leave every other setting as the page gives it.
 11. Click **Create**.
@@ -142,7 +142,7 @@ If **Create** shows a message about a permission, tell the trainer. Then go to "
 
 Why: an endpoint takes minutes to become ready. Cell 4 keeps one line, with the time, for each reading of its state, so you see how long it took. The Serving page shows only the state now.
 
-1. Run cell 4. It adds a line: the time in UTC, not your local time, then the state. You should see `NOT_READY, update IN_PROGRESS`. After `update`, `IN_PROGRESS` means Databricks is still making the endpoint; `NOT_UPDATING` means it is done.
+1. Run cell 4. It adds a line: the time in UTC, not your local time, then the state. You should see `NOT_READY, update IN_PROGRESS`. After `update`, `IN_PROGRESS` means Databricks is still making the endpoint; `NOT_UPDATING` means it is done. Red wavy lines under `endpoint.state.ready.value` or `config_update.value` in cell 4 are the editor's hints about types: they change nothing.
 2. While you wait, write in the text cell under cell 4: Which application in your work would ask such an endpoint, and when? Cell 5 does not check it.
 3. Run cell 4 again every two or three minutes. You should see one more line each time.
 4. Stop when the last line shows `READY, update NOT_UPDATING`. In the course's test runs, this took about 8 minutes.
@@ -161,7 +161,7 @@ Notebook text cell, under cell 4: Which application in your work would ask such 
 Why: cell 5 reads your endpoint from the workspace and compares it with cell 3, so you know that every setting is right.
 
 1. Run cell 5. It prints `Done:`, or `Not yet:` with the number of things left. Under `Not yet:`, each line names one thing and the step or section that fixes it.
-2. If it says that the endpoint is not ready yet, wait a few minutes.
+2. If it says that the endpoint is not ready yet, or that it is updating, wait a few minutes.
 3. Run cell 4 again.
 4. Run cell 5 again.
 

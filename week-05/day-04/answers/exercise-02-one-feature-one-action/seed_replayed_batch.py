@@ -11,9 +11,9 @@ In a Databricks notebook cell, from the course's Git folder:
     import sys
     sys.path.insert(0, "<this folder, from the notebook's folder>")
     import seed_replayed_batch
-    seed_replayed_batch.write(spark, "models:/<the spare endpoint's model>@champion")
+    seed_replayed_batch.write(spark, "models:/course.trainer.case_selection_model@champion")
 
-The model fills each response, as the endpoint would. No endpoint is called. Without a model URI,
+The class's endpoint, trainer-case-selection, serves that model. The model fills each response, as the endpoint would. No endpoint is called. Without a model URI,
 each response holds the text "not scored". Run it once; it replaces the table.
 """
 import json

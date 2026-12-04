@@ -28,7 +28,7 @@ FEATURES = ["filing_status", "wages_amt", "taxable_interest_amt", "other_income_
 LABEL = "exam_changed_tax"
 SEASON = "course.returns.season_returns"
 NEW_SEASON = 2022
-# Five returns of the new season, 2022, that cell 5 sends to your endpoint.
+# Five returns of the new season, 2022, that cell 5 sends to the class's endpoint.
 CASES = [5000014, 5000029, 5000095, 5000098, 5000134]
 
 ENDPOINT_URL = ""

@@ -1,8 +1,8 @@
-# Exercise 3: Score a whole season in batch with Spark MLlib, then compare five returns with your endpoint (we do)
+# Exercise 3: Score a whole season in batch with Spark MLlib, then compare five returns with the class's endpoint (we do)
 
-**Goal:** After this exercise, you can score a whole season of returns in batch with Spark MLlib, and compare its labels with your endpoint's.
+**Goal:** After this exercise, you can score a whole season of returns in batch with Spark MLlib, and compare its labels with the class's endpoint's.
 
-**Scenario:** In production, a whole filing season is scored at once, in batch, on a table far too big for pandas. You fit the course's model again with Spark MLlib, Spark's own library for machine learning, score the season, and compare five returns with your endpoint. The course made up the season's table.
+**Scenario:** In production, a whole filing season is scored at once, in batch, on a table far too big for pandas. You fit the course's model again with Spark MLlib, Spark's own library for machine learning, score the season, and compare five returns with the class's endpoint. The course made up the season's table.
 
 **(we do):** you do what the trainer just showed.
 
@@ -21,10 +21,10 @@ It checks that cell 2 holds a prediction, that your table holds a score for ever
 - `course.returns.season_returns`, a made-up filing season: 1,000,000 returns of the tax years 2020, 2021 and 2022, in the columns of `course.returns.model_train`. The returns of 2020 and 2021 have a label, `exam_changed_tax` (`yes` or `no`). The returns of 2022, the new season, have no label yet.
 - `season.py` and `check.py`, given code beside this notebook. `season.py` holds the twelve features, the twin (a copy of the course's model, built with Spark MLlib; step 3 says more), and the course's `get_score`, word for word as Tuesday wrote it.
 - Your schema in the course catalog, `course.learner_NN` (NN is your number). Cell 3 writes your table of scores in it.
-- An endpoint that serves the course's model, version 1: yours, `learner-NN-case-selection`, or the spare endpoint, whose name the trainer writes in the chat.
+- The class's endpoint, `trainer-case-selection`. The trainer runs it, every learner calls it, and it serves the course's model, version 1. Cell 5 names it: you do not type it.
 - The class's token, in a secret: a value that code reads by name. Its scope, `course-week-05`, is the named collection of secrets that holds it. You never type the token.
 
-**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. You need nothing from an earlier exercise: cell 3 writes the table that cells 4 and 5 read. To start again, put back `None`, the empty quotes `""`, `learner_NN` and `learner-NN-case-selection` in cells 2 to 5, as this page shows each cell. Then run the cells again from cell 1.
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. You need nothing from an earlier exercise: cell 3 writes the table that cells 4 and 5 read. To start again, put back `None`, the empty quotes `""` and `learner_NN` in cells 2 to 5, as this page shows each cell. Then run the cells again from cell 1.
 
 ### Before step 1. Pull today's files
 
@@ -175,45 +175,40 @@ in_2022 = ""
 print(in_2022 or "Write your sentence between the quotes in in_2022. Then run this cell again.")
 ```
 
-### Step 5. Compare five returns with your endpoint
+### Step 5. Compare five returns with the class's endpoint
 
-The twin and your endpoint follow the same steps, but they are two fits. Three reasons why they can give two labels for one return:
+The twin and the endpoint follow the same steps, but they are two fits. Three reasons why they can give two labels for one return:
 
 1. **Other rows.** The twin is fitted on the 2020 and 2021 rows of the season. The endpoint's model was fitted in week 4, with scikit-learn, on the rows of `course.returns.model_train`.
 2. **Other defaults.** Regularization is a penalty that keeps a model's weights small. Spark's `LogisticRegression` uses none by default (its setting `regParam` is 0). scikit-learn's uses some by default (its settings `C=1` and L2).
-3. **Another version.** The endpoint serves version 1, which stays as it is. The twin is a new fit that you made in cell 3.
+3. **Another version.** The class's endpoint serves version 1, which stays as it is. The twin is a new fit that you made in cell 3.
 
-A return whose chance of `yes` is near one half can get `yes` from one model and `no` from the other. Cell 5 sends five returns of 2022 to your endpoint with `get_score` and puts the twin's label beside each answer. The token comes from the secret: you never type it.
+A return whose chance of `yes` is near one half can get `yes` from one model and `no` from the other. Cell 5 sends five returns of 2022 to the class's endpoint with `get_score` and puts the twin's label beside each answer. The token comes from the secret: you never type it.
 
-1. In cell 5, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection`. If the **Serving** page does not show your endpoint's state as **Ready**, type the spare endpoint's name from the chat.
-2. Run cell 5.
+1. Run cell 5. Its first line names the class's endpoint, `trainer-case-selection`: you do not type it.
 
 You should see five lines, such as `case 5000014: twin no, endpoint no`. An endpoint label is `yes`, `no`, or `no score now` when the call failed.
 
-If all five show `no score now`, the endpoint can be waking from scale to zero: an endpoint with no calls for a while stops, and starts again at the next call. Wait one minute, then run cell 5 again. After three tries, type the spare endpoint's name and run cell 5 again.
+If all five show `no score now`, the endpoint can be waking from scale to zero: an endpoint with no calls for a while stops, and starts again at the next call. Wait one minute, then run cell 5 again. After three tries, tell the trainer.
 
-3. Count the returns whose two labels are the same. A return with `no score now` does not agree, as the endpoint gave no label for it.
-4. Type your count in place of the `None` after `agree =`, with no quotes.
-5. In `why`, write one sentence: why can the twin and the endpoint give two labels for one return? Name one of the three reasons above.
-6. Run cell 5 again.
+2. Count the returns whose two labels are the same. A return with `no score now` does not agree, as the endpoint gave no label for it.
+3. Type your count in place of the `None` after `agree =`, with no quotes.
+4. In `why`, write one sentence: why can the twin and the endpoint give two labels for one return? Name one of the three reasons above.
+5. Run cell 5 again.
 
 You should see the five lines again, then your count and your sentence. Cell 5 calls the endpoint again on each run. If the five lines changed, count again and change `agree`.
 
 If cell 5 stops with an error about the secret, tell the trainer: the trainer gives the class's group the right to read it.
 
 ```python
-# 5. Compare five returns of 2022: the twin's label and your endpoint's label.
-endpoint_name = "learner-NN-case-selection"
+# 5. Compare five returns of 2022: the twin's label and the class's endpoint's label.
+endpoint_name = "trainer-case-selection"  # the trainer's endpoint, which the whole class calls
 
-if "NN" in endpoint_name:
-    print("Type your endpoint's name in the first line of this cell.")
-    compared = []
-else:
-    token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the class's token, never typed
-    host = spark.conf.get("spark.databricks.workspaceUrl")                    # this workspace's address
-    compared = season.compare(spark, schema, endpoint_name, host, token)
-    for row in compared:
-        print(f"case {row['case_id']}: twin {row['twin']}, endpoint {row['endpoint']}")
+token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the class's token, never typed
+host = spark.conf.get("spark.databricks.workspaceUrl")                    # this workspace's address
+compared = season.compare(spark, schema, endpoint_name, host, token)
+for row in compared:
+    print(f"case {row['case_id']}: twin {row['twin']}, endpoint {row['endpoint']}")
 
 # Your count and your sentence.
 agree = None  # how many of the five have the same label from both, 0 to 5

@@ -1,5 +1,5 @@
 """The done check for exercise 1. In Databricks, cell 4 of the notebook runs it on the notebook's
-values: the endpoint's name in cell 1, the response `r` of cell 2's call, and the sentence in cell 3.
+values: the endpoint's name that cell 1 gives, the response `r` of cell 2's call, and the sentence in cell 3.
 Without Databricks, from the course folder:
 
     python3 week-05/day-02/exercise-01-call-from-python/check.py --start
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-START = {"endpoint": "learner-NN-case-selection", "status": None, "body": None, "why": ""}
+START = {"endpoint": "trainer-case-selection", "status": None, "body": None, "why": ""}
 
 
 def left(f: dict) -> list[str]:
@@ -25,10 +25,10 @@ def left(f: dict) -> list[str]:
         One line per problem; an empty list when the exercise is done.
     """
     out = []
-    if f["endpoint"] in ("", "learner-NN-case-selection"):
-        out.append("In cell 1, type your endpoint's name, then run cells 1 and 2. Step 1.")
-    if f["status"] is None:
-        out.append("Run cell 2: it sends the return to your endpoint. Step 2.")
+    if not f["endpoint"]:
+        out.append("Run cell 1, then cell 2. Step 1.")
+    elif f["status"] is None:
+        out.append("Run cell 2: it sends the return to the class's endpoint. Step 2.")
     elif f["status"] != 200:
         out.append(f"Cell 2's call came back with status code {f['status']}, not 200. "
                    "See \"If cell 2 does not print 200\".")

@@ -1,10 +1,10 @@
-# Exercise 1: Call your endpoint from Python, and print the status code and the score (we do)
+# Exercise 1: Call the class's endpoint from Python, and print the status code and the score (we do)
 
-**Goal:** After this exercise, you can send one return to your endpoint from Python and read the status code and the score.
+**Goal:** After this exercise, you can send one return to a serving endpoint from Python and read the status code and the score.
 
 **Scenario:** Query endpoint asks an endpoint by hand. The case workbench will ask it from code. You make the same request from a notebook cell.
 
-**(we do):** you do the steps that the trainer just showed, on your own endpoint.
+**(we do):** you do the steps that the trainer just showed, from your own notebook, on the class's endpoint.
 
 **AI tool:** none.
 
@@ -12,7 +12,7 @@
 
 **Done when:** Cell 2 prints `200`, then your return's score.
 
-**The check:** Cell 4 prints `Done:` when three things are true: cell 1 holds your endpoint's name, cell 2's call came back with status code 200 and a score under `predictions`, and cell 3 holds your sentence.
+**The check:** Cell 4 prints `Done:` when three things are true: cell 1 ran, cell 2's call came back with status code 200 and a score under `predictions`, and cell 3 holds your sentence.
 
 **Cells:** a cell's number is the `# N.` comment on its first line. Text cells have no number. Do not use the gray number that Databricks shows.
 
@@ -24,7 +24,7 @@
 
 - `request.json`, beside this notebook: one return that the course made up, in Monday's form, `dataframe_split`. Cell 1 reads it.
 - `check.py`, given code beside this notebook. Cell 4 runs it.
-- A serving endpoint: your own, or the spare endpoint that the trainer started before class, which serves the same course model. The trainer gives you its name.
+- The class's endpoint, `trainer-case-selection`: one serving endpoint that the trainer runs for the whole class. It serves the course's model, the one week 4 trained, and every learner calls it. Cell 1 names it.
 - The class's token, in a secret that the trainer made before class. Cell 1 reads it. You do not see it.
 
 **Start from:** this notebook, pulled today, as the course gives it. No earlier exercise is needed. New here: a status code and a token.
@@ -38,38 +38,35 @@ Why: the course changes its exercises between days, and only a pull brings the c
 
 You should see the folder `exercise-01-call-from-python` under `week-05/day-02`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
-### Step 1. Type your endpoint's name, then run the setup
+### Step 1. Run the setup
 
-1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection` (NN is your number in the course, as in your schema `course.learner_NN`). It is your serving endpoint's name, as the **Serving** page shows it. If you have none, type the name of the spare endpoint that the trainer gives you: it serves the same course model, so you do not need an earlier exercise.
-2. Run cell 1.
+1. Run cell 1. It names the class's endpoint, `trainer-case-selection`, and you do not change it.
 
-You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
+You should see `The endpoint's address:` and an address that ends with `trainer-case-selection/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
 Notebook cell 1:
 
 ```python
-# 1. Your endpoint's name. Type yours in place of learner-NN-case-selection.
-endpoint_name = "learner-NN-case-selection"
+# 1. The class's endpoint and the token. You do not need to change this cell.
+endpoint_name = "trainer-case-selection"  # the class's endpoint, which the trainer runs for everyone
 
-# You do not need to change the lines below.
 import json, os, sys
 import requests
 from databricks.sdk import WorkspaceClient  # Databricks' helper that knows your workspace's address
 
 sys.path.insert(0, os.getcwd())  # the folder of this notebook, which holds check.py and request.json
-assert endpoint_name != "learner-NN-case-selection", "Type your endpoint's name, such as learner-07-case-selection."
 host = WorkspaceClient().config.host  # your workspace's address
 ENDPOINT_URL = f"{host}/serving-endpoints/{endpoint_name}/invocations"
 token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the token, read from a secret
 given = json.load(open("request.json", encoding="utf-8"))["dataframe_split"]  # one made-up return
 COLUMNS = given["columns"]  # the column names, in the order of the model's signature
 case = given["data"][0]     # one return's values, in that order
-print("Your endpoint's address:", ENDPOINT_URL)
+print("The endpoint's address:", ENDPOINT_URL)
 ```
 
 ### Step 2. Send the return, and read the status code first
 
-The trainer just made this call on the spare endpoint. Now you make it on yours.
+The trainer just made this call on the class's endpoint. Now you make it from your own notebook.
 
 1. Run cell 2.
 
@@ -85,7 +82,7 @@ An endpoint that scales to zero stops while no request comes. The first request 
 Notebook cell 2:
 
 ```python
-# 2. Send one return to your endpoint. You do not need to change this cell.
+# 2. Send one return to the class's endpoint. You do not need to change this cell.
 r = requests.post(
     ENDPOINT_URL,
     headers={'Authorization': f'Bearer {token}'},  # the token, in the course's form
@@ -134,8 +131,8 @@ print(check.in_notebook(globals()))
 ### If cell 2 does not print 200
 
 - **401 or 403:** the endpoint did not accept the caller. Tell the trainer. The token or its rights are not set up for you.
-- **404:** the address names no endpoint. Check the name in cell 1 against the **Serving** page, letter by letter. Then run cells 1 and 2 again.
-- **Another code, or no answer after five minutes:** tell the trainer. The trainer gives you the spare endpoint's name for cell 1.
+- **404:** the address names no endpoint. Check that cell 1 names `trainer-case-selection`, letter by letter, as the course gives it. Then run cells 1 and 2 again.
+- **Another code, or no answer after five minutes:** tell the trainer, who checks the class's endpoint on the **Serving** page.
 
 ### Finished early?
 

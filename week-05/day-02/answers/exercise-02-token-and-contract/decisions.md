@@ -1,13 +1,13 @@
 # Exercise 2: decisions
 
-For the trainer. Exercise 2, "Find where your call reads its token, write the call's contract, then run the given test of it (we do)", follows the worked example of a secret shown by name and another call's contract tested (the day's deck, slide 34; the exercise is slide 35, its debrief slide 36). Modelled on Microsoft Learning's DP-750T00 lab 04, "Secure Unity Catalog objects" (https://microsoftlearning.github.io/DP-750T00-Implement-Data-Engineering-Solutions-using-Azure-Databricks/Instructions/Labs/04-secure-unity-catalog-objects.html): its secret read through a secret scope in a notebook, shape "Follow and confirm"; none found for the contract test. The check is `check.py`; cell 7 runs it.
+For the trainer. Exercise 2, "Find where your call reads its token, write the call's contract, then run the given test of it (we do)", follows the worked example of a secret shown by name and another call's contract tested (the day's deck, slide 40; the exercise is slide 41, its debrief slide 42). Modelled on Microsoft Learning's DP-750T00 lab 04, "Secure Unity Catalog objects" (https://microsoftlearning.github.io/DP-750T00-Implement-Data-Engineering-Solutions-using-Azure-Databricks/Instructions/Labs/04-secure-unity-catalog-objects.html): its secret read through a secret scope in a notebook, shape "Follow and confirm"; none found for the contract test. The check is `check.py`; cell 7 runs it.
 
 ## 1. Cell 3: the scope and the key
 
 - **The answer.** `scope_name = "course-week-05"`, `key_name = "endpoint-token"`: the two names in cell 1's token line.
-- **Reason.** "The code names the scope and the key, and gets the value." and "This is the first cell's given line: the notebook holds two names and no token." (the day's curated file, § Keep the token out of the code; deck slide 24).
-- **The names are this build's proposal**, a trainer gap: the trainer makes the scope and the secret before class and confirms the names (the block's Trainer input).
-- **The token in the secret needs the `all-apis` scope.** Tried in the course workspace on 2026-12-03: a token with only `model-serving-inference`, or only `model-serving`, got 403 from the endpoint; one with `all-apis` got 200. On 2026-12-03 the secret did not exist yet, so cell 1 of all three exercises stopped with `Secret does not exist`: the trainer makes it, with an `all-apis` token, before class.
+- **Reason.** "The code names the scope and the key, and gets the value." and "This is the first cell's given line: the notebook holds two names and no token." (the day's curated file, § Keep the token out of the code; deck slide 30).
+- **The names are made.** The scope `course-week-05` and its key `endpoint-token` were made in the course workspace on 2026-12-04, readable by every learner. Since then the secret holds the token of a service principal, `to6-endpoint-caller`, which may only query the class's endpoint, `trainer-case-selection`; the token expires on 2027-06-02 (the trainer's guide, `/Shared/to6-trainer/README.md` in the workspace).
+- **The token in the secret needs the `all-apis` scope.** Tried in the course workspace on 2026-12-03: a token with only `model-serving-inference`, or only `model-serving`, got 403 from the endpoint; one with `all-apis` got 200. On 2026-12-03 the secret did not exist yet, so cell 1 of all three exercises stopped with `Secret does not exist`. A service principal's token also needs the `workspace-access` entitlement: without it the endpoint answered 403, on 2026-12-04.
 
 ## 2. Cell 4: the token in no cell
 
@@ -23,7 +23,7 @@ For the trainer. Exercise 2, "Find where your call reads its token, write the ca
 ## 4. Cell 6: the given test
 
 - **The answer.** `The test passed.`
-- **Reason.** "Each promise about the response becomes one `assert`" (the day's curated file, § Write down what the call promises). The test's two asserts are the contract's two promises about the response: status code 200, and a body with a score. The curated file's own test has a second assert on the score's range; this one checks the status code instead, for the reason in 3, and the deck shows the same two (deck slide 29).
+- **Reason.** "Each promise about the response becomes one `assert`" (the day's curated file, § Write down what the call promises). The test's two asserts are the contract's two promises about the response: status code 200, and a body with a score. The curated file's own test has a second assert on the score's range; this one checks the status code instead, for the reason in 3, and the deck shows the same two (deck slide 36).
 - `check.run_test` stands in for pytest's report in a notebook: on a failure it prints the assert that stopped the test and the response, as "If this assertion fails you will see the return value of the function call" (the day's curated file) describes.
 
 ## 5. Optional: a saved response that breaks the contract
@@ -32,5 +32,6 @@ For the trainer. Exercise 2, "Find where your call reads its token, write the ca
 
 ## Where it ran
 
-- **Not in Databricks** (the standing limit of 2026-12-01): the trainer gap. The pages behind each step: https://docs.databricks.com/aws/en/security/secrets/ and https://docs.databricks.com/aws/en/security/secrets/secret-scopes (reading a secret by scope and key); https://docs.databricks.com/api/workspace/workspace/export (the notebook's text). Whether the notebook's path is read as `check.notebook_text` reads it is part of the gap.
-- **On the author's computer, 2026-12-02 (UTC),** with the stand-ins of exercise 1's decisions.md, and `check.notebook_text` reading the `.ipynb` file: the starting notebook's cell 7 printed `Not yet: 5 left.`; the answer notebook printed `The token is in 0 cells.`, `The test passed.` and cell 7's `Done:` line; cell 8 printed the failure above. `commands.sh` printed `Not yet: 5 left.` and the `Done:` line.
+- **In Databricks, 2026-12-04,** against trainer-case-selection (`course.trainer.case_selection_model` version 1), each notebook run in order as a one-time job, its files imported into the trainer's workspace folder: the answer notebook printed `200` and `yes`, `The token is in 0 cells.`, `The test passed.` and cell 7's `Done:` line; cell 8 printed the failure in 5. The notebook as the course gives it printed `The token is in 0 cells.` and `The test passed.`, and cell 7 printed `Not yet: 2 left.` (cells 3 and 5). So `check.notebook_text` reads the notebook's path as the workspace saved it.
+- **Without Databricks:** `commands.sh` prints `Not yet: 5 left.` and the `Done:` line.
+- The pages behind each step: https://docs.databricks.com/aws/en/security/secrets/ and https://docs.databricks.com/aws/en/security/secrets/secret-scopes (reading a secret by scope and key); https://docs.databricks.com/api/workspace/workspace/export (the notebook's text). Whether the notebook's path is read as `check.notebook_text` reads it is part of the gap.

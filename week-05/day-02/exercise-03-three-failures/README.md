@@ -4,7 +4,7 @@
 
 **Scenario:** An examiner's case page must not hang, or show an error, when the endpoint refuses the call, gets a bad request, or does not answer in time. You break the call each way and make your function answer each one.
 
-**(we do):** you do the steps that the trainer just showed, on your own endpoint.
+**(we do):** you do the steps that the trainer just showed, from your own notebook, on the class's endpoint.
 
 **AI tool:** none.
 
@@ -24,7 +24,7 @@
 
 - `request.json`, beside this notebook: one return that the course made up, in Monday's form. Cell 1 reads it.
 - `check.py`, given code beside this notebook. Cell 9 runs it.
-- A serving endpoint: your own, or the trainer's spare endpoint. The class's token, in a secret that the trainer made before class.
+- The class's endpoint, `trainer-case-selection`: one serving endpoint that the trainer runs for the whole class. Cell 1 names it. The class's token, in a secret that the trainer made before class.
 - In cells 4, 5 and 7: a made-up wrong token, a return with one field taken out, and a timeout that is far too short. Each cell puts the right value back after its call.
 
 **Start from:** this notebook, pulled today, as the course gives it. No earlier exercise is needed: cell 2 gives the function from the talk, with one line left for you. New here: a timeout, and an answer in place of a score.
@@ -38,35 +38,32 @@ Why: the course changes its exercises between days, and only a pull brings the c
 
 You should see the folder `exercise-03-three-failures` under `week-05/day-02`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
-### Step 1. Type your endpoint's name, then run the setup
+### Step 1. Run the setup
 
-1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection` (NN is your number in the course, as in your schema `course.learner_NN`). It is your serving endpoint's name, as the **Serving** page shows it. If you have none, type the name of the spare endpoint that the trainer gives you: it serves the same course model, so you do not need an earlier exercise.
-2. Run cell 1.
+1. Run cell 1. It names the class's endpoint, `trainer-case-selection`, and you do not change it.
 
-You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
+You should see `The endpoint's address:` and an address that ends with `trainer-case-selection/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
 Cell 1 also sets `TIMEOUT_SECONDS`, how long the call waits for the response. The day's reading: "No Source for this day gives a number that is right for a scoring call; the value in the cell is the course's choice." If you run cell 1 again later, run again each of cells 3, 4, 5 and 7 that you had already run: cell 1 starts the results over.
 
 Notebook cell 1:
 
 ```python
-# 1. Your endpoint's name. Type yours in place of learner-NN-case-selection.
-endpoint_name = "learner-NN-case-selection"
+# 1. The class's endpoint and the token. You do not need to change this cell.
+endpoint_name = "trainer-case-selection"  # the class's endpoint, which the trainer runs for everyone
 
-# You do not need to change the lines below.
 import json, os, sys
 import requests
 from databricks.sdk import WorkspaceClient  # Databricks' helper that knows your workspace's address
 
 sys.path.insert(0, os.getcwd())  # the folder of this notebook, which holds check.py and request.json
-assert endpoint_name != "learner-NN-case-selection", "Type your endpoint's name, such as learner-07-case-selection."
 host = WorkspaceClient().config.host  # your workspace's address
 ENDPOINT_URL = f"{host}/serving-endpoints/{endpoint_name}/invocations"
 token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the token, read from a secret
 given = json.load(open("request.json", encoding="utf-8"))["dataframe_split"]  # one made-up return
 COLUMNS = given["columns"]  # the column names, in the order of the model's signature
 case = given["data"][0]     # one return's values, in that order
-print("Your endpoint's address:", ENDPOINT_URL)
+print("The endpoint's address:", ENDPOINT_URL)
 TIMEOUT_SECONDS = 30  # how long the call waits for the response: the course's choice
 results = {}        # what get_score returned for each call, by name
 seen = {}           # the status code of each failed call, by name

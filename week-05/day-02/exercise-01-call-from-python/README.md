@@ -43,7 +43,7 @@ You should see the folder `exercise-01-call-from-python` under `week-05/day-02`,
 1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection` (NN is your number in the course, as in your schema `course.learner_NN`). It is your serving endpoint's name, as the **Serving** page shows it. If you have none, type the name of the spare endpoint that the trainer gives you: it serves the same course model, so you do not need an earlier exercise.
 2. Run cell 1.
 
-You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it.
+You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
 Notebook cell 1:
 
@@ -113,7 +113,7 @@ Notebook cell 3:
 # 3. Your sentence: why does cell 2 read the status code before the score?
 why_status_first = ""
 
-print(why_status_first or "Write your sentence between the quotes.")
+print(why_status_first.strip() or "Write your sentence between the quotes.")
 ```
 
 ### Step 4. Check
@@ -146,7 +146,7 @@ Cell 5 holds cell 2's call inside a function, `get_score`. Its last line is left
 1. In cell 5, replace the `...` after `return` with the part of cell 2 that reads the score: `r.json()['predictions'][0]`.
 2. Run cell 5. It calls your function twice, with the same return: a function is code you can run again for each return.
 
-You should see the score twice, one line for each call. This short function reads no status code. The function in exercise 3 reads it first.
+You should see the score twice, one line for each call. If you see `Ellipsis`, you have not filled the `return` line yet. This short function reads no status code. The function in exercise 3 reads it first.
 
 Notebook cell 5:
 

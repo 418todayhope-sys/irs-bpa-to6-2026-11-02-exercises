@@ -43,9 +43,9 @@ You should see the folder `exercise-03-three-failures` under `week-05/day-02`, a
 1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection` (NN is your number in the course, as in your schema `course.learner_NN`). It is your serving endpoint's name, as the **Serving** page shows it. If you have none, type the name of the spare endpoint that the trainer gives you: it serves the same course model, so you do not need an earlier exercise.
 2. Run cell 1.
 
-You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it.
+You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
-Cell 1 also sets `TIMEOUT_SECONDS`, how long the call waits for the response. The day's reading: "No Source for this day gives a number that is right for a scoring call; the value in the cell is the course's choice."
+Cell 1 also sets `TIMEOUT_SECONDS`, how long the call waits for the response. The day's reading: "No Source for this day gives a number that is right for a scoring call; the value in the cell is the course's choice." If you run cell 1 again later, run cells 2 to 8 again: cell 1 starts the results over.
 
 Notebook cell 1:
 

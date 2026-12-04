@@ -44,7 +44,7 @@ You should see the folder `exercise-02-token-and-contract` under `week-05/day-02
 1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection` (NN is your number in the course, as in your schema `course.learner_NN`). It is your serving endpoint's name, as the **Serving** page shows it. If you have none, type the name of the spare endpoint that the trainer gives you: it serves the same course model, so you do not need an earlier exercise.
 2. Run cell 1.
 
-You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it.
+You should see `Your endpoint's address:` and an address that ends with your endpoint's name and `/invocations`. Cell 1 also reads the token, the proof of who is calling, from a secret: the place Databricks keeps it. It does not print it. If cell 1 stops with `Secret does not exist`, the class's secret is not made yet: tell the trainer.
 
 Notebook cell 1:
 
@@ -112,7 +112,7 @@ print(f"The token is read from scope {scope_name}, key {key_name}." if scope_nam
 
 1. Run cell 4. It reads this notebook as Databricks saved it, and counts the cells that hold the token itself.
 
-You should see `The token is in 0 cells.` If you see a number above 0, a token was pasted into a cell. Delete it from that cell. Wait a few seconds while Databricks saves the notebook. Then run cell 4 again. A token pasted into a cell goes wherever the notebook goes: shared, exported or committed.
+You should see `The token is in 0 cells.` If you see a number above 0, a token was pasted into a cell. Delete it from that cell. Wait 15 seconds while Databricks saves the notebook. Then run cell 4 again. A token pasted into a cell goes wherever the notebook goes: shared, exported or committed.
 
 Notebook cell 4:
 
@@ -193,7 +193,7 @@ The day's reading: "A small change to a response field can break a mobile app or
 
 1. Run cell 8. It runs the same test on a saved response: status code 200, and the score under another name.
 2. Read which assert stopped the test, and what the response held.
-3. Run cell 2 again. Then `r` is your own call again.
+3. Run cells 2 and 6 again, before you run cell 7 again. Then `r` and `test_result` are your own call's again.
 
 You should see `The test failed` and the second assert.
 
@@ -204,7 +204,7 @@ Notebook cell 8:
 import saved_responses
 
 r = saved_responses.score_renamed()
-check.run_test(test_score_contract, r)
+_ = check.run_test(test_score_contract, r)
 ```
 
 ### Afterwards, together

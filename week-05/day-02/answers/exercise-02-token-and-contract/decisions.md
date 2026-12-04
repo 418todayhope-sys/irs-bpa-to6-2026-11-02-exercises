@@ -7,6 +7,7 @@ For the trainer. Exercise 2, "Find where your call reads its token, write the ca
 - **The answer.** `scope_name = "course-week-05"`, `key_name = "endpoint-token"`: the two names in cell 1's token line.
 - **Reason.** "The code names the scope and the key, and gets the value." and "This is the first cell's given line: the notebook holds two names and no token." (the day's curated file, § Keep the token out of the code; deck slide 24).
 - **The names are this build's proposal**, a trainer gap: the trainer makes the scope and the secret before class and confirms the names (the block's Trainer input).
+- **The token in the secret needs the `all-apis` scope.** Tried in the course workspace on 2026-12-03: a token with only `model-serving-inference`, or only `model-serving`, got 403 from the endpoint; one with `all-apis` got 200. Until the secret exists, cell 1 of all three exercises stops with `Secret does not exist`.
 
 ## 2. Cell 4: the token in no cell
 

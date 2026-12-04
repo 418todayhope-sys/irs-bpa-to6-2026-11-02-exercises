@@ -32,7 +32,11 @@ def left(f: dict) -> list[str]:
     elif res["answered"] == NO_SCORE:
         out.append("Cell 3 got no score now: the call that should work failed. Check cell 1's name, run cells 1 to 3 again.")
     for name, cell, step in (("refused", 4, 3), ("bad request", 5, 4), ("no answer in time", 7, 5)):
-        if res.get(name) != NO_SCORE:
+        if res.get(name) == NO_SCORE:
+            continue
+        if name == "no answer in time":
+            out.append("In cell 2, the line under except must return 'no score now'. Then run cells 2 and 7. Step 5.")
+        else:
             out.append(f"Run cell {cell}: get_score must answer no score now for the {name}. Step {step}.")
     if not str(f["prediction"]).strip():
         out.append("In cell 6, write your prediction between the quotes. Step 5.")

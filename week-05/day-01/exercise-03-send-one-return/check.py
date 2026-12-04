@@ -18,8 +18,8 @@ START = {"endpoint_name": "", "first_score": "", "changed_field": "", "second_sc
 
 
 def plain(value: object) -> str:
-    """Return a score as plain text: no brackets, quotes or spaces around it, in lower case."""
-    return str(value).strip().strip("[]").strip().strip("'\"").strip().lower()
+    """Return a score as plain text: no brackets, quotes, spaces or full stop around it, in lower case."""
+    return str(value).strip().rstrip(".").strip().strip("[]").strip().strip("'\"").strip().rstrip(".").strip().lower()
 
 
 def left(f: dict) -> list[str]:

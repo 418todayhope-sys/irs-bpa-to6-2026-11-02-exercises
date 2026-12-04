@@ -6,7 +6,7 @@
 
 **(we do):** you repeat the trainer's steps on your own copy.
 
-**Where you work:** on your Workstation, not in Databricks. The workbench there calls your endpoint in Databricks. Open this notebook in VS Code on the Workstation: the copy in your Databricks Git folder cannot start the workbench. Folder: `week-05/day-03/exercise-03-explain-the-score`, with this notebook, two terminals and the browser.
+**Where you work:** on your Workstation, not in Databricks. The workbench there calls the class's endpoint in Databricks. Open this notebook in VS Code on the Workstation: the copy in your Databricks Git folder cannot start the workbench. Folder: `week-05/day-03/exercise-03-explain-the-score`, with this notebook, two terminals and the browser.
 
 **Cells:** "cell N" is the code cell whose first line is `# N.`. A `%cd` line moves a cell into this folder.
 
@@ -21,7 +21,7 @@
 - `reference-app/explain.py`: the given function `top_pushes`. It returns a case's three largest pushes from a table that the course made up.
 - `why-it-scored.md`: the file for your two sentences.
 - From the trainer: the address, the class's token and a wrong token.
-- Your endpoint, `learner-NN-case-selection`, with your two-digit learner number, such as `07`. It serves your model from Unity Catalog. If it does not answer, use the name of the spare endpoint, which the trainer started.
+- The class's endpoint, `trainer-case-selection`: one endpoint that the trainer runs and every learner calls. It serves the course's model from Unity Catalog. You type no endpoint name of your own.
 
 **Start from:** `exercise-03-explain-the-score`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-03-explain-the-score` in the course folder.
 
@@ -88,14 +88,14 @@ Open a new terminal. This is the workbench terminal. It opens in the course fold
 ```sh
 source .venv/bin/activate
 cd week-05/day-03/exercise-03-explain-the-score/reference-app
-export ENDPOINT_URL="https://<workspace address>/serving-endpoints/learner-NN-case-selection/invocations"
+export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
 read -rs ENDPOINT_TOKEN
 export ENDPOINT_TOKEN
 echo ${#ENDPOINT_TOKEN}
 flask --app app run
 ```
 
-1. In the third command, put the trainer's address, such as `dbc-1234abcd-0000.cloud.databricks.com`, in place of `<workspace address>`. The command already has `https://`. Put your number in place of `NN`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/learner-07-case-selection/invocations`.
+1. In the third command, put the trainer's address, such as `dbc-1234abcd-0000.cloud.databricks.com`, in place of `<workspace address>`. The command already has `https://`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/trainer-case-selection/invocations`.
 2. `export` gives a variable to the programs that this terminal starts.
 3. `read -rs` waits for the token. Paste the class's token. Nothing shows. Press Enter.
 4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token. You should see a number, about 36. `0` means the paste was empty: run `read -rs ENDPOINT_TOKEN` and `export ENDPOINT_TOKEN` again.
@@ -103,7 +103,7 @@ flask --app app run
 6. If the link does not open, run `echo "https://5000-$WEB_HOST"` in a spare terminal. Open the address that it prints.
 7. Click `CS-2026-0002` in the case list.
 
-You should see your endpoint's value as Selection score. Under it, **Why this score** shows:
+You should see the endpoint's value as Selection score. Under it, **Why this score** shows:
 
 ```
 The three features that moved this case's score most, the largest first.

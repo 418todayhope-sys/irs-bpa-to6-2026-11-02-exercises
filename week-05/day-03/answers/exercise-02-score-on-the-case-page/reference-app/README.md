@@ -28,7 +28,7 @@ Uses the course's shared uv environment. From the course folder (containing `pyp
 uv sync
 source .venv/bin/activate
 cd week-05/day-03/answers/exercise-02-score-on-the-case-page/reference-app
-export ENDPOINT_URL="<your endpoint's address>"
+export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
 read -rs ENDPOINT_TOKEN
 export ENDPOINT_TOKEN
 flask --app app run

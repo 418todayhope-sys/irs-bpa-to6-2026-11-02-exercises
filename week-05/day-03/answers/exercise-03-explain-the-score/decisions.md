@@ -16,7 +16,7 @@ For the trainer. Exercise 3, "Show the explanation beside the score, write why t
 ## 3. How the explanation is computed (the block's former trainer gap)
 
 - `explain.top_pushes` reads `data/pushes.json`, a table that the course made up in the form of week 4's pushes: for each case, one number per feature, above 0 up and below 0 down. It sorts the features by the size of the push and returns the first three, with a plain name and a direction. It shows no number.
-- **Why a table and not the endpoint.** The class has one endpoint per learner, serving the model as week 4 logged it, and one token; the served model returns only its score. A table needs no change to the served model, adds no call and no idea to the block, and is the second choice that the outline names ("read from a prepared table of week 4's values").
+- **Why a table and not the endpoint.** The class has one endpoint, `trainer-case-selection`, that the trainer runs, serving the model as week 4 logged it, and one token; the served model returns only its score. A table needs no change to the served model, adds no call and no idea to the block, and is the second choice that the outline names ("read from a prepared table of week 4's values").
 - **Its limit.** The table is not computed from the served version. A trainer gap: the trainer replaces it with week 4's SHAP values for these cases under version 1, the version served after block 1's rollback (proposed: run week 4 day 4's given SHAP cell on the course model for the cases' feature rows, and write the values into `data/pushes.json` in the same form). Debrief question 3 asks what to check before an examiner trusts them.
 
 ## 4. Step 3: the page

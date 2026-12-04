@@ -2,23 +2,24 @@
 
 **Goal:** After this exercise, you can promote a new version by moving the alias champion, roll back to the last good version, and record why.
 
-**Scenario:** A retrained model is ready. You put it in use. Then a message says that it misses cases that version 1 caught. You put version 1 back and write down why.
+**Scenario:** A retrained model is ready. You put it in use on your own model. Then a message says that it misses cases that version 1 caught. You put version 1 back and write down why. The class's endpoint, `trainer-case-selection`, is run by the trainer: you read which version it serves, and you change nothing on it.
 
 **Where you work:** this notebook, `week-05/day-03/exercise-01-promote-and-roll-back/exercise.ipynb`, then Catalog Explorer, both in Databricks. The notebook is in the course's Git folder, your copy of the course's files in Databricks. To get today's files, click the branch name beside the notebook's name. Then click **Pull**.
 
-**Done when:** Version 1 has champion, the new version holds your reason, and your endpoint serves version 1. The new version is the number cell 3 prints: 2, or higher if your model already had more versions.
+**Done when:** On your model, version 1 has champion and the new version holds your reason, and cell 5 has read which version the class's endpoint serves. The new version is the number cell 3 prints: 2, or higher if your model already had more versions.
 
 Cell 7 prints `Done:` when these are true and cell 5 holds the right prediction.
 
-**What you change:** two values only: your schema in cell 1 and your prediction in cell 5.
+**What you change:** two values only: your schema in cell 1 and your prediction in cell 5. You change no endpoint: only the trainer changes the class's endpoint.
 
 **The day's reading:** today's text on the week page.
 
 **What you have:**
 
 - `missed-cases.md`: a message from the case review team, the examiners who check selected returns. The course made it up.
+- The class's endpoint, `trainer-case-selection`: one endpoint that the trainer runs and every learner calls. It serves `course.trainer.case_selection_model`, the trainer's copy of the course's model. You may read its state; you cannot change it. In the worked example, the trainer promoted it to a new version and rolled it back.
 
-**Start from:** this notebook, pulled today, attached to compute, the machine that runs the cells. At the top of the notebook, open the compute menu. Select the compute that the trainer names. Cell 2 supplies your model, the retrained model and your endpoint if missing. You need no earlier exercise.
+**Start from:** this notebook, pulled today, attached to compute, the machine that runs the cells. At the top of the notebook, open the compute menu. Select the compute that the trainer names. Cell 2 supplies your model and the retrained model if missing. You need no earlier exercise.
 
 **To start again:** you need no reset. Cell 6 puts version 1 back at any time.
 
@@ -39,12 +40,14 @@ You should see the folder `exercise-01-promote-and-roll-back` under `week-05/day
 4. Run cell 1.
 5. Run cell 2. It can take two minutes.
 
-You should see, with your number:
+You should see:
 
 ```text
 Version to roll back to: 1
-Your endpoint: learner-07-case-selection
+The class's endpoint, trainer-case-selection, serves version 1 of course.trainer.case_selection_model. It is not changing.
 ```
+
+If the trainer is still changing the class's endpoint, the second line ends `It is changing to version 2.` instead. That is fine.
 
 If the notebook loses its compute, run these again, in order:
 
@@ -115,46 +118,48 @@ print("Registered version", new_version, "of", model_name)
 
 ### Step 3. Promote: move champion to the new version
 
-> get_score does not change, because it asks for the endpoint by its address and never for a version. (the day's reading)
+> In this training's reading, the alias names the version that code loads, and the endpoint serves the version it was pointed at. (Monday's reading)
 
-1. Run cell 4. You should see `champion names version 2. Your endpoint is changing to version 2.`, with your new version's number.
-2. Predict which version your endpoint serves now: 1 or the new version. In cell 5, type only the number between the quotes.
+1. Run cell 4. You should see `champion names version 2 of course.learner_07.case_selection_model.`, with your new version's number and your schema.
+2. Predict: does the class's endpoint serve your new version now? In cell 5, type `yes` or `no` between the quotes.
 3. Run cell 5.
 
 Notebook cell 4:
 
 ```python
-# 4. Promote: move champion to the new version, then point your endpoint. Run it once.
+# 4. Promote: move champion to the new version, on your model. Run it once.
 version = new_version
 
 client.set_registered_model_alias(model_name, "champion", version)
-print(promote.point_endpoint(model_name, given["endpoint"]))
+print(promote.alias_line(client, model_name))
 ```
 
 Notebook cell 5:
 
 ```python
-# 5. The version your endpoint serves now. Before the first run, type your prediction.
+# 5. The class's endpoint now. Before the first run, type your prediction: yes or no.
 i_expect = ""
 
-print(promote.served(given["endpoint"]))
+endpoint_now = promote.served(given["endpoint"])  # read only: no endpoint changes
+print(endpoint_now)
 ```
 
-You should see `Your endpoint serves version 1. It is changing to version 2.`, with your new version's number.
+You should see `The class's endpoint, trainer-case-selection, serves version 1 of course.trainer.case_selection_model. It is not changing.`
 
-Cell 7 reads your prediction. It accepts only `1`. The reason:
+Cell 7 reads your prediction. It accepts only `no`. The reason: an alias is a label inside one registered model, and moving it points no endpoint at anything. The class's endpoint serves the trainer's model, at the version the trainer pointed it at. Even an endpoint that serves your own model would keep its version until someone points it at another one, as the trainer did in the worked example.
+
+If you run cell 5 while the trainer changes the class's endpoint, you see `It is changing to version 2.` The day's reading says why the old version still answers then:
 
 > Databricks says that its serving product "executes a zero-downtime update by keeping the existing configuration running until the new one is ready". So check which version the endpoint serves before you trust a score from version 2. (the day's reading)
 
-If you typed the new version's number, change it to `1`. Then run cell 5 again.
+If you typed `yes`, change it to `no`. Then run cell 5 again.
 
 ### Step 4. Read the message, then roll back to version 1
 
 1. In the file list of the Git folder, click `missed-cases.md`. You should see 5 returns that the new version missed. Each has an empty deduction line, the line of the filed return for deductions.
-2. Run cell 5 every two minutes. Stop when it shows `Your endpoint serves version 2. It is not changing.`, with your new version's number. An endpoint takes one change at a time, so the rollback waits until the promotion ends. The trainer timed one change before class and tells you how long it took.
-3. Run cell 6. You should see `champion names version 1. Your endpoint is changing to version 1.`
+2. Run cell 6. You should see `champion names version 1 of course.learner_07.case_selection_model.`, with your schema.
 
-If cell 6 shows `champion names version 1. Your endpoint is still changing. Run this cell again later.`, do item 2 again. Then run cell 6 again. Run cell 6 before the break after this exercise.
+On your model, the rollback is done at once: an alias moves in one step. The trainer's rollback of the class's endpoint, in the worked example, took minutes, because the endpoint had to start the old version again.
 
 Notebook cell 6:
 
@@ -163,7 +168,7 @@ Notebook cell 6:
 version = given["last_good"]
 
 client.set_registered_model_alias(model_name, "champion", version)
-print(promote.point_endpoint(model_name, given["endpoint"]))
+print(promote.alias_line(client, model_name))
 ```
 
 ### Step 5. Write why on the new version
@@ -197,21 +202,17 @@ Put your new version's number in place of 2.
 
 You should see your reason under **Description**. To see the alias, click `case_selection_model` in the tree. On its page, champion is in the row of version 1.
 
-### Step 6. Check, after the break
+### Step 6. Check
 
-1. Run cell 5.
-2. If it shows `It is changing`, wait two minutes. Then run cell 5 again.
-3. When it shows `Your endpoint serves version 1. It is not changing.`, run cell 7.
+1. Run cell 7.
 
-You should see `Done: champion names version 1, version 2 holds your reason, and your endpoint serves version 1.`, with your new version's number. Else it shows what you must still do, such as:
+You should see `Done: champion names version 1, version 2 holds your reason, and you read which version the class's endpoint serves.`, with your new version's number. Else it shows what you must still do, such as:
 
 ```text
 Not yet: 2 left.
-- Your endpoint is changing to version 1. Run this cell later.
+- champion names version 2, not version 1. Run cell 6. Step 4.
 - Version 2 has no reason yet. Write it on version 2, the number cell 3 printed. Step 5.
 ```
-
-If your endpoint still changes when exercise 2 starts, ask the trainer for the name of the spare endpoint. Exercise 2 uses it in place of yours.
 
 Notebook cell 7:
 
@@ -242,8 +243,8 @@ print(measurement or "Write your sentence between the quotes.")
 
 ### Afterwards, together
 
-1. Why did `get_score` need no change when the version did?
+1. In the worked example, the class's endpoint changed version. Why did `get_score` need no change?
 2. Why write the reason on the new version and not only tell your team?
-3. What would you check before you trust a score after a promotion?
+3. You moved champion on your model. Why did the class's endpoint not serve your new version, and what would have to happen for an endpoint to serve it?
 
 The answer, after you try: [`answers/exercise-01-promote-and-roll-back`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-03/answers/exercise-01-promote-and-roll-back).

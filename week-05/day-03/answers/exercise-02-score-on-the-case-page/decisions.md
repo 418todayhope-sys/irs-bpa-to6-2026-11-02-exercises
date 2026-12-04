@@ -30,8 +30,8 @@ For the trainer. Exercise 2, "Put your `get_score` function in the case workbenc
 
 ## 5. Step 6: the page
 
-- **What the learner sees.** Selection score, then the score that the learner's endpoint returned for CS-2026-0002. The exercise names no value: it is whatever the served version returns for the case's made-up features.
-- **Why it can show *no score now*.** `ENDPOINT_URL` or `ENDPOINT_TOKEN` not set (the terminal prints a line about each); an endpoint that scaled to zero and is slow on the first call (wait and reload; the Workstation's proxy may first show `upstream request timeout`); a token the endpoint refuses (the terminal prints `The endpoint answered 401` or `403`). The fallback is the spare endpoint.
+- **What the learner sees.** Selection score, then the score that the class's endpoint, `trainer-case-selection`, returned for CS-2026-0002. The exercise names no value: it is whatever the served version returns for the case's made-up features.
+- **Why it can show *no score now*.** `ENDPOINT_URL` or `ENDPOINT_TOKEN` not set (the terminal prints a line about each); an endpoint that scaled to zero and is slow on the first call (wait and reload; the Workstation's proxy may first show `upstream request timeout`); a token the endpoint refuses (the terminal prints `The endpoint answered 401` or `403`). Every learner calls the same endpoint, so a fault there shows for the whole class: the trainer checks it on the Serving page.
 - **The class's token needs the `all-apis` scope.** Tested live on 2026-12-03 against a learner endpoint: a personal access token scoped `model-serving-inference`, or `model-serving`, got 403 "Provided access token does not have required scopes: model-serving"; an `all-apis` token got 200. Make the class's token with `all-apis`.
 
 ## 6. Afterwards: the debrief's starting answers

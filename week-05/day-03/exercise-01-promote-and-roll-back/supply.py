@@ -4,11 +4,10 @@
    course's model (week 4's logistic regression on its twelve features) and gives it champion.
 2. The retrained model is ready to register: week 4's model trained again with one feature added,
    logged with a signature in a run of your own experiment. Run again, it gives the same run.
-3. Your endpoint exists. If no endpoint has your endpoint's name, this file starts one that serves
-   the champion version. It does not wait for it.
+3. It reads the class's endpoint, trainer-case-selection, which the trainer runs. It changes no endpoint.
 
 It registers nothing else and changes no table. It stops first, and makes nothing, when your schema is not in
-the course catalog: a typo in cell 1 would otherwise make a new schema, a model and an endpoint. You do not need
+the course catalog: a typo in cell 1 would otherwise make a new schema and a model in it. You do not need
 to read it.
 """
 import mlflow
@@ -21,16 +20,7 @@ ADDED = "withholding_to_tax"  # the one feature the retrained model adds: withho
 RUN_NAME = "retrained-for-week-05-day-03"
 
 
-def endpoint_name(model_name: str) -> str:
-    """Return the name of your endpoint, from your model's three-part name.
-
-    Args:
-        model_name: course.<schema>.case_selection_model, such as course.learner_07.case_selection_model.
-
-    Returns:
-        <schema with hyphens>-case-selection, such as learner-07-case-selection.
-    """
-    return f"{model_name.split('.')[1].replace('_', '-')}-case-selection"
+CLASS_ENDPOINT = "trainer-case-selection"  # the one endpoint the trainer runs and every learner calls
 
 
 def rows(spark, features: list[str]):
@@ -129,31 +119,6 @@ def last_good(client: mlflow.MlflowClient, model_name: str, retrained: str) -> s
     return str(others[0])
 
 
-def ensure_endpoint(model_name: str, endpoint: str, version: str) -> str:
-    """Start an endpoint that serves the version if none has that name, and return a line about it.
-
-    Args:
-        model_name: your model's three-part name.
-        endpoint: your endpoint's name.
-        version: the version a new endpoint serves.
-
-    Returns:
-        One line: the endpoint was there, or it is being made now.
-    """
-    from databricks.sdk import WorkspaceClient
-    from databricks.sdk.errors import NotFound
-    from databricks.sdk.service.serving import EndpointCoreConfigInput, ServedEntityInput
-
-    w = WorkspaceClient()
-    try:
-        w.serving_endpoints.get(endpoint)
-        return f"Your endpoint: {endpoint}"
-    except NotFound:
-        w.serving_endpoints.create(name=endpoint, config=EndpointCoreConfigInput(served_entities=[ServedEntityInput(
-            entity_name=model_name, entity_version=version, workload_size="Small", scale_to_zero_enabled=True)]))
-        return f"Your endpoint: {endpoint}. The course made it now. It takes about 8 minutes to become ready."
-
-
 def supply(spark, schema: str, experiment: str) -> dict:
     """Make sure the start is in place for exercise 1, and return what cell 2 prints and later cells use.
 
@@ -163,8 +128,8 @@ def supply(spark, schema: str, experiment: str) -> dict:
         experiment: the experiment that holds the course's runs.
 
     Returns:
-        {"model", "endpoint", "last_good": the version to roll back to, "run_id": the retrained model's run,
-        "endpoint_line": a line about the endpoint}.
+        {"model", "endpoint": the class's endpoint, "last_good": the version to roll back to,
+        "run_id": the retrained model's run, "endpoint_line": the version the class's endpoint serves}.
     """
     if not spark.sql(f"SHOW SCHEMAS IN course LIKE '{schema}'").collect():
         raise ValueError(f"No schema course.{schema}. Check the name in cell 1, then run cells 1 and 2 again. "
@@ -182,6 +147,6 @@ def supply(spark, schema: str, experiment: str) -> dict:
     good = last_good(client, model_name, run_id)
     if champion_version(client, model_name) is None:
         client.set_registered_model_alias(model_name, "champion", good)
-    endpoint = endpoint_name(model_name)
-    return {"model": model_name, "endpoint": endpoint, "last_good": good, "run_id": run_id,
-            "endpoint_line": ensure_endpoint(model_name, endpoint, good)}
+    import promote
+    return {"model": model_name, "endpoint": CLASS_ENDPOINT, "last_good": good, "run_id": run_id,
+            "endpoint_line": promote.served(CLASS_ENDPOINT)}

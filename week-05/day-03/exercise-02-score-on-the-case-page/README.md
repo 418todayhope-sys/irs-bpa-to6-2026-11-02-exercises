@@ -1,16 +1,16 @@
 # Exercise 2: Put your `get_score` function in the case workbench and open a case page that shows the served score (we do)
 
-**Goal:** After this exercise, you can make the case workbench ask your endpoint for a case's score, with no token in its code.
+**Goal:** After this exercise, you can make the case workbench ask the class's endpoint for a case's score, with no token in its code.
 
 **Scenario:** An examiner opens the page of case CS-2026-0002 and never sees a notebook. You put Tuesday's function in the workbench.
 
 **(we do):** you repeat the trainer's steps on your own copy.
 
-**Where you work:** on your Workstation, not in Databricks. The workbench there calls your endpoint in Databricks. Open this notebook in VS Code on the Workstation: the copy in your Databricks Git folder cannot start the workbench. Folder: `week-05/day-03/exercise-02-score-on-the-case-page`, with this notebook, two terminals and the browser.
+**Where you work:** on your Workstation, not in Databricks. The workbench there calls the class's endpoint in Databricks. Open this notebook in VS Code on the Workstation: the copy in your Databricks Git folder cannot start the workbench. Folder: `week-05/day-03/exercise-02-score-on-the-case-page`, with this notebook, two terminals and the browser.
 
 **Cells:** "cell N" is the code cell whose first line is `# N.`. A `%cd` line moves a cell into this folder.
 
-**Done when:** Cell 4 prints Done: and CS-2026-0002's page shows your endpoint's value.
+**Done when:** Cell 4 prints Done: and CS-2026-0002's page shows the endpoint's value.
 
 **Optional part:** Finished early? Compare the value of a second case's page with CS-2026-0002's.
 
@@ -22,7 +22,7 @@
 - `reference-app/scoring.py`: it reads the two variables. It has a marked place for `get_score`.
 - `get_score_from_tuesday.py`: a copy of Tuesday's `get_score`, supplied here.
 - From the trainer: the address and the class's token. The token has the `all-apis` scope: a token with only `model-serving` gets 403 from the endpoint.
-- Your endpoint, `learner-NN-case-selection`, with your two-digit learner number, such as `07`. It serves your model from Unity Catalog. If it does not answer, use the name of the spare endpoint, which the trainer started.
+- The class's endpoint, `trainer-case-selection`: one endpoint that the trainer runs and every learner calls. It serves the course's model from Unity Catalog. You type no endpoint name of your own.
 
 **Start from:** `exercise-02-score-on-the-case-page`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-02-score-on-the-case-page` in the course folder.
 
@@ -120,13 +120,13 @@ Open a new terminal. It opens in the course folder. Call it the workbench termin
 ```sh
 source .venv/bin/activate
 cd week-05/day-03/exercise-02-score-on-the-case-page/reference-app
-export ENDPOINT_URL="https://<workspace address>/serving-endpoints/learner-NN-case-selection/invocations"
+export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
 read -rs ENDPOINT_TOKEN
 export ENDPOINT_TOKEN
 echo ${#ENDPOINT_TOKEN}
 ```
 
-1. In the third command, put the trainer's address in place of `<workspace address>`. The command already has `https://`. Put your number in place of `NN`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/learner-07-case-selection/invocations`.
+1. In the third command, put the trainer's address in place of `<workspace address>`. The command already has `https://`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/trainer-case-selection/invocations`.
 2. `export` gives a variable to the programs that this terminal starts.
 3. `read -rs` waits for a value and does not show it. Paste the class's token. Nothing shows. Press Enter.
 4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token.
@@ -168,10 +168,10 @@ You should see `Running on http://127.0.0.1:5000`. Open that link (Ctrl+click). 
 You should see the page of `CS-2026-0002: Copperline Auto Repair`. Its last row is:
 
 ```
-Selection score   <the value that your endpoint returned>
+Selection score   <the value that the endpoint returned>
 ```
 
-In cell 1 this row showed `no score now`. Now it shows your endpoint's value.
+In cell 1 this row showed `no score now`. Now it shows the endpoint's value.
 
 If it shows `no score now`, read the workbench terminal:
 

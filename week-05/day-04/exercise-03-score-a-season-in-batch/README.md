@@ -106,6 +106,8 @@ You should see `Fitted in` and a number of seconds. Then `Wrote 1000000 rows to 
 
 If cell 3 stops with an error that names your schema, check the number in `schema`: it is your number from week 3. After a restart of the compute, run the cells again from cell 1.
 
+If cell 3 stops with an error that names `StringIndexer`, the notebook runs on an older environment. On the right of the notebook, click **Environment**. Under **Environment version**, choose 4 or later, then click **Apply**. Then run the cells again from cell 1.
+
 ```python
 # 3. Fit the twin on the labelled rows, score every row, and write the scores.
 schema = "learner_NN"  # your schema, such as learner_07

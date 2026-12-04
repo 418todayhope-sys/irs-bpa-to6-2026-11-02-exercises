@@ -11,6 +11,6 @@ For the trainer, before Thursday's class (December 10), in the class's workspace
 1. The class's endpoint, `trainer-case-selection`, serving version 1 of `course.trainer.case_selection_model`, woken by one call, with its inference table on. The class's token is already in the secret scope `course-week-05`, key `endpoint-token` (the service principal `to6-endpoint-caller`'s, until 2027-06-02). Exercises 1 and 3 call the endpoint with it.
 2. `course.returns.replayed_batch`, for exercise 2: run `seed_replayed_batch.write(spark, "models:/course.trainer.case_selection_model@champion")` from `answers/exercise-02-one-feature-one-action/seed_replayed_batch.py`. Its first lines say how.
 3. `course.returns.season_returns`, for exercise 3: run `make_season_returns.write(spark)` from `answers/exercise-03-score-a-season-in-batch/make_season_returns.py`. It takes about a minute.
-4. Serverless environment version 4 or later on the compute the class uses: exercise 3's cell 3 needs it.
+4. Nothing to set for exercise 3's compute: its notebooks ask for serverless environment version 4, which cell 3 needs. If a learner's copy opens on an older version, step 3 of its README says how to change it.
 
 Each answer folder's `commands.sh` runs the exercise's check on a computer with no Databricks.

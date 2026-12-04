@@ -9,7 +9,6 @@ what the burst sent. Without Databricks, from the course folder:
 reads the same values from a JSON file (or the notebook's starting values).
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -51,13 +50,16 @@ def left(f: dict) -> list[str]:
     burst = f.get("burst")
     if not burst or len(burst.get("calls", [])) != 20:
         out.append("Run cell 4 to send the burst. Step 3.")
-    # A learner's own endpoint is learner-NN-case-selection; any other name is the shared spare endpoint,
-    # where other learners' calls fall in the same minute, so the screen's counts are not this burst's alone.
-    shared = bool(burst) and not re.fullmatch(r"learner-\d+-case-selection", str(burst.get("endpoint", "")))
+    # The shared spare endpoint has "spare" in its name (the day's trainer list asks for it). There other
+    # learners' calls fall in the same minute, so the screen's counts are not this burst's alone. Any other
+    # name, a learner's own learner-NN-case-selection or a tester's own endpoint, is checked as one burst.
+    shared = bool(burst) and "spare" in str(burst.get("endpoint", "")).lower()
     v = {name: _number(f.get(name)) for name in NAMES}
     if v["request_rate"] is None or v["request_rate"] <= 0:
         out.append("In cell 5, type the request rate at the burst's minute. Step 4.")
-    elif v["request_rate"] >= 1 and not shared:
+    # On the spare, a class of about 30 sends about 10 calls a second in one minute: 17 or more a second is
+    # a count typed as a rate.
+    elif (v["request_rate"] >= 1 and not shared) or (shared and v["request_rate"] >= UNBROKEN):
         out.append(f"Your request rate is {f['request_rate']}. The screen shows calls a second, not a count. "
                    "Read the value at the burst's minute again. Step 4.")
     elif round(v["request_rate"] * 60) < UNBROKEN:
@@ -65,9 +67,13 @@ def left(f: dict) -> list[str]:
                    "sent. Find the point where the request rate jumps up, and read it again. Step 4.")
     if v["error_rate"] is None or v["error_rate"] < 0:
         out.append("In cell 5, type the error rate at that minute, 0 if none. Step 4.")
-    elif (v["error_rate"] >= 1 and not shared) or (v["request_rate"] and v["error_rate"] > v["request_rate"]):
-        out.append(f"Your error rate is {f['error_rate']}. It is failed calls a second, and it cannot be more "
-                   "than the request rate. Read it again. Step 4.")
+    # On the spare, a class's two counted failures each are about 1 a second: 2 or more is a count.
+    elif (v["error_rate"] >= 1 and not shared) or (shared and v["error_rate"] >= COUNTED):
+        out.append(f"Your error rate is {f['error_rate']}. The screen shows failed calls a second, not a count. "
+                   "Read the value at the burst's minute again. Step 4.")
+    elif v["request_rate"] and v["error_rate"] > v["request_rate"]:
+        out.append(f"Your error rate is {f['error_rate']}. It cannot be more than the request rate. "
+                   "Read it again. Step 4.")
     if v["p50_ms"] is None or v["p99_ms"] is None or v["p50_ms"] <= 0 or v["p99_ms"] < v["p50_ms"]:
         out.append("In cell 5, type P50 and P99. P99 is never less than P50. Step 4.")
     if out:  # the two answers cannot be judged yet; name each one still empty
@@ -77,7 +83,7 @@ def left(f: dict) -> list[str]:
         return out
     seen = round(v["error_rate"] * 60)  # failed calls in the minute: the rate times 60
     expected = "yes" if seen == COUNTED else "no"
-    if shared and _yes_no(f.get("as_expected")) not in ("yes", "no"):
+    if _yes_no(f.get("as_expected")) not in ("yes", "no"):
         out.append("In cell 5, type yes or no for as_expected. Step 5.")
     elif not shared and _yes_no(f.get("as_expected")) != expected:
         out.append("In cell 5, as_expected does not agree with the failed calls that cell 5 prints. "

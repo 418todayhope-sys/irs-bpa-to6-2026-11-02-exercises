@@ -42,6 +42,8 @@ The season is a Spark table. Spark keeps its rows spread over the machines of th
 
 You should see `1000000 returns in course.returns.season_returns`. Then three lines, one for each tax year: 2020 and 2021 have about 333,333 returns each, all with a label, and 2022 has 333,333 returns, 0 with a label. Then the twelve features.
 
+If cell 1 stops with `TABLE_OR_VIEW_NOT_FOUND` and names `course`.`returns`.`season_returns`, tell the trainer: the season is not built yet.
+
 ```python
 # 1. Load the season. You do not need to change this cell. It runs season.py, beside this notebook.
 import os, sys
@@ -120,7 +122,7 @@ model = None   # step 3 gives this line
 fitted_seconds = round(time.time() - start, 1)
 scored = None  # step 3 gives this line
 
-if "NN" in schema:
+if "nn" in schema.lower():
     print("Type your own schema, such as learner_07, in the first line of this cell.")
 elif model is None or scored is None:
     print("Type the two lines of step 3 in place of None.")
@@ -190,7 +192,7 @@ A return whose chance of `yes` is near one half can get `yes` from one model and
 
 You should see five lines, such as `case 5000014: twin no, endpoint no`. An endpoint label is `yes`, `no`, or `no score now` when the call failed.
 
-If all five show `no score now`, the endpoint can be waking from scale to zero: an endpoint with no calls for a while stops, and starts again at the next call. Wait one minute, then run cell 5 again. After three tries, type the spare endpoint's name and run cell 5 again.
+If a line shows `no score now`, the endpoint can be waking from scale to zero: an endpoint with no calls for a while stops, and starts again at the next call. Wait one minute, then run cell 5 again, before you count. After three tries with all five `no score now`, type the spare endpoint's name and run cell 5 again.
 
 3. Count the returns whose two labels are the same. A return with `no score now` does not agree, as the endpoint gave no label for it.
 4. Type your count in place of the `None` after `agree =`, with no quotes.

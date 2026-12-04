@@ -41,5 +41,8 @@ From week 5, the class shares one endpoint, `trainer-case-selection`, which the 
 
 ## Where it ran
 
-- **In the course's Databricks workspace, 2026-12-04 (UTC),** as an administrator's account, against `trainer-case-selection`, as one-time jobs from copies of the two notebooks (see the run lines below, added when the run is done).
+- **In the course's Databricks workspace, 2026-12-04 (UTC),** as an administrator's account, against `trainer-case-selection`, as one-time jobs on serverless compute from copies of the two notebooks in the repository's layout (`/Users/<trainer>/to6-verify-shared/week-05/day-01/`):
+  - The learner notebook as given: cell 1 printed the endpoint, the model and `The alias champion names version 1`; cell 3 printed `trainer-case-selection: READY, update NOT_UPDATING. Serves course.trainer.case_selection_model version 1, size Small, scale to zero on.`; cell 5 printed `Not yet: 7 left.` with the six cell 2 lines and the cell 4 line.
+  - The answer notebook, run from its own folder: cell 1 found `check.py` in the exercise's folder; cell 5 printed `Done: trainer-case-selection serves course.trainer.case_selection_model version 1, size Small, scale to zero on; moving champion does not change it.`
+- **The check, offline, 2026-12-04:** loose forms (`ready.`, ` small `, `On`, `'yes'`) pass; a wrong version, `serves_champion` `no`, a cell 4 sentence without the number 1, and `Ready` typed while the endpoint is not ready each give `Not yet: 1 left.`; with champion moved to 2 and the endpoint left on 1, `serves_champion` `no` passes.
 - **On the author's computer, 2026-12-04:** `commands.sh` printed `Not yet: 7 left.` on the starting values and the `Done:` line on `values.json`.

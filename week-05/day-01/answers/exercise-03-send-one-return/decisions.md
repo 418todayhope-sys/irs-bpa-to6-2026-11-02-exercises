@@ -90,6 +90,14 @@ word, not a number from 0 to 1, as week 4's scores were.
    Microsoft Learning's DS-07 ("Query endpoint", "Browser" tab, "Send Request"). Proposed: as written.
    Still open: the run of 2026-12-03 sent the same requests by the REST API, not from that page.
 
-Before the day, not a gap: the trainer's spare endpoint. On 2026-12-03 the class's workspace had no
-serving endpoint for the course's model. The trainer serves the course's champion on one before class
-and posts its name in the chat, as the exercise's What you have says.
+Before the day, not a gap: the class's endpoint. From 2026-12-04 the class shares one endpoint,
+`trainer-case-selection`, which the trainer runs (program owner, 2026-12-04: "Trainer demos, learners
+read"). Cell 1 names it, so the learner no longer types an endpoint's name in cell 2, and the spare
+endpoint of the earlier text is gone.
+
+- 2026-12-04 UTC, in the class's Databricks workspace, against `trainer-case-selection`, as one-time
+  jobs from copies of the two notebooks: the learner notebook as given, cell 1 printed `The class's
+  endpoint: trainer-case-selection` and the body, and cell 3 printed `Not yet: 4 left.`, its first line
+  `Your first score is "", but the endpoint gives "yes" for the given body.`; the answer notebook, from
+  its own folder, cell 3 printed `Done: trainer-case-selection gives yes for the given return, no after
+  other_income_amt changed, and a message without deduction_to_agi.`

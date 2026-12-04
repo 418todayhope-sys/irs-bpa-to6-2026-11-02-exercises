@@ -131,7 +131,7 @@ echo ${#ENDPOINT_TOKEN}
 3. The fourth command reads the class's token from the secret `course-week-05`, key `endpoint-token`, with your Databricks CLI and its profile `course`, which you set up in week 3, Thursday. It decodes the token and keeps it in `ENDPOINT_TOKEN`. It prints nothing.
 4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token.
 
-You should see a number, about 36. If the terminal shows an error such as `PERMISSION_DENIED`, or asks you to sign in, or the number is `0`, your CLI's sign-in has run out. Sign in again as in week 3, Thursday: `databricks auth login --host <workspace-url> --profile course`, with the trainer's address in place of `<workspace-url>`. Then run the fourth command again. Still an error? Tell the trainer.
+You should see a number above 0, the token's length. If the terminal shows an error such as `PERMISSION_DENIED`, or asks you to sign in, or the number is `0`, your CLI's sign-in has run out. Sign in again as in week 3, Thursday: `databricks auth login --host <workspace-url> --profile course`, with the trainer's address in place of `<workspace-url>`. Then run the fourth command again. Still an error? Tell the trainer.
 
 ### Step 5. Search the files for the token
 

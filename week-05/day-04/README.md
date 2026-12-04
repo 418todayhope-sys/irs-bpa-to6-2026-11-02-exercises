@@ -6,4 +6,11 @@ Three exercises, in order. Each runs in the class's Databricks workspace: open y
 2. [Compare one feature in the replayed batch with the training data, say whether it has drifted, then record your action and why](exercise-02-one-feature-one-action/README.md). What you do: compare one feature of incoming requests with the training data, say whether it has drifted, and record an action with its reason. Where you work: the notebook `exercise-02-one-feature-one-action/exercise.ipynb`. Done when: cell 5 prints `Done:`. [Start](exercise-02-one-feature-one-action/) · [Answer](answers/exercise-02-one-feature-one-action/)
 3. [Score a whole season in batch with Spark MLlib, then compare five returns with the class's endpoint](exercise-03-score-a-season-in-batch/README.md). What you do: score a whole season of returns in batch with Spark MLlib, and compare its labels with the class's endpoint's. Where you work: the notebook `exercise-03-score-a-season-in-batch/exercise.ipynb`. Done when: cell 6 prints `Done:`. [Start](exercise-03-score-a-season-in-batch/) · [Answer](answers/exercise-03-score-a-season-in-batch/)
 
-For the trainer: each answer folder's `commands.sh` runs the exercise's check on a computer with no Databricks. Exercise 2's answer folder also holds the script that prepares `course.returns.replayed_batch`, and exercise 3's the script that builds `course.returns.season_returns`.
+For the trainer, before Thursday's class (December 10), in the class's workspace. Without each, an exercise stops at its first cells:
+
+1. The class's endpoint, `trainer-case-selection`, serving version 1 of `course.trainer.case_selection_model`, woken by one call, with its inference table on. The class's token is already in the secret scope `course-week-05`, key `endpoint-token` (the service principal `to6-endpoint-caller`'s, until 2027-06-02). Exercises 1 and 3 call the endpoint with it.
+2. `course.returns.replayed_batch`, for exercise 2: run `seed_replayed_batch.write(spark, "models:/course.trainer.case_selection_model@champion")` from `answers/exercise-02-one-feature-one-action/seed_replayed_batch.py`. Its first lines say how.
+3. `course.returns.season_returns`, for exercise 3: run `make_season_returns.write(spark)` from `answers/exercise-03-score-a-season-in-batch/make_season_returns.py`. It takes about a minute.
+4. Serverless environment version 4 or later on the compute the class uses: exercise 3's cell 3 needs it.
+
+Each answer folder's `commands.sh` runs the exercise's check on a computer with no Databricks.

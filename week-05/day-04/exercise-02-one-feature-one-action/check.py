@@ -9,6 +9,7 @@ reads the same facts from a JSON file. No model is called.
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ACTIONS = {"retrain", "roll back", "accept"}
@@ -74,11 +75,23 @@ def left(f: dict) -> list[str]:
     elif action == "roll back":
         out.append("Roll back fits when the trouble started with a version you just promoted. Version 1 is the "
                    "version in use, and no new version was promoted after the batch's requests came in. Step 4.")
-    if len(str(r.get("reason", "")).split()) < 8:
+    reason = str(r.get("reason", "")).lower()
+    if len(reason.split()) < 8:
         out.append("In cell 4, write the reason in one or two sentences. Step 4.")
+    else:  # the three parts of step 4's row: the feature and drift, the action's why, what is checked next
+        if feature.lower() not in reason or "drift" not in reason:
+            out.append("In cell 4, say in the reason whether the feature might have drifted: name it, and use "
+                       "the word drift. Step 4.")
+        if not re.search(r"\b(check|compare|watch|look|review|monitor|next)\w*", reason):
+            out.append("In cell 4, say in the reason what you check next, such as how the feature is produced. Step 4.")
     if not str(r.get("name", "")).strip():
         out.append("In cell 4, type your name. Step 4.")
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date", "")).strip()):
+    try:  # a real date in the form 2026-12-10, not only its shape
+        date.fromisoformat(str(r.get("date", "")).strip())
+        right_date = re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date", "")).strip()) is not None
+    except ValueError:
+        right_date = False
+    if not right_date:
         out.append("In cell 4, type the date in the form 2026-12-10. Step 4.")
     return out
 

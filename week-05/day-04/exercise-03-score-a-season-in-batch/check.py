@@ -15,7 +15,7 @@ from pathlib import Path
 COLUMNS = ["case_id", "tax_year", "predicted", "probability_yes"]
 FEATURES = ["filing_status", "wages_amt", "taxable_interest_amt", "other_income_amt", "total_income", "agi_amt",
             "deduction_amt", "deduction_missing", "total_tax_amt", "withholding_amt", "tax_to_agi", "deduction_to_agi"]
-PLACEHOLDER = "NN"  # learner_NN, as the course gives cell 3
+PLACEHOLDER = "nn"  # learner_NN, as the course gives cell 3, in any case: Unity Catalog makes names small
 
 
 def numbers_in(text: str) -> list[float]:
@@ -33,6 +33,17 @@ def names_the_share(text: str, share: float) -> bool:
     """
     ratio = "times" in text.lower()
     return any(abs(n - abs(share)) <= 0.1 or (ratio and abs(n - (1 + share)) <= 0.1) for n in numbers_in(text))
+
+
+UP = r"\b(higher|rose|risen|up|increas\w*|larger|bigger|grew|grown)\b"
+DOWN = r"\b(lower|fell|fallen|down|decreas\w*|smaller|dropped|shrank)\b"
+REASONS = r"\b(rows?|data|fit\w*|defaults?|regulari\w*|regparam|penalt\w*|versions?|scikit\w*|spark|train\w*)\b"
+
+
+def says_the_other_way(text: str, share: float) -> bool:
+    """Return True when text says only the direction opposite to the share's sign."""
+    up, down = re.search(UP, text, re.IGNORECASE), re.search(DOWN, text, re.IGNORECASE)
+    return bool(down and not up) if share > 0 else bool(up and not down)
 
 
 def is_number(value: object) -> bool:
@@ -56,7 +67,7 @@ def left(f: dict) -> list[str]:
     if not is_number(f.get("expected_rows")):
         out.append("In cell 2, type the number of rows you expect cell 3 to score, in place of None. Step 2.")
     schema = str(f.get("schema", "")).strip()
-    if not schema or PLACEHOLDER in schema:
+    if not schema or PLACEHOLDER in schema.lower():
         out.append("In the first line of cell 3, type your schema, such as learner_07, then run cell 3. Step 3.")
     elif f.get("table_rows") is None:
         out.append(f"Your table {f.get('table')} is not there yet. In cell 3, type the two lines of step 3 "
@@ -76,6 +87,10 @@ def left(f: dict) -> list[str]:
     elif f.get("share") is not None and not names_the_share(in_2022, f["share"]):
         out.append(f"In in_2022, give the size of the change of {feature}: the 2022 average minus the 2020 and "
                    "2021 average, divided by the 2020 and 2021 average, such as 0.25 or 25%. Step 4.")
+    elif f.get("share") and says_the_other_way(in_2022, f["share"]):
+        way = "higher" if f["share"] > 0 else "lower"
+        out.append(f"In in_2022, the 2022 average of {feature} is {way} than the 2020 and 2021 average. "
+                   "Say which way it moved. Step 4.")
     compared = f.get("compared") or []
     agree = f.get("agree")
     if len(compared) != 5:
@@ -85,8 +100,12 @@ def left(f: dict) -> list[str]:
     elif agree != sum(1 for c in compared if str(c["twin"]) == str(c["endpoint"])):
         out.append(f"Cell 5's lines do not show {int(agree)} returns with the same label from the twin and the "
                    "endpoint. Count again. A return with no score now does not agree. Step 5.")
-    if not str(f.get("why", "")).strip():
+    why = str(f.get("why", "")).strip()
+    if not why:
         out.append("In cell 5, write one sentence in why: why can the two models disagree? Step 5.")
+    elif not re.search(REASONS, why, re.IGNORECASE):
+        out.append("In why, name one of the three reasons of step 5: other rows, other defaults, or another "
+                   "version. Step 5.")
     return out
 
 
@@ -112,7 +131,7 @@ def facts(g: dict) -> dict:
          "schema": schema, "table": season.scores_table(schema), "table_rows": None, "table_columns": None,
          "feature": g.get("feature", ""), "share": None, "in_2022": g.get("in_2022", ""),
          "compared": g.get("compared", []), "agree": g.get("agree"), "why": g.get("why", "")}
-    if schema and PLACEHOLDER not in schema:
+    if schema and PLACEHOLDER not in schema.lower():
         try:
             table = spark.table(f["table"])
             f["table_columns"], f["table_rows"] = table.columns, table.count()

@@ -6,7 +6,7 @@
 
 **(we do):** you repeat the trainer's steps on your own copy.
 
-**Where you work:** on your Workstation, not in Databricks. The workbench there calls your endpoint in Databricks. Folder: `week-05/day-03/exercise-02-score-on-the-case-page`, with this notebook, two terminals and the browser.
+**Where you work:** on your Workstation, not in Databricks. The workbench there calls your endpoint in Databricks. Open this notebook in VS Code on the Workstation: the copy in your Databricks Git folder cannot start the workbench. Folder: `week-05/day-03/exercise-02-score-on-the-case-page`, with this notebook, two terminals and the browser.
 
 **Cells:** "cell N" is the code cell whose first line is `# N.`. A `%cd` line moves a cell into this folder.
 
@@ -21,7 +21,7 @@
 - `reference-app`: a copy of the case workbench, a Flask app, with made-up cases.
 - `reference-app/scoring.py`: it reads the two variables. It has a marked place for `get_score`.
 - `get_score_from_tuesday.py`: a copy of Tuesday's `get_score`, supplied here.
-- From the trainer: the address and the class's token.
+- From the trainer: the address and the class's token. The token has the `all-apis` scope: a token with only `model-serving` gets 403 from the endpoint.
 - Your endpoint, `learner-NN-case-selection`, with your two-digit learner number, such as `07`. It serves your model from Unity Catalog. If it does not answer, use the name of the spare endpoint, which the trainer started.
 
 **Start from:** `exercise-02-score-on-the-case-page`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-02-score-on-the-case-page` in the course folder.
@@ -43,9 +43,9 @@ You should see `Already up to date.`, or a list of the files that changed. Then 
 
 ### Step 1. See the start
 
-1. Open a terminal (**Terminal > New Terminal**). It opens in the course folder.
+1. Open a terminal (**Terminal > New Terminal**). It opens in the course folder. If its prompt does not end in `irs-bpa-to6-2026-11-02-exercises$`, run `cd irs-bpa-to6-2026-11-02-exercises`. If the Explorer shows no folder, run `code -r .` there.
 2. Run `uv sync`.
-3. Click **Select Kernel** > **Python Environments** > `.venv/bin/python`.
+3. Click **Select Kernel** > **Python Environments** > `.venv/bin/python`. If the list shows `.venv` at once, click it.
 4. Run cell 1. It opens the page of CS-2026-0002 inside the notebook.
 
 You should see:
@@ -123,13 +123,15 @@ cd week-05/day-03/exercise-02-score-on-the-case-page/reference-app
 export ENDPOINT_URL="https://<workspace address>/serving-endpoints/learner-NN-case-selection/invocations"
 read -rs ENDPOINT_TOKEN
 export ENDPOINT_TOKEN
+echo ${#ENDPOINT_TOKEN}
 ```
 
 1. In the third command, put the trainer's address in place of `<workspace address>`. The command already has `https://`. Put your number in place of `NN`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/learner-07-case-selection/invocations`.
 2. `export` gives a variable to the programs that this terminal starts.
 3. `read -rs` waits for a value and does not show it. Paste the class's token. Nothing shows. Press Enter.
+4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token.
 
-You should see no output.
+You should see a number, about 36. `0` means the paste was empty: run `read -rs ENDPOINT_TOKEN` and `export ENDPOINT_TOKEN` again.
 
 ### Step 5. Search the files for the token
 
@@ -149,6 +151,7 @@ You should see `No token in the files.`
 
 - One or two lines: each names a file that holds the token. Delete the token from that file. Run the command again.
 - Many lines: `ENDPOINT_TOKEN` is empty, and an empty search matches every line. Do step 4 again.
+- A line that names `README.md`: what you pasted is not the token, but text that the README also holds. Do step 4 again.
 
 ### Step 6. Start the workbench and open the case page
 
@@ -173,8 +176,11 @@ In cell 1 this row showed `no score now`. Now it shows your endpoint's value.
 If it shows `no score now`, read the workbench terminal:
 
 - `scoring.py has no get_score function yet`: stop with Ctrl+C. Do step 2 again.
-- `ENDPOINT_URL is not set`: stop with Ctrl+C. Do step 4 again.
-- Neither: a sleeping endpoint can miss the first call. Wait one minute. Reload. Still `no score now`? Tell the trainer.
+- `ENDPOINT_URL is not set` or `ENDPOINT_TOKEN is not set`: stop with Ctrl+C. Do step 4 again.
+- `The endpoint answered 401` or `403`: the token is wrong, empty, or lacks the `all-apis` scope. Stop with Ctrl+C. Do step 4 again with the class's token. Still 401 or 403? Tell the trainer.
+- None of these: a sleeping endpoint can miss the first call. Wait one minute. Reload. Still `no score now`? Tell the trainer.
+
+If the browser shows `upstream request timeout`, the endpoint was asleep: wait one minute, then reload.
 
 Then stop it with Ctrl+C.
 

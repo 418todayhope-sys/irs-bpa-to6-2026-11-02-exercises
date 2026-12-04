@@ -30,6 +30,18 @@ COLUMNS = [
 # ===== Paste your get_score function above this line. =====
 
 
+def _post_and_say_status(*args: Any, **kwargs: Any) -> Any:
+    """Send as requests.post does, and print the status to the workbench terminal when it is not 200."""
+    reply = _post(*args, **kwargs)
+    if reply.status_code != 200:
+        print(f"The endpoint answered {reply.status_code}.")
+    return reply
+
+
+# get_score shows only "no score now" when a call fails; this line makes the terminal say why.
+_post, requests.post = requests.post, _post_and_say_status
+
+
 def case_values(case: dict[str, Any]) -> list[Any]:
     """Return the case's values in the order of COLUMNS.
 
@@ -56,5 +68,8 @@ def score_for(case: dict[str, Any]) -> Any:
         return "no score now"
     if not ENDPOINT_URL:
         print("ENDPOINT_URL is not set.")
+        return "no score now"
+    if not token:
+        print("ENDPOINT_TOKEN is not set.")
         return "no score now"
     return get_score(case_values(case))  # noqa: F821 (you paste get_score above)

@@ -118,6 +118,7 @@ def notebook_prediction(notebook: Path = NOTEBOOK) -> str:
 def left(prediction: str, app: Path = APP) -> list[str]:
     """Return what is left: one line for each thing that is not yet right."""
     out = []
+    found = token_findings(app)
     if "def get_score" not in pasted_part(app):
         out.append("No get_score between the two marked lines of scoring.py yet. Step 2.")
     else:
@@ -133,14 +134,14 @@ def left(prediction: str, app: Path = APP) -> list[str]:
             out.append("get_score did not send the case as one row of dataframe_split with COLUMNS. "
                        "Compare it with get_score_from_tuesday.py. Step 2.")
         elif call["headers"].get("Authorization") != f"Bearer {STAND_IN_TOKEN}" or call["url"] != STAND_IN_URL:
-            out.append("get_score did not use the address and the token that scoring.py reads from "
-                       "ENDPOINT_URL and ENDPOINT_TOKEN. Use the names ENDPOINT_URL and token in it. Step 2.")
+            if not found:  # a token written in a file explains it: the line for that file follows
+                out.append("get_score did not use the address and the token that scoring.py reads from "
+                           "ENDPOINT_URL and ENDPOINT_TOKEN. Use the names ENDPOINT_URL and token in it. Step 2.")
         elif call["timeout"] is None:
             out.append("get_score sends with no timeout. Add timeout=TIMEOUT_SECONDS to requests.post. Step 2.")
         elif run["shown"] != STAND_IN_SCORE:
             out.append(f"The page shows {run['shown']} as Selection score, not what get_score returned. "
                        "Paste the function again from get_score_from_tuesday.py. Step 2.")
-    found = token_findings(app)
     if found:
         out.append(f"A token is written in {', '.join(found)}. Remove it: the workbench reads the token from "
                    "ENDPOINT_TOKEN. Step 5.")

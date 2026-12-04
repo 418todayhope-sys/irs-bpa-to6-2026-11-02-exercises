@@ -1,4 +1,4 @@
-# Exercise 1: Register version 2, move the champion alias to it, then roll back to version 1 and record why (we do)
+# Exercise 1: Register a new version, move the champion alias to it, then roll back to version 1 and record why (we do)
 
 **Goal:** After this exercise, you can promote a new version by moving the alias champion, roll back to the last good version, and record why.
 
@@ -6,7 +6,7 @@
 
 **Where you work:** this notebook, `week-05/day-03/exercise-01-promote-and-roll-back/exercise.ipynb`, then Catalog Explorer, both in Databricks. The notebook is in the course's Git folder, your copy of the course's files in Databricks. To get today's files, click the branch name beside the notebook's name. Then click **Pull**.
 
-**Done when:** Version 1 has champion, version 2 holds your reason, and your endpoint serves version 1.
+**Done when:** Version 1 has champion, the new version holds your reason, and your endpoint serves version 1. The new version is the number cell 3 prints: 2, or higher if your model already had more versions.
 
 Cell 7 prints `Done:` when these are true and cell 5 holds the right prediction.
 
@@ -54,6 +54,11 @@ If the notebook loses its compute, run these again, in order:
 
 Do not run cell 4 again. A cell's number is its `# N.` comment, not the gray number.
 
+These are expected, and need nothing from you:
+
+- the install cell: a red line `Note: you may need to restart the kernel to use updated packages.` and an orange box `Core Python package version(s) changed`. The restart cell is the restart.
+- cells 2 and 3: lines about MLflow Tracing, `WARNING` lines about resolving tags, progress bars, and in cell 3 `WARNING ... has no artifacts at artifact path 'model', registering model based on models:/m-... instead`.
+
 Notebook install cell:
 
 ```python
@@ -91,13 +96,13 @@ print("Version to roll back to:", given["last_good"])
 print(given["endpoint_line"])
 ```
 
-### Step 2. Register the retrained model as version 2
+### Step 2. Register the retrained model as a new version
 
 > Your second registration becomes version 2. (the day's reading)
 
 1. Run cell 3.
 
-You should see `Registered version 2 of course.learner_07.case_selection_model`, with your number. A second run shows the same line and registers nothing new.
+You should see `Registered version 2 of course.learner_07.case_selection_model`, with your schema. If your model already had more versions, the number is higher, such as `Registered version 8`. That number is your new version: use it wherever this exercise says version 2. A second run shows the same line and registers nothing new.
 
 Notebook cell 3:
 
@@ -108,12 +113,12 @@ client, new_version = promote.register_once(model_name, given["run_id"])
 print("Registered version", new_version, "of", model_name)
 ```
 
-### Step 3. Promote: move champion to version 2
+### Step 3. Promote: move champion to the new version
 
 > get_score does not change, because it asks for the endpoint by its address and never for a version. (the day's reading)
 
-1. Run cell 4. You should see `champion names version 2. Your endpoint is changing to version 2.`
-2. Predict which version your endpoint serves now: 1 or 2. In cell 5, type only the number between the quotes.
+1. Run cell 4. You should see `champion names version 2. Your endpoint is changing to version 2.`, with your new version's number.
+2. Predict which version your endpoint serves now: 1 or the new version. In cell 5, type only the number between the quotes.
 3. Run cell 5.
 
 Notebook cell 4:
@@ -135,18 +140,18 @@ i_expect = ""
 print(promote.served(given["endpoint"]))
 ```
 
-You should see `Your endpoint serves version 1. It is changing to version 2.`
+You should see `Your endpoint serves version 1. It is changing to version 2.`, with your new version's number.
 
 Cell 7 reads your prediction. It accepts only `1`. The reason:
 
 > Databricks says that its serving product "executes a zero-downtime update by keeping the existing configuration running until the new one is ready". So check which version the endpoint serves before you trust a score from version 2. (the day's reading)
 
-If you typed `2`, change it to `1`. Then run cell 5 again.
+If you typed the new version's number, change it to `1`. Then run cell 5 again.
 
 ### Step 4. Read the message, then roll back to version 1
 
-1. In the file list of the Git folder, click `missed-cases.md`. You should see 5 returns that version 2 missed. Each has an empty deduction line, the line of the filed return for deductions.
-2. Run cell 5 every two minutes. Stop when it shows `Your endpoint serves version 2. It is not changing.` An endpoint takes one change at a time, so the rollback waits until the promotion ends. The trainer timed one change before class and tells you how long it took.
+1. In the file list of the Git folder, click `missed-cases.md`. You should see 5 returns that the new version missed. Each has an empty deduction line, the line of the filed return for deductions.
+2. Run cell 5 every two minutes. Stop when it shows `Your endpoint serves version 2. It is not changing.`, with your new version's number. An endpoint takes one change at a time, so the rollback waits until the promotion ends. The trainer timed one change before class and tells you how long it took.
 3. Run cell 6. You should see `champion names version 1. Your endpoint is changing to version 1.`
 
 If cell 6 shows `champion names version 1. Your endpoint is still changing. Run this cell again later.`, do item 2 again. Then run cell 6 again. Run cell 6 before the break after this exercise.
@@ -161,7 +166,7 @@ client.set_registered_model_alias(model_name, "champion", version)
 print(promote.point_endpoint(model_name, given["endpoint"]))
 ```
 
-### Step 5. Write why on version 2
+### Step 5. Write why on the new version
 
 > You write the reason on version 2, the version you left, so the next person who opens it knows why it is not in use. (the day's reading)
 
@@ -169,7 +174,7 @@ Your reason says three things:
 
 | It says | Why |
 |---|---|
-| Version 2 is not in use. | The next reader sees that you left it. |
+| The new version is not in use. | The next reader sees that you left it. |
 | Which returns it missed, and what they share. | The evidence. Cell 7 looks for `deduction`. |
 | Which version is in use now. | Cell 7 looks for `version 1`. |
 
@@ -177,14 +182,16 @@ Your reason says three things:
 
 Version 2 is not in use. It missed 5 returns with an empty deduction line that version 1 selected. champion is back on version 1.
 
+Put your new version's number in place of 2.
+
 </details>
 
 1. In the left sidebar, click **Catalog**. Catalog Explorer opens, with a tree at the left.
 2. In the tree, open `course`.
 3. Open your schema.
 4. Under **Models**, click `case_selection_model`. Its page lists its versions.
-5. Click version 2.
-6. Click the pencil icon under **Description**.
+5. Click your new version, the number cell 3 printed. The reason goes on that version, not on version 2 unless cell 3 printed 2.
+6. Click **Add description**. If the version already has a description, click the pencil icon beside it.
 7. Type your reason.
 8. Click **Save**.
 
@@ -196,12 +203,12 @@ You should see your reason under **Description**. To see the alias, click `case_
 2. If it shows `It is changing`, wait two minutes. Then run cell 5 again.
 3. When it shows `Your endpoint serves version 1. It is not changing.`, run cell 7.
 
-You should see `Done: champion names version 1, version 2 holds your reason, and your endpoint serves version 1.` Else it shows what you must still do, such as:
+You should see `Done: champion names version 1, version 2 holds your reason, and your endpoint serves version 1.`, with your new version's number. Else it shows what you must still do, such as:
 
 ```text
 Not yet: 2 left.
 - Your endpoint is changing to version 1. Run this cell later.
-- Version 2 has no reason yet. Step 5.
+- Version 2 has no reason yet. Write it on version 2, the number cell 3 printed. Step 5.
 ```
 
 If your endpoint still changes when exercise 2 starts, ask the trainer for the name of the spare endpoint. Exercise 2 uses it in place of yours.
@@ -236,7 +243,7 @@ print(measurement or "Write your sentence between the quotes.")
 ### Afterwards, together
 
 1. Why did `get_score` need no change when the version did?
-2. Why write the reason on version 2 and not only tell your team?
+2. Why write the reason on the new version and not only tell your team?
 3. What would you check before you trust a score after a promotion?
 
 The answer, after you try: [`answers/exercise-01-promote-and-roll-back`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-03/answers/exercise-01-promote-and-roll-back).

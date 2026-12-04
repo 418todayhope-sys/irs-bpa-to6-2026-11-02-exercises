@@ -7,7 +7,9 @@
 3. Your endpoint exists. If no endpoint has your endpoint's name, this file starts one that serves
    the champion version. It does not wait for it.
 
-It registers nothing else and changes no table. You do not need to read it.
+It registers nothing else and changes no table. It stops first, and makes nothing, when your schema is not in
+the course catalog: a typo in cell 1 would otherwise make a new schema, a model and an endpoint. You do not need
+to read it.
 """
 import mlflow
 from mlflow.exceptions import MlflowException
@@ -164,6 +166,9 @@ def supply(spark, schema: str, experiment: str) -> dict:
         {"model", "endpoint", "last_good": the version to roll back to, "run_id": the retrained model's run,
         "endpoint_line": a line about the endpoint}.
     """
+    if not spark.sql(f"SHOW SCHEMAS IN course LIKE '{schema}'").collect():
+        raise ValueError(f"No schema course.{schema}. Check the name in cell 1, then run cells 1 and 2 again. "
+                         "If the name is right, tell the trainer.")
     model_name = f"course.{schema}.case_selection_model"
     mlflow.set_registry_uri("databricks-uc")
     client = mlflow.MlflowClient()

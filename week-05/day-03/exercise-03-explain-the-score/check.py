@@ -34,7 +34,10 @@ WORDS = {
 }
 DIRECTION = re.compile(r"\b(up|down|upward|downward|rais\w*|lower\w*|increas\w*|decreas\w*|higher|above|below)\b",
                        re.IGNORECASE)
-CLAIMS = re.compile(r"\bcaus\w*|would change|will change|\bproves?\b", re.IGNORECASE)
+UP = re.compile(r"\b(up|upward|rais\w*|increas\w*|higher|above)\b", re.IGNORECASE)
+DOWN = re.compile(r"\b(down|downward|lower\w*|decreas\w*|below)\b", re.IGNORECASE)
+CLAIMS = re.compile(r"\bcaus\w*|\bwould\b|\bwill\b|\bproves?\b", re.IGNORECASE)
+SWITCH = re.compile(r"^SHOW_EXPLANATION\s*=\s*(.*?)\s*$")
 
 
 def page_run(token: str, app: Path = APP) -> dict:
@@ -89,8 +92,26 @@ def page_mode() -> None:
         print(json.dumps({"shown": None, "features": [], "top": [], "error": f"{type(error).__name__}: {error}"}))
 
 
-def note_problems(top: list[str], note: Path = NOTE) -> list[str]:
-    """Return what is wrong with the two sentences in why-it-scored.md (an empty list when they are right)."""
+def switch_problem(app: Path = APP) -> str | None:
+    """Return a line when app.py's SHOW_EXPLANATION line is neither True nor False (None when it is)."""
+    for number, line in enumerate((app / "app.py").read_text(encoding="utf-8").splitlines(), start=1):
+        match = SWITCH.match(line)
+        if match:
+            if match.group(1) in ("True", "False"):
+                return None
+            return (f"app.py line {number}: write SHOW_EXPLANATION = True, with a capital T, and save the file. "
+                    "Step 2.")
+    return None
+
+
+def note_problems(top: list[str], note: Path = NOTE, shown: list | None = None) -> list[str]:
+    """Return what is wrong with the two sentences in why-it-scored.md (an empty list when they are right).
+
+    Args:
+        top: the three features that pushed the case's score most.
+        note: the learner's file.
+        shown: the page's feature lines, (plain name, up or down), in the order of top.
+    """
     text = note.read_text(encoding="utf-8") if note.exists() else ""
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.DOTALL)
     text = " ".join(line for line in text.splitlines() if not line.lstrip().startswith("#")).strip()
@@ -104,9 +125,18 @@ def note_problems(top: list[str], note: Path = NOTE) -> list[str]:
                    "plain words. Step 4.")
     if not DIRECTION.search(text):
         out.append("why-it-scored.md: say which way each feature pushed the score, up or down. Step 4.")
+    for name, (plain, way) in zip(top, shown or []):
+        for sentence in sentences:
+            if not any(word in sentence.lower() for word in WORDS[name]):
+                continue
+            said_up, said_down = bool(UP.search(sentence)), bool(DOWN.search(sentence))
+            if (way == "up" and said_down and not said_up) or (way == "down" and said_up and not said_down):
+                out.append(f"why-it-scored.md: the page shows that {plain} pushed the score {way}, not "
+                           f"{'down' if way == 'up' else 'up'}. Step 4.")
+                break
     if CLAIMS.search(text):
-        out.append("why-it-scored.md: do not say that a feature caused the score, or that a change to it would "
-                   "change the outcome. Step 4.")
+        out.append("why-it-scored.md: do not say that a feature caused the score, or what would happen if a value "
+                   "changed. Say which way each feature pushed. Step 4.")
     return out
 
 
@@ -123,6 +153,11 @@ def notebook_prediction(notebook: Path) -> str:
 def left(prediction: str, app: Path = APP, note: Path = NOTE) -> list[str]:
     """Return what is left: one line for each thing that is not yet right."""
     out = []
+    switch = switch_problem(app)
+    if switch:
+        pushes = json.loads((app / "data" / "pushes.json").read_text(encoding="utf-8"))["cases"][CASE]
+        top = [name for name, _ in sorted(pushes.items(), key=lambda item: abs(item[1]), reverse=True)[:3]]
+        return [switch] + note_problems(top, note) + prediction_left(prediction)
     right = page_run(STAND_IN_TOKEN, app)
     wrong = page_run(WRONG_TOKEN, app)
     if right["error"] or wrong["error"]:
@@ -137,10 +172,15 @@ def left(prediction: str, app: Path = APP, note: Path = NOTE) -> list[str]:
     if wrong["shown"] != "no score now" or wrong["features"]:
         out.append("With a refused call, the page must show no score now and no explanation. Run the reset "
                    "(Start from), then do step 2 again.")
-    out += note_problems(right["top"], note)
+    out += note_problems(right["top"], note, right["features"])
+    return out + prediction_left(prediction)
+
+
+def prediction_left(prediction: str) -> list[str]:
+    """Return the line for cell 4's prediction, or an empty list when it is right."""
     if prediction.strip().lower().rstrip(".") != "no score now":
-        out.append("Cell 4: no right prediction yet. Step 5.")
-    return out
+        return ["Cell 4: no right prediction yet. Step 5."]
+    return []
 
 
 def report(prediction: str, app: Path = APP, note: Path = NOTE) -> str:

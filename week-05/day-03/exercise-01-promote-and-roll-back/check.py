@@ -17,18 +17,19 @@ START = {"model": "course.learner_NN.case_selection_model", "endpoint": "learner
          "found": {"version": "1", "pending": None, "ready": "READY", "update": "NOT_UPDATING"}}
 
 
-def reason_left(text: str | None, last_good: str) -> list[str]:
+def reason_left(text: str | None, last_good: str, new: str = "2") -> list[str]:
     """Return what the reason on the new version still lacks.
 
     Args:
         text: the new version's description, or None.
         last_good: the version back in use.
+        new: the new version's number, the one cell 3 printed.
 
     Returns:
         One line per part the reason lacks; an empty list when it names both.
     """
     if not (text or "").strip():
-        return ["Version 2 has no reason yet. Step 5."]
+        return [f"Version {new} has no reason yet. Write it on version {new}, the number cell 3 printed. Step 5."]
     out = []
     if not re.search(rf"\b(version|v)\s*{last_good}\b", text, re.IGNORECASE):
         out.append(f"The reason does not say which version is back in use: version {last_good}. Step 5.")
@@ -70,7 +71,7 @@ def left(f: dict) -> list[str]:
                    "Run cell 6 again. Step 4.")
     elif e.get("ready") != "READY":
         out.append("Your endpoint is not ready yet. Run cell 5 in a few minutes, then this cell.")
-    out += reason_left(f["description"], str(f["last_good"]))
+    out += reason_left(f["description"], str(f["last_good"]), str(f["new"]))
     return out
 
 

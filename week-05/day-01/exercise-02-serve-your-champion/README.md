@@ -161,7 +161,7 @@ Notebook text cell, under cell 4: Which application in your work would ask such 
 Why: cell 5 reads your endpoint from the workspace and compares it with cell 3, so you know that every setting is right.
 
 1. Run cell 5. It prints `Done:`, or `Not yet:` with the number of things left. Under `Not yet:`, each line names one thing and the step or section that fixes it.
-2. If it says that the endpoint is not ready yet, wait a few minutes.
+2. If it says that the endpoint is not ready yet, or that it is updating, wait a few minutes.
 3. Run cell 4 again.
 4. Run cell 5 again.
 

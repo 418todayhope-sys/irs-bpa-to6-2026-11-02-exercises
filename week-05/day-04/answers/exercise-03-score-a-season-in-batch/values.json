@@ -16,18 +16,18 @@
  "compared": [
   {
    "case_id": 5000014,
-   "twin": "yes",
-   "endpoint": "yes"
+   "twin": "no",
+   "endpoint": "no"
   },
   {
    "case_id": 5000029,
    "twin": "no",
-   "endpoint": "no"
+   "endpoint": "yes"
   },
   {
    "case_id": 5000095,
-   "twin": "no",
-   "endpoint": "no"
+   "twin": "yes",
+   "endpoint": "yes"
   },
   {
    "case_id": 5000098,
@@ -36,10 +36,10 @@
   },
   {
    "case_id": 5000134,
-   "twin": "no",
+   "twin": "yes",
    "endpoint": "no"
   }
  ],
- "agree": 5,
+ "agree": 3,
  "why": "The twin is another fit: it learned from the 2020 and 2021 rows of the season with no regularization, while the endpoint serves version 1, which scikit-learn fitted on course.returns.model_train with C=1."
 }

@@ -204,11 +204,15 @@ If cell 5 stops with an error about the secret, tell the trainer: the trainer gi
 # 5. Compare five returns of 2022: the twin's label and the class's endpoint's label.
 endpoint_name = "trainer-case-selection"  # the trainer's endpoint, which the whole class calls
 
-token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the class's token, never typed
-host = spark.conf.get("spark.databricks.workspaceUrl")                    # this workspace's address
-compared = season.compare(spark, schema, endpoint_name, host, token)
-for row in compared:
-    print(f"case {row['case_id']}: twin {row['twin']}, endpoint {row['endpoint']}")
+if not spark.catalog.tableExists(season.scores_table(schema)):
+    print("Run cell 3 first: cell 5 reads the twin's labels from your table of scores.")
+    compared = []
+else:
+    token = dbutils.secrets.get(scope="course-week-05", key="endpoint-token")  # the class's token, never typed
+    host = spark.conf.get("spark.databricks.workspaceUrl")                    # this workspace's address
+    compared = season.compare(spark, schema, endpoint_name, host, token)
+    for row in compared:
+        print(f"case {row['case_id']}: twin {row['twin']}, endpoint {row['endpoint']}")
 
 # Your count and your sentence.
 agree = None  # how many of the five have the same label from both, 0 to 5

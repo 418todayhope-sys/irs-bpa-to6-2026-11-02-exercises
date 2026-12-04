@@ -79,7 +79,7 @@ def left(f: dict) -> list[str]:
     compared = f.get("compared") or []
     agree = f.get("agree")
     if len(compared) != 5:
-        out.append("Run cell 5. You should see five returns. Step 5.")
+        out.append("Run cell 3, then cell 5. You should see five returns. Step 5.")
     elif not (is_number(agree) and agree == int(agree) and 0 <= agree <= 5):
         out.append("In cell 5, type how many of the five returns agree, a number from 0 to 5, in place of None. Step 5.")
     elif agree != sum(1 for c in compared if str(c["twin"]) == str(c["endpoint"])):

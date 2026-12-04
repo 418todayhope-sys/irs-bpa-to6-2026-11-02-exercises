@@ -12,7 +12,7 @@
 
 **Done when:** Cell 5 prints Done:. Score and three features show; a wrong token shows no score now.
 
-**Optional part:** Finished early? Restart with the class's token, as in step 6. Find a case whose first line under **Why this score** says "down".
+**Optional part:** Finished early? Read the class's token again and restart, as in step 3. Find a case whose first line under **Why this score** says "down".
 
 **What you need to know first:** a push is how far one feature moved one case's score, up or down.
 **What you have:**
@@ -20,7 +20,8 @@
 - `reference-app`: the case workbench, a Flask app. `get_score` is already pasted in `reference-app/scoring.py`, between its two `# =====` lines.
 - `reference-app/explain.py`: the given function `top_pushes`. It returns a case's three largest pushes from a table that the course made up.
 - `why-it-scored.md`: the file for your two sentences.
-- From the trainer: the address, the class's token and a wrong token.
+- From the trainer: the workspace's address.
+- The class's token, in the secret `course-week-05`, key `endpoint-token`. Your Databricks CLI profile `course`, from week 3, Thursday, may read it. Step 6 makes up a wrong token.
 - The class's endpoint, `trainer-case-selection`: one endpoint that the trainer runs and every learner calls. It serves the course's model from Unity Catalog. You type no endpoint name of your own.
 
 **Start from:** `exercise-03-explain-the-score`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-03-explain-the-score` in the course folder.
@@ -89,16 +90,15 @@ Open a new terminal. This is the workbench terminal. It opens in the course fold
 source .venv/bin/activate
 cd week-05/day-03/exercise-03-explain-the-score/reference-app
 export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
-read -rs ENDPOINT_TOKEN
-export ENDPOINT_TOKEN
+export ENDPOINT_TOKEN="$(databricks secrets get-secret course-week-05 endpoint-token -p course -o json | python3 -c 'import base64, json, sys; d = sys.stdin.read(); print(base64.b64decode(json.loads(d)["value"]).decode() if d.strip() else "")')"
 echo ${#ENDPOINT_TOKEN}
 flask --app app run
 ```
 
 1. In the third command, put the trainer's address, such as `dbc-1234abcd-0000.cloud.databricks.com`, in place of `<workspace address>`. The command already has `https://`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/trainer-case-selection/invocations`.
 2. `export` gives a variable to the programs that this terminal starts.
-3. `read -rs` waits for the token. Paste the class's token. Nothing shows. Press Enter.
-4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token. You should see a number, about 36. `0` means the paste was empty: run `read -rs ENDPOINT_TOKEN` and `export ENDPOINT_TOKEN` again.
+3. The fourth command reads the class's token from the secret `course-week-05`, key `endpoint-token`, with your Databricks CLI and its profile `course`, which you set up in week 3, Thursday. It decodes the token and keeps it in `ENDPOINT_TOKEN`. It prints nothing.
+4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token. You should see a number, about 36. If the terminal shows an error such as `PERMISSION_DENIED`, or asks you to sign in, or the number is `0`, your CLI's sign-in has run out. Sign in again as in week 3, Thursday: `databricks auth login --host <workspace-url> --profile course`, with the trainer's address in place of `<workspace-url>`. Then run the fourth command again. Still an error? Tell the trainer.
 5. `flask --app app run` starts the workbench. It prints `Running on http://127.0.0.1:5000`. Open that link (Ctrl+click).
 6. If the link does not open, run `echo "https://5000-$WEB_HOST"` in a spare terminal. Open the address that it prints.
 7. Click `CS-2026-0002` in the case list.
@@ -114,7 +114,7 @@ Tax withheld (line 25): pushed the score down
 
 If the browser shows `upstream request timeout`, the endpoint was asleep: wait one minute, then reload.
 
-The workbench terminal says `The endpoint answered 401` or `403`? The token is wrong, empty, or lacks the `all-apis` scope: stop with Ctrl+C and do step 3 again with the class's token. Still `no score now` after a minute and a reload? Tell the trainer.
+The workbench terminal says `The endpoint answered 401` or `403`? The token is wrong, empty, or lacks the `all-apis` scope: stop with Ctrl+C and do step 3 again: its fourth command reads the class's token again. Still `no score now` after a minute and a reload? Tell the trainer.
 
 ### Step 4. Write two sentences for the examiner
 
@@ -171,14 +171,13 @@ print("Your prediction:", prediction or "(none yet)")
 If you closed the workbench terminal, run the first three commands of step 3 again in a new one.
 
 1. If the workbench runs, stop it with Ctrl+C.
-2. Run the commands below. At `read -rs`, paste the wrong token. Press Enter.
+2. Run the commands below. The first sets a made-up wrong token.
 3. Reload the page.
 
 **Terminal**
 
 ```sh
-read -rs ENDPOINT_TOKEN
-export ENDPOINT_TOKEN
+export ENDPOINT_TOKEN="not-a-real-token"
 flask --app app run
 ```
 

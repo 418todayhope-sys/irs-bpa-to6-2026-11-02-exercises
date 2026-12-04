@@ -29,8 +29,7 @@ uv sync
 source .venv/bin/activate
 cd week-05/day-03/answers/exercise-03-explain-the-score/reference-app
 export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
-read -rs ENDPOINT_TOKEN
-export ENDPOINT_TOKEN
+export ENDPOINT_TOKEN="$(databricks secrets get-secret course-week-05 endpoint-token -p course -o json | python3 -c 'import base64, json, sys; d = sys.stdin.read(); print(base64.b64decode(json.loads(d)["value"]).decode() if d.strip() else "")')"
 flask --app app run
 ```
 

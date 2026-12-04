@@ -21,7 +21,8 @@
 - `reference-app`: a copy of the case workbench, a Flask app, with made-up cases.
 - `reference-app/scoring.py`: it reads the two variables. It has a marked place for `get_score`.
 - `get_score_from_tuesday.py`: a copy of Tuesday's `get_score`, supplied here.
-- From the trainer: the address and the class's token. The token has the `all-apis` scope: a token with only `model-serving` gets 403 from the endpoint.
+- From the trainer: the workspace's address.
+- The class's token, in the secret `course-week-05`, key `endpoint-token`. Your Databricks CLI profile `course`, from week 3, Thursday, may read it. The token has the `all-apis` scope: a token with only `model-serving` gets 403 from the endpoint.
 - The class's endpoint, `trainer-case-selection`: one endpoint that the trainer runs and every learner calls. It serves the course's model from Unity Catalog. You type no endpoint name of your own.
 
 **Start from:** `exercise-02-score-on-the-case-page`, pulled today, as the course gives it, at step 1. To start again, run `python3 reset.py exercise-02-score-on-the-case-page` in the course folder.
@@ -121,17 +122,16 @@ Open a new terminal. It opens in the course folder. Call it the workbench termin
 source .venv/bin/activate
 cd week-05/day-03/exercise-02-score-on-the-case-page/reference-app
 export ENDPOINT_URL="https://<workspace address>/serving-endpoints/trainer-case-selection/invocations"
-read -rs ENDPOINT_TOKEN
-export ENDPOINT_TOKEN
+export ENDPOINT_TOKEN="$(databricks secrets get-secret course-week-05 endpoint-token -p course -o json | python3 -c 'import base64, json, sys; d = sys.stdin.read(); print(base64.b64decode(json.loads(d)["value"]).decode() if d.strip() else "")')"
 echo ${#ENDPOINT_TOKEN}
 ```
 
 1. In the third command, put the trainer's address in place of `<workspace address>`. The command already has `https://`. For example: `https://dbc-1234abcd-0000.cloud.databricks.com/serving-endpoints/trainer-case-selection/invocations`.
 2. `export` gives a variable to the programs that this terminal starts.
-3. `read -rs` waits for a value and does not show it. Paste the class's token. Nothing shows. Press Enter.
+3. The fourth command reads the class's token from the secret `course-week-05`, key `endpoint-token`, with your Databricks CLI and its profile `course`, which you set up in week 3, Thursday. It decodes the token and keeps it in `ENDPOINT_TOKEN`. It prints nothing.
 4. `echo ${#ENDPOINT_TOKEN}` prints the token's length, not the token.
 
-You should see a number, about 36. `0` means the paste was empty: run `read -rs ENDPOINT_TOKEN` and `export ENDPOINT_TOKEN` again.
+You should see a number, about 36. If the terminal shows an error such as `PERMISSION_DENIED`, or asks you to sign in, or the number is `0`, your CLI's sign-in has run out. Sign in again as in week 3, Thursday: `databricks auth login --host <workspace-url> --profile course`, with the trainer's address in place of `<workspace-url>`. Then run the fourth command again. Still an error? Tell the trainer.
 
 ### Step 5. Search the files for the token
 
@@ -177,7 +177,7 @@ If it shows `no score now`, read the workbench terminal:
 
 - `scoring.py has no get_score function yet`: stop with Ctrl+C. Do step 2 again.
 - `ENDPOINT_URL is not set` or `ENDPOINT_TOKEN is not set`: stop with Ctrl+C. Do step 4 again.
-- `The endpoint answered 401` or `403`: the token is wrong, empty, or lacks the `all-apis` scope. Stop with Ctrl+C. Do step 4 again with the class's token. Still 401 or 403? Tell the trainer.
+- `The endpoint answered 401` or `403`: the token is wrong, empty, or lacks the `all-apis` scope. Stop with Ctrl+C. Do step 4 again: its fourth command reads the class's token again. Still 401 or 403? Tell the trainer.
 - None of these: a sleeping endpoint can miss the first call. Wait one minute. Reload. Still `no score now`? Tell the trainer.
 
 If the browser shows `upstream request timeout`, the endpoint was asleep: wait one minute, then reload.

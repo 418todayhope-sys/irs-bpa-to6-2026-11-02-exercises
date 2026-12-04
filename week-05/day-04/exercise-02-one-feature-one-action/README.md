@@ -42,6 +42,8 @@ You should see the folder `exercise-02-one-feature-one-action` under `week-05/da
 
 You should see the number of rows in each set, then the twelve features.
 
+If cell 1 stops with `TABLE_OR_VIEW_NOT_FOUND` and names `course`.`returns`.`replayed_batch`, tell the trainer: the replayed batch is not built yet.
+
 ```python
 # 1. Load the two sets. You do not need to change this cell. It runs drift.py, beside this notebook.
 import os, sys
@@ -115,7 +117,7 @@ Fill each value in cell 4. Type a number in place of `None`, with no quotes. Typ
 | `training_average`, `batch_average` | the two averages, as cell 3 printed them | what you saw |
 | `change` | the change, as cell 3 printed it, with its minus sign if it has one | the size of the move |
 | `action` | the action whose condition the two facts under What you have meet, in small or capital letters | a large move still fits accept when you cannot yet tell |
-| `reason` | one or two sentences: whether the feature might have drifted, why this action, and what you check next | it shows a judgment, not a guess |
+| `reason` | one or two sentences: whether the feature might have drifted (name the feature and use the word *drift*), why this action, and what you check next (such as *check* or *compare*) | it shows a judgment, not a guess |
 | `name`, `date` | your name, and today's date such as `2026-12-10` | who decided, and when |
 
 Run cell 4. You should see your record printed.

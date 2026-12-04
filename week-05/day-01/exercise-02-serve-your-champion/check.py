@@ -39,7 +39,7 @@ def left(f: dict) -> list[str]:
         out.append(f"Your endpoint serves {e.get('entity')} version {e.get('version')}, not {f['model']} "
                    f"version {f['champion']}. See \"If a setting is wrong\".")
     if str(e.get("size")).lower() != "small" or e.get("scale_to_zero") is not True:
-        out.append(f"Your endpoint is size {e.get('size')}, scale to zero {'on' if e.get('scale_to_zero') else 'off'}. "
+        out.append(f"Your endpoint is size {e.get('size') or 'Custom'}, scale to zero {'on' if e.get('scale_to_zero') else 'off'}. "
                    "It must be Small, with scale to zero on. See \"If a setting is wrong\".")
     if e.get("update") == "UPDATE_FAILED":
         out.append("Your endpoint failed to start. Tell the trainer. See \"If your endpoint does not become ready\".")
@@ -79,6 +79,8 @@ def endpoint_facts(name: str) -> dict | None:
 
 def in_notebook(g: dict) -> str:
     """Return what the check cell prints, from the notebook's values (cell 5 passes them)."""
+    if "given" not in g:  # cells 1 and 2 not run since the last restart
+        return "Not yet: 1 left.\n- Run cells 1 and 2 first: cell 2 gives what this check reads. Step 1."
     given = g["given"]
     facts = {"model": given["model"], "endpoint": given["endpoint"], "champion": given["champion"],
              "typed": g.get("version_to_serve", ""), "found": endpoint_facts(given["endpoint"])}

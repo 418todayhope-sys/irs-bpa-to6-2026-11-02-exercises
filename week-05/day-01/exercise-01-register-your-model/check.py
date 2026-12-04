@@ -70,6 +70,8 @@ def champion_facts(model: str) -> dict | None:
 
 def in_notebook(g: dict) -> str:
     """Return what the check cell prints, from the notebook's values (cell 6 passes them)."""
+    if "given" not in g:  # cells 1 and 2 not run since the last restart
+        return "Not yet: 1 left.\n- Run cells 1 and 2 first: cell 2 gives what this check reads. Step 1."
     given = g["given"]
     facts = {"model": given["model"], "run_id": given["run_id"], "typed_run": g.get("run_id", ""),
              "typed_model": g.get("model_name", ""), "i_expect": g.get("i_expect", ""),

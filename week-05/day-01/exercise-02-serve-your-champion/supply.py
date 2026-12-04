@@ -68,7 +68,10 @@ def supply(spark, schema: str, experiment: str) -> dict:
     found = champion_version(client, model)
     if found is not None:
         return {"model": model, "endpoint": endpoint, "champion": found, "made": False}
+    new = spark.sql(f"SHOW SCHEMAS IN course LIKE '{schema}'").count() == 0
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS course.{schema}")
+    if new:
+        print(f"New schema course.{schema} made. If that is not the schema the trainer gave you, tell the trainer.")
     fitted, X = fit_course_model(spark)
     mlflow.set_experiment(experiment)
     with mlflow.start_run(run_name="course-model-for-week-05"):

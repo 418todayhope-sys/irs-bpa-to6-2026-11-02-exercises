@@ -45,7 +45,10 @@ def supply(spark, schema: str, experiment: str) -> dict:
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
+    new = spark.sql(f"SHOW SCHEMAS IN course LIKE '{schema}'").count() == 0
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS course.{schema}")  # your schema, made if you have none yet
+    if new:
+        print(f"New schema course.{schema} made. If that is not the schema the trainer gave you, tell the trainer.")
     mlflow.set_experiment(experiment)
     earlier = mlflow.search_runs(filter_string="tags.mlflow.runName = 'week-04-model-with-signature'",
                                  order_by=["start_time ASC"], max_results=1)

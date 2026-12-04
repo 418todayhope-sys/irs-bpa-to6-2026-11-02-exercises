@@ -8,7 +8,7 @@
 
 **AI tool:** none.
 
-**Where you work:** this notebook, `week-05/day-01/exercise-01-register-your-model/exercise.ipynb`, in your Git folder of the course in Databricks, and the workspace's **Catalog Explorer**, the page where you find what the catalog holds. You type in the code cells marked `# 1.`, `# 3.`, `# 4.` and `# 5.`, and in `# 7.` if you do the optional part. Cell 6 checks what you typed. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. Genie Code's fix would rewrite your cell, which is yours to write.
+**Where you work:** this notebook, `week-05/day-01/exercise-01-register-your-model/exercise.ipynb`, in your Git folder of the course in Databricks, and the workspace's **Catalog Explorer**, the page where you find what the catalog holds. You type in the code cells marked `# 1.`, `# 3.`, `# 4.` and `# 5.`, and in `# 7.` if you do the optional part. Cell 6 checks what you typed. Databricks may show tips under a cell, ask which environment version to use when you attach the notebook, or offer Genie Code to fix an error. Close them all. Genie Code's fix would rewrite your cell, which is yours to write. If a cell shows Genie Code's **Quick Fix** with **Accept & Run**, click **Reject**. In testing it rewrote a typed model name to a placeholder and a typed version to the answer.
 
 **Done when:** Catalog Explorer shows version 1, the alias champion on it, and the link to its run.
 
@@ -30,7 +30,7 @@
 
 **What you have:**
 
-- Your schema in the course catalog, `course.learner_NN` (NN is your number). Cell 2 makes it if you do not have one yet.
+- Your schema in the course catalog, `course.learner_NN` (NN is your number). Cell 2 makes it if you do not have one yet, and then prints `New schema`. If you did not expect that line, the name in cell 1 is not yours: tell the trainer.
 - `course.returns.model_train` and `course.returns.model_valid`, the course's training and validation sets in Unity Catalog. The course made up every row.
 - `supply.py` and `check.py`, given code beside this notebook. Cell 2 runs `supply.py`. Cell 6 runs `check.py`.
 
@@ -53,13 +53,13 @@ You should see the folder `exercise-01-register-your-model` under `week-05/day-0
 
 Why: cell 2 gives you a run whose model the catalog accepts.
 
-1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. It installs the libraries that cell 2 uses. Red lines that start `ERROR: pip's dependency resolver` are expected. Go on.
+1. Run the install cell, `%pip install --quiet mlflow scikit-learn`. It installs the libraries that cell 2 uses. It may print a red line, `Note: you may need to restart the kernel`, red lines that start `ERROR: pip's dependency resolver`, or an orange box, **Core Python package version(s) changed**. All are expected: close the box and go on. The next cell restarts Python.
 2. Run the restart cell after it. The restart loads the new libraries in place of the older ones.
 3. In cell 1, type your schema in place of `learner_NN`, such as `learner_07`.
 4. Run cell 1.
 5. Run cell 2. It can take a minute.
 
-You should see two lines from cell 2, below some lines that MLflow prints, which you do not need:
+You should see two lines from cell 2, below some lines that MLflow prints, which you do not need: an orange line that starts `If you are using MLflow Tracing`, two lines that start `WARNING` and say `Encountered unexpected error during resolving tags`, and a table with `validation_accuracy`. The two lines:
 
 1. `Your run ID:` and a long string of letters and numbers. A run ID is the name MLflow gives one run.
 2. `Your model's name: course.learner_07.case_selection_model`, with your number. It has three parts, catalog, schema and model, as a table name has.
@@ -87,7 +87,7 @@ schema = "learner_NN"
 
 import os, sys
 sys.path.insert(0, os.getcwd())  # the folder of this notebook, which holds supply.py and check.py
-assert schema != "learner_NN", "Type your own schema, such as learner_07, in place of learner_NN."
+assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
 print("Your schema:", f"course.{schema}")
 ```
 
@@ -107,7 +107,7 @@ print("Your model's name:", given["model"])
 
 Why: registering puts your model in the catalog under a name and a number. Anyone in the workspace can then find the version and the run that made it.
 
-Cell 3 is the given registration cell. You change only two names in it: the run and the model's name. The day's reading gives the rule for the number:
+Cell 3 is the given registration cell. You change only three things in it: the run, the model's name and the version you expect. The day's reading gives the rule for the number:
 
 > When a new model is added to the Model Registry, it is added as version 1.
 
@@ -116,7 +116,7 @@ Cell 3 is the given registration cell. You change only two names in it: the run 
 3. Before you run the cell, type the version number that you expect between the third pair of quotes. Use the rule in the quote above. Cell 3 then shows whether you were right.
 4. Run cell 3.
 
-You should see `Registered course.learner_07.case_selection_model version 1`, with your number. MLflow also prints three lines of its own. One is a `WARNING` that the run has no artifacts at the path `model`: that is expected.
+You should see `Registered course.learner_07.case_selection_model version 1`, with your number, then `You expected version` and your guess. MLflow also prints lines of its own: a `WARNING` that the run has no artifacts at the path `model`, and two progress bars, `Downloading artifacts` and `Uploading artifacts`. They are expected.
 
 If you run cell 3 a second time, the registry adds version 2. That is not an error. Leave `i_expect` as it is. In step 4, use the number that cell 3 printed last.
 
@@ -125,15 +125,19 @@ If cell 3 prints an error about a signature, tell the trainer.
 Notebook cell 3:
 
 ```python
-# 3. Register. Change only the run and the model's name.
+# 3. Register. Change only the run, the model's name and your guess.
 run_id = ""         # the run ID that cell 2 printed
 model_name = ""     # your model's name, as cell 2 printed it
 i_expect = ""       # before you run: the version number you expect
+assert run_id.strip(), "Type the run ID that cell 2 printed, between the first pair of quotes."
+assert model_name.strip(), "Type your model's name, as cell 2 printed it, between the second pair of quotes."
+assert i_expect.strip(), "Before you run, type the version number you expect, between the third pair of quotes."
 
 import mlflow
 mlflow.set_registry_uri("databricks-uc")  # the registry is Unity Catalog
 registered = mlflow.register_model(f"runs:/{run_id}/model", model_name)
 print("Registered", model_name, "version", registered.version)
+print("You expected version", i_expect)
 ```
 
 ### Step 3. Find version 1 in Catalog Explorer
@@ -179,7 +183,7 @@ print("champion now names version", version)
 
 Why: on Wednesday you move champion to a better version. Here you say, before you do it, what that move changes and what it leaves as it is.
 
-On Wednesday you register a better model as version 2 and move champion to it. The day's reading says what each name does:
+On Wednesday you register a better model as a new version, version 2 or the next free number, and move champion to it. The day's reading says what each name does:
 
 > Code that loads the model by its alias follows the alias.
 
@@ -187,7 +191,7 @@ And of the version number: "version 1 stays version 1". The reading also says wh
 
 > In this training's reading, the alias names the version that code loads, and the endpoint serves the version it was pointed at.
 
-1. In cell 5, write one sentence: what changes when champion moves to version 2?
+1. In cell 5, write one sentence: what changes when champion moves to the new version?
 2. Write one sentence: what does not change?
 3. Run cell 5.
 
@@ -196,7 +200,7 @@ You should see your two sentences.
 Notebook cell 5:
 
 ```python
-# 5. Champion moves to version 2 on Wednesday. One sentence for each.
+# 5. Champion moves to a new version on Wednesday. One sentence for each.
 what_changes = ""
 what_stays = ""
 

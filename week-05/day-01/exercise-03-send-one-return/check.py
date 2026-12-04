@@ -43,14 +43,17 @@ def left(f: dict) -> list[str]:
     elif plain(f["first_score"]) != plain(got):
         out.append(f"Your first score is \"{f['first_score']}\", but the endpoint gives \"{plain(got)}\" for the "
                    "given body. Type the value under predictions. Step 1.")
-    if f["changed_field"].strip() not in COLUMNS or not plain(f["second_score"]):
-        out.append("In cell 2, type the field you changed, as columns names it, and the score after it. Step 2.")
-    if not str(f["i_expect"]).strip():
-        out.append("In cell 2, type what you expected before you sent the request with a field missing. Step 3.")
-    if f["removed_field"].strip() not in COLUMNS:
-        out.append("In cell 2, type the field you deleted, as columns names it. Step 4.")
-    if not str(f["message"]).strip() or "predictions" in str(f["message"]):
-        out.append("In cell 2, copy the message the endpoint gave for the request with a field missing. Step 4.")
+    if f["changed_field"].strip() not in COLUMNS or plain(f["second_score"]) not in ("yes", "no"):
+        out.append("In cell 2, type the field you changed, as columns names it, and the score after it, yes or no. "
+                   "Step 2.")
+    if plain(f["i_expect"]).removeprefix("a ") not in ("score", "message"):
+        out.append("In cell 2, type a score or a message: what you expected before you sent the request with a "
+                   "field missing. Step 3.")
+    message = str(f["message"])
+    if not message.strip() or "missing inputs" not in message.lower():
+        out.append("In cell 2, copy the message's last sentence, which starts Model is missing inputs. Step 4.")
+    elif f["removed_field"].strip() not in COLUMNS or f["removed_field"].strip() not in message:
+        out.append("In cell 2, type the field you deleted, as the message names it. Step 4.")
     return out
 
 

@@ -1,10 +1,10 @@
-# Exercise 1: Send twenty calls, three of them broken, then read your endpoint's metrics and write whether it is answering (we do)
+# Exercise 1: Send twenty calls, three of them broken, then read the endpoint's metrics and write whether it is answering (we do)
 
-**Goal:** After this exercise, you can read your endpoint's metrics after a burst of calls you know, and say whether it answers as it should.
+**Goal:** After this exercise, you can read an endpoint's metrics after a burst of calls you know, and say whether it answers as it should.
 
 **Scenario:** If the endpoint does not answer, no score reaches the examiner's case page. You send twenty calls, three broken on purpose. Then you compare the screen with what you expected.
 
-**Where you work:** this notebook, `week-05/day-04/exercise-01-twenty-calls-your-verdict/exercise.ipynb`, in your Git folder of the course in Databricks, and the **Metrics** tab of your endpoint.
+**Where you work:** this notebook, `week-05/day-04/exercise-01-twenty-calls-your-verdict/exercise.ipynb`, in your Git folder of the course in Databricks, and the **Metrics** tab of the class's endpoint, `trainer-case-selection`.
 
 **Done when:** Cell 6 prints `Done:`.
 
@@ -16,7 +16,7 @@ It checks your prediction in cell 3. It cannot see your screen. It checks that c
 
 **What you have:**
 
-- Your endpoint, `learner-NN-case-selection` (NN is your number). The trainer also names a spare endpoint that serves the same model.
+- The class's endpoint, `trainer-case-selection`. It serves the course's model, version 1. The trainer runs it, and every learner calls it, so its **Metrics** tab shows the whole class's calls together, not yours alone. Step 5 says how your verdict still holds.
 - `course.returns.model_train`, a made-up training set in Unity Catalog. Cell 2 loads twenty returns for cell 4.
 - `supply.py` (the course's copy of `get_score`, as written on Tuesday) and `check.py`, beside this notebook.
 - The class's token, in a secret: a value that code reads by name. Its scope is the named collection of secrets that holds it.
@@ -32,25 +32,25 @@ Why: the course changes its exercises between days, and only a pull brings the c
 
 You should see the folder `exercise-01-twenty-calls-your-verdict` under `week-05/day-04`, and this notebook, `exercise.ipynb`, in it. If the folder has another name, your copy is out of date: pull again, or ask the trainer.
 
-### Step 1. Wake your endpoint
+### Step 1. Wake the endpoint
 
-1. In cell 1, type your endpoint's name in place of `learner-NN-case-selection`, such as `learner-07-case-selection`.
-2. Run cell 1.
-3. Run cell 2. It connects `get_score` to the endpoint and sends one good call.
+1. Run cell 1. It names the class's endpoint. You do not type anything in it.
+2. Run cell 2. It connects `get_score` to the endpoint and sends one good call.
 
-You should see `learner-07-case-selection answered: a score came back. You can go on.`, with your number.
+You should see `trainer-case-selection answered: a score came back. You can go on.`
 
-Cell 2's call also wakes an endpoint that scaled to zero. If cell 2 prints `No score yet`, wait one minute. Then run cell 2 again. After three `No score yet` lines, use the spare endpoint. Type its name in cell 1. Then run cell 1. Then run cell 2.
+Cell 2's call also wakes an endpoint that scaled to zero. If cell 2 prints `No score yet`, wait one minute. Then run cell 2 again. After three `No score yet` lines, tell the trainer.
+
+If cell 2 stops with `Secret does not exist`, tell the trainer: the class's token is not set up yet.
 
 Notebook cell 1:
 
 ```python
-# 1. Your endpoint's name.
-endpoint_name = "learner-NN-case-selection"
+# 1. The class's endpoint. You do not need to change this cell.
+endpoint_name = "trainer-case-selection"  # the trainer's endpoint, which the whole class calls
 
 import os, sys
 sys.path.insert(0, os.getcwd())  # finds supply.py and check.py
-assert endpoint_name != "learner-NN-case-selection", "Type the endpoint's name."
 print("You send the burst to:", endpoint_name)
 ```
 
@@ -84,7 +84,7 @@ Second rule: what the error rate counts (the day's reading):
 
 > A call your code times out, with no response, is in this training's reading not counted.
 
-The burst's timeout is one thousandth of a second, so your code gives up on that call before a response comes back. A 401 or 403 is a 4xx. If your screen shows another number, `as_expected` is `"no"`: a good result.
+The burst's timeout is one thousandth of a second, so your code gives up on that call before a response comes back. A 401 or 403 is a 4xx. If step 5 shows another result, `as_expected` is `"no"`: a good result.
 
 1. In cell 3, type your number in place of `None`.
 2. Run cell 3.
@@ -117,37 +117,35 @@ print(supply.describe(burst))
 ### Step 4. Read the Metrics tab
 
 1. In the left sidebar, click **Serving**. This page is the Serving UI.
-2. Click your endpoint's name.
+2. Click `trainer-case-selection`.
 3. Click the **Metrics** tab.
-4. Find the burst's minute on the request rate chart: the point where it jumps up: about 0.33 a second, for twenty calls in one minute. Cell 2's single call is a small point a few minutes before it. The chart can show your local time, not UTC.
-5. Hold the pointer on each chart at that point. Read the value as the chart shows it.
+4. Find the burst's minute: cell 4's last line gives it in UTC. The chart's times can be in another time zone than UTC or yours, so count from the time now to that minute. The whole class sends bursts to this endpoint, so the charts show everyone's calls together: they do not jump by your twenty calls alone.
+5. Hold the pointer on each chart at that minute. Read the value as the chart shows it. The request rate is on **Response rate (per second)**. The error rate is on **Response error rates (per second)**: add its two lines, 4XX and 5XX. P50 and P99 are the two lines of **Latency (ms)**.
 
-If a point covers more than one minute, choose a shorter time range on the tab. You should see small decimals: each rate is the calls in one minute divided by 60 (the day's reading).
+If a point covers more than one minute, click the time range button at the top of the tab (it shows **Last 1 hour**). Choose **Last 30 mins**, or **Custom range** with a few minutes around the burst. You should see decimals: each rate is the calls in one minute divided by 60 (the day's reading).
 
-If a chart does not show the burst yet, wait one minute. Then refresh the page in the browser.
+If a chart does not show the burst's minute yet, wait one minute. Then refresh the page in the browser.
 
 ### Step 5. Write your verdict
 
 1. In cell 5, type the four numbers.
-2. Run cell 5. It prints each rate times 60: the calls and the failed calls in the minute.
+2. Run cell 5. It prints each rate times 60: the class's calls and failed calls in the minute. It also prints the failed share: the error rate divided by the request rate.
 3. Type `"yes"` or `"no"` for each answer, by the rules below.
 4. Run cell 5 again.
 
-Cell 5 rounds each count, so 0.3 and 0.33 both give about twenty calls. Cell 5 is your whole verdict. You say it in plain words afterwards, together.
+The counts are the whole class's, not your burst's, so they cannot show your twenty calls. The failed share can still be judged: every learner's burst breaks the same 3 calls in 20, however many learners call in that minute. Cell 5 is your whole verdict. You say it in plain words afterwards, together.
 
 | Line in cell 5 | What to write |
 |---|---|
 | `request_rate`, `error_rate` | the two rates at the burst's minute, 0 if none |
 | `p50_ms`, `p99_ms` | the two latency values there: P50 a typical call, P99 a slow one |
-| `as_expected` | `"yes"` if the failed calls that cell 5 prints are your number in cell 3 (expected against seen), else `"no"` |
+| `as_expected` | `"yes"` if the failed share that cell 5 prints is near the share your number in cell 3 gives, else `"no"`. Your burst sends 19 calls that reach the endpoint (the timeout call never does), so 2 counted failures give 2 in 19, about 0.11, and 1 gives about 0.05. This is your judgment: cell 6 accepts either. |
 
 `answering` is `"yes"` only if all three are true, else `"no"`. Your prediction plays no part:
 
 1. Cell 4's fifth line says that the 17 calls you did not break each returned a score. If not, `answering` is `"no"`, and cell 6 can still print `Done:`.
-2. The failed calls that cell 5 prints are 3 or fewer. You broke three on purpose, so a fourth failure is one that you did not cause: a fault.
+2. The failed share that cell 5 prints is 0.15 or less. Every learner breaks 3 calls in 20 on purpose, and 3 in 20 is 0.15, so a bigger share means failures that nobody caused: a fault.
 3. P99 is less than 30,000 ms, the timeout of `get_score` (30 seconds). A slower call leaves the case page with no score.
-
-On the spare endpoint, other learners' calls share the minute. There, use only rules 1 and 3. `as_expected` is then your own judgment.
 
 Notebook cell 5:
 
@@ -160,8 +158,9 @@ p99_ms = None         # latency, P99, in milliseconds
 as_expected = ""      # "yes" or "no"
 answering = ""        # "yes" or "no"
 
-if request_rate is not None and error_rate is not None:
-    print("Calls in the minute:", round(request_rate * 60), "| Failed calls in the minute:", round(error_rate * 60))
+if request_rate and error_rate is not None:
+    print("Calls in the minute:", round(request_rate * 60), "| Failed calls in the minute:", round(error_rate * 60),
+          "| Failed share:", round(error_rate / request_rate, 2))
 print("As expected:", as_expected or "type yes or no", "| Answering:", answering or "type yes or no")
 ```
 

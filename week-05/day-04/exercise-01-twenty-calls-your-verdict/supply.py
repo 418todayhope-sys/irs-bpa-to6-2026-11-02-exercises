@@ -2,7 +2,7 @@
 
 It holds get_score, the function the course wrote on Tuesday, word for word, with the same four names
 it reads: ENDPOINT_URL, token, COLUMNS and TIMEOUT_SECONDS (30 seconds, the course's choice). Cell 2
-connects it to the endpoint you name and sends one call to wake the endpoint. Cell 4 sends the burst:
+connects it to the class's endpoint, which cell 1 names, and sends one call to wake it. Cell 4 sends the burst:
 twenty calls with get_score, each with one made-up return from course.returns.model_train, three of
 them broken on purpose. It changes no table and no endpoint setting.
 """

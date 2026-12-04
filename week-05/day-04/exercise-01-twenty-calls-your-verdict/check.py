@@ -9,13 +9,13 @@ what the burst sent. Without Databricks, from the course folder:
 reads the same values from a JSON file (or the notebook's starting values).
 """
 import json
-import re
 import sys
 from pathlib import Path
 
 COUNTED = 2  # of the three broken calls, the ones that come back as a response with a 4xx or 5xx code
-BROKEN = 3   # the calls broken on purpose: a fourth failure in the minute is one nobody caused
+BROKEN = 3   # the calls broken on purpose in each learner's burst of 20
 UNBROKEN = 17
+SHARE = BROKEN / 20  # 0.15: a bigger failed share on the class's endpoint is failures nobody caused
 START = {"counted_failures": None, "burst": None, "request_rate": None, "error_rate": None,
          "p50_ms": None, "p99_ms": None, "as_expected": "", "answering": ""}
 NAMES = ["request_rate", "error_rate", "p50_ms", "p99_ms"]
@@ -36,6 +36,10 @@ def _yes_no(v: object) -> str:
 def left(f: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
+    The class's endpoint is shared: every learner's burst falls on it, so the screen's counts are the
+    class's, not this burst's. The check holds the numbers to what a rate can be, and judges `answering`
+    by the failed share (the error rate over the request rate), which every burst sets at 3 in 20 or less.
+
     Args:
         f: the values: counted_failures, burst (the record cell 4 made, or None), request_rate,
             error_rate, p50_ms, p99_ms, as_expected and answering.
@@ -51,41 +55,34 @@ def left(f: dict) -> list[str]:
     burst = f.get("burst")
     if not burst or len(burst.get("calls", [])) != 20:
         out.append("Run cell 4 to send the burst. Step 3.")
-    # A learner's own endpoint is learner-NN-case-selection; any other name is the shared spare endpoint,
-    # where other learners' calls fall in the same minute, so the screen's counts are not this burst's alone.
-    shared = bool(burst) and not re.fullmatch(r"learner-\d+-case-selection", str(burst.get("endpoint", "")))
     v = {name: _number(f.get(name)) for name in NAMES}
     if v["request_rate"] is None or v["request_rate"] <= 0:
         out.append("In cell 5, type the request rate at the burst's minute. Step 4.")
-    elif v["request_rate"] >= 1 and not shared:
+    elif v["request_rate"] >= UNBROKEN:
+        # A class of about 30 sends about 10 calls a second at most: 17 or more a second is a count.
         out.append(f"Your request rate is {f['request_rate']}. The screen shows calls a second, not a count. "
                    "Read the value at the burst's minute again. Step 4.")
-    elif round(v["request_rate"] * 60) < UNBROKEN:
-        out.append(f"Your request rate gives {round(v['request_rate'] * 60)} calls in the minute, fewer than the burst "
-                   "sent. Find the point where the request rate jumps up, and read it again. Step 4.")
     if v["error_rate"] is None or v["error_rate"] < 0:
         out.append("In cell 5, type the error rate at that minute, 0 if none. Step 4.")
-    elif (v["error_rate"] >= 1 and not shared) or (v["request_rate"] and v["error_rate"] > v["request_rate"]):
-        out.append(f"Your error rate is {f['error_rate']}. It is failed calls a second, and it cannot be more "
-                   "than the request rate. Read it again. Step 4.")
+    elif v["error_rate"] >= COUNTED:
+        # A class's two counted failures each are about 1 a second at most: 2 or more a second is a count.
+        out.append(f"Your error rate is {f['error_rate']}. The screen shows failed calls a second, not a count. "
+                   "Read the value at the burst's minute again. Step 4.")
+    elif v["request_rate"] and v["error_rate"] > v["request_rate"]:
+        out.append(f"Your error rate is {f['error_rate']}. It cannot be more than the request rate. "
+                   "Read it again. Step 4.")
     if v["p50_ms"] is None or v["p99_ms"] is None or v["p50_ms"] <= 0 or v["p99_ms"] < v["p50_ms"]:
         out.append("In cell 5, type P50 and P99. P99 is never less than P50. Step 4.")
-    if out:  # the two answers cannot be judged yet; name each one still empty
-        for name in ("as_expected", "answering"):
-            if _yes_no(f.get(name)) not in ("yes", "no"):
-                out.append(f"In cell 5, type yes or no for {name}. Step 5.")
+    for name in ("as_expected", "answering"):
+        if _yes_no(f.get(name)) not in ("yes", "no"):
+            out.append(f"In cell 5, type yes or no for {name}. Step 5.")
+    if out:  # answering cannot be judged yet
         return out
-    seen = round(v["error_rate"] * 60)  # failed calls in the minute: the rate times 60
-    expected = "yes" if seen == COUNTED else "no"
-    if shared and _yes_no(f.get("as_expected")) not in ("yes", "no"):
-        out.append("In cell 5, type yes or no for as_expected. Step 5.")
-    elif not shared and _yes_no(f.get("as_expected")) != expected:
-        out.append("In cell 5, as_expected does not agree with the failed calls that cell 5 prints. "
-                   "Use its row in the table of step 5.")
+    share = round(v["error_rate"] / v["request_rate"], 2)  # as cell 5 prints it
     others = [c for c in burst["calls"] if not c.get("broken")]
     all_scored = all(c.get("status") == 200 and c.get("score_back") for c in others)
     in_time = v["p99_ms"] < burst.get("timeout_s", 30) * 1000
-    answering = "yes" if all_scored and (shared or seen <= BROKEN) and in_time else "no"  # the prediction plays no part
+    answering = "yes" if all_scored and share <= SHARE and in_time else "no"  # the prediction plays no part
     if _yes_no(f.get("answering")) != answering:
         out.append("In cell 5, answering does not agree with cell 4 and cell 5. Use the three rules in step 5.")
     return out

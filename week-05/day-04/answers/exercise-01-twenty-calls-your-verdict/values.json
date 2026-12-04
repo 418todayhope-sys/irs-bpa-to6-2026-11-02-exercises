@@ -1,7 +1,7 @@
 {
  "counted_failures": 2,
  "burst": {
-  "endpoint": "learner-07-case-selection",
+  "endpoint": "trainer-case-selection",
   "start": "06:10:26",
   "end": "06:10:26",
   "minute": "06:10",

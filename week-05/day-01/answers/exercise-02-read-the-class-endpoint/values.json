@@ -1,0 +1,19 @@
+{
+ "endpoint": "trainer-case-selection",
+ "champion": "1",
+ "state": "Ready",
+ "served_model": "course.trainer.case_selection_model",
+ "served_version": "1",
+ "size": "Small",
+ "scale_to_zero": "yes",
+ "serves_champion": "yes",
+ "after_the_move": "Version 1: the endpoint serves the version it was pointed at, and moving the alias does not point it at version 2.",
+ "found": {
+  "entity": "course.trainer.case_selection_model",
+  "version": "1",
+  "size": "Small",
+  "scale_to_zero": true,
+  "ready": "READY",
+  "update": "NOT_UPDATING"
+ }
+}

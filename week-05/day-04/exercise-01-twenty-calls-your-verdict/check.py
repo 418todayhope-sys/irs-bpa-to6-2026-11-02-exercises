@@ -15,7 +15,7 @@ from pathlib import Path
 COUNTED = 2  # of the three broken calls, the ones that come back as a response with a 4xx or 5xx code
 BROKEN = 3   # the calls broken on purpose in each learner's burst of 20
 UNBROKEN = 17
-SHARE = BROKEN / 20  # 0.15: a bigger failed share on the class's endpoint is failures nobody caused
+SHARE = 0.15  # a margin above 2 in 19 (about 0.11), the most one burst makes on its own: more is a fault
 START = {"counted_failures": None, "burst": None, "request_rate": None, "error_rate": None,
          "p50_ms": None, "p99_ms": None, "as_expected": "", "answering": ""}
 NAMES = ["request_rate", "error_rate", "p50_ms", "p99_ms"]
@@ -38,7 +38,8 @@ def left(f: dict) -> list[str]:
 
     The class's endpoint is shared: every learner's burst falls on it, so the screen's counts are the
     class's, not this burst's. The check holds the numbers to what a rate can be, and judges `answering`
-    by the failed share (the error rate over the request rate), which every burst sets at 3 in 20 or less.
+    by the failed share (the error rate over the request rate): a burst on its own makes at most 2 failures in the
+    19 calls that reach the endpoint, about 0.11, so 0.15 leaves a margin.
 
     Args:
         f: the values: counted_failures, burst (the record cell 4 made, or None), request_rate,

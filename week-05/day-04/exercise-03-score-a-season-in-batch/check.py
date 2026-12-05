@@ -35,9 +35,18 @@ def names_the_share(text: str, share: float) -> bool:
     return any(abs(n - abs(share)) <= 0.1 or (ratio and abs(n - (1 + share)) <= 0.1) for n in numbers_in(text))
 
 
-UP = r"\b(higher|rose|risen|up|increas\w*|larger|bigger|grew|grown)\b"
-DOWN = r"\b(lower|fell|fallen|down|decreas\w*|smaller|dropped|shrank)\b"
-REASONS = r"\b(rows?|data|fit\w*|defaults?|regulari\w*|regparam|penalt\w*|versions?|scikit\w*|spark|train\w*)\b"
+UP = r"\b(higher|rose|risen|up|increas\w*|larger|bigger|grew|grown|more|greater|above)\b"
+DOWN = r"\b(lower|fell|fallen|down|decreas\w*|smaller|dropped|shrank|less|fewer|below)\b"
+NO_CHANGE = r"(\bnot|n't|\bno)\s+(\w+\s+)?(differ|chang)\w*|\bsame\b|\bunchanged\b"  # "does not differ", "no change"
+MOVED = 0.1  # a share this size or more is a move: the sentence must say that 2022 differs, and which way
+REASONS = (r"\b(other|different|another|new)\s+(\w+\s+)?(rows?|data)\b"  # other rows
+           r"|\b(defaults?|regulari\w*|regparam|penalt\w*)\b"           # other defaults
+           r"|\bversions?\b")                                            # another version
+
+
+def says_the_way(text: str, share: float) -> bool:
+    """Return True when text says the direction of the share's sign."""
+    return bool(re.search(UP if share > 0 else DOWN, text, re.IGNORECASE))
 
 
 def says_the_other_way(text: str, share: float) -> bool:
@@ -66,6 +75,8 @@ def left(f: dict) -> list[str]:
     out = []
     if not is_number(f.get("expected_rows")):
         out.append("In cell 2, type the number of rows you expect cell 3 to score, in place of None. Step 2.")
+    elif f["expected_rows"] < 0:
+        out.append("In cell 2, type a number of rows, 0 or more. Step 2.")
     schema = str(f.get("schema", "")).strip()
     if not schema or PLACEHOLDER in schema.lower():
         out.append("In the first line of cell 3, type your schema, such as learner_07, then run cell 3. Step 3.")
@@ -87,7 +98,11 @@ def left(f: dict) -> list[str]:
     elif f.get("share") is not None and not names_the_share(in_2022, f["share"]):
         out.append(f"In in_2022, give the size of the change of {feature}: the 2022 average minus the 2020 and "
                    "2021 average, divided by the 2020 and 2021 average, such as 0.25 or 25%. Step 4.")
-    elif f.get("share") and says_the_other_way(in_2022, f["share"]):
+    elif f.get("share") and abs(f["share"]) >= MOVED and re.search(NO_CHANGE, in_2022, re.IGNORECASE):
+        out.append(f"In in_2022, the 2022 average of {feature} differs from the 2020 and 2021 average. Say that "
+                   "it differs, which way, and by about how much. Step 4.")
+    elif f.get("share") and (says_the_other_way(in_2022, f["share"])
+                             or (abs(f["share"]) >= MOVED and not says_the_way(in_2022, f["share"]))):
         way = "higher" if f["share"] > 0 else "lower"
         out.append(f"In in_2022, the 2022 average of {feature} is {way} than the 2020 and 2021 average. "
                    "Say which way it moved. Step 4.")
@@ -96,7 +111,8 @@ def left(f: dict) -> list[str]:
     if len(compared) != 5:
         out.append("Run cell 3, then cell 5. You should see five returns. Step 5.")
     elif not (is_number(agree) and agree == int(agree) and 0 <= agree <= 5):
-        out.append("In cell 5, type how many of the five returns agree, a number from 0 to 5, in place of None. Step 5.")
+        out.append("In cell 5, type how many of the five returns agree: a whole number from 0 to 5, with no quotes. "
+                   "Step 5.")
     elif agree != sum(1 for c in compared if str(c["twin"]) == str(c["endpoint"])):
         out.append(f"Cell 5's lines do not show {int(agree)} returns with the same label from the twin and the "
                    "endpoint. Count again. A return with no score now does not agree. Step 5.")

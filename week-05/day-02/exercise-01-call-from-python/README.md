@@ -102,7 +102,7 @@ The day's reading quotes the Requests documentation:
 1. In cell 3, write one sentence between the quotes: why does cell 2 print the status code before it reads the score?
 2. Run cell 3.
 
-You should see your sentence. Cell 4 checks only that a sentence is there. The trainer asks for it after the exercise.
+You should see your sentence. Cell 4 checks only that a sentence is there and names the status code (such as `status`, `code`, `200` or `error`). The trainer asks for it after the exercise.
 
 Notebook cell 3:
 

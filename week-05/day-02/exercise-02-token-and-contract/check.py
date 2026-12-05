@@ -9,6 +9,7 @@ reads the same facts from a JSON file (or the notebook's starting state). No mod
 """
 import base64
 import json
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -29,6 +30,8 @@ def contract_left(text: str, columns: list[str]) -> list[str]:
     low = text.lower()
     if "required" not in low:
         out.append("Your contract does not say which fields are required. Step 5.")
+    elif re.search(r"(\bnot\b|n't\b|\bnone\b|\bno\b)[^.\n]*\brequired\b|\boptional\b", low):
+        out.append("Your contract says some fields are not required. signature.json says which are. Step 5.")
     if "200" not in text:
         out.append("Your contract does not name the status code that comes back on success. Step 5.")
     if "predictions" not in low and "score" not in low:

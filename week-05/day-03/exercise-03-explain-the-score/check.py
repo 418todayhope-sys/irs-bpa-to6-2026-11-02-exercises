@@ -32,12 +32,17 @@ WORDS = {
     "total_tax_amt": ["tax"], "withholding_amt": ["withh"], "tax_to_agi": ["tax"],
     "deduction_to_agi": ["deduction"], "deduction_missing": ["empty", "missing"],
 }
-DIRECTION = re.compile(r"\b(up|down|upward|downward|rais\w*|lower\w*|increas\w*|decreas\w*|higher|above|below)\b",
-                       re.IGNORECASE)
-UP = re.compile(r"\b(up|upward|rais\w*|increas\w*|higher|above)\b", re.IGNORECASE)
+UP =re.compile(r"\b(up|upward|rais\w*|increas\w*|higher|above)\b", re.IGNORECASE)
 DOWN = re.compile(r"\b(down|downward|lower\w*|decreas\w*|below)\b", re.IGNORECASE)
 CLAIMS = re.compile(r"\bcaus\w*|\bwould\b|\bwill\b|\bproves?\b", re.IGNORECASE)
 SWITCH = re.compile(r"^SHOW_EXPLANATION\s*=\s*(.*?)\s*$")
+# A sentence splits into clauses at commas, semicolons, colons and joining words, so that each feature
+# is judged by the direction word in its own clause.
+CLAUSE = re.compile(r"[,;:]|\b(?:and|but|while|whereas)\b", re.IGNORECASE)
+# A clause with one of these words says something of its own; one without it ("Other income and ...")
+# shares the verb, and the direction, of the clause after it.
+VERB = re.compile(r"\b(push\w*|matter\w*|mov\w*|affect\w*|chang\w*|had|has|have|was|were|is|are|did)\b",
+                  re.IGNORECASE)
 
 
 def page_run(token: str, app: Path = APP) -> dict:
@@ -104,6 +109,33 @@ def switch_problem(app: Path = APP) -> str | None:
     return None
 
 
+def clause_way(clause: str) -> str | None:
+    """Return "up" or "down" when the clause holds a direction word of one way only, else None."""
+    said_up, said_down = bool(UP.search(clause)), bool(DOWN.search(clause))
+    return "up" if said_up and not said_down else "down" if said_down and not said_up else None
+
+
+def said_ways(name: str, sentences: list[str]) -> set[str]:
+    """Return the directions ("up", "down") the sentences give the feature, each from the feature's own clause.
+
+    A clause that names the feature with no direction word and no verb of its own takes the direction of
+    the next clause in its sentence that has a verb: "Other income and the deduction ... pushed it up".
+    """
+    ways = set()
+    for sentence in sentences:
+        clauses = [c for c in CLAUSE.split(sentence) if c and c.strip()]
+        for i, clause in enumerate(clauses):
+            if not any(word in clause.lower() for word in WORDS[name]):
+                continue
+            way = clause_way(clause)
+            if way is None and not VERB.search(clause):
+                shared = next((c for c in clauses[i + 1:] if VERB.search(c) or clause_way(c)), "")
+                way = clause_way(shared)
+            if way:
+                ways.add(way)
+    return ways
+
+
 def note_problems(top: list[str], note: Path = NOTE, shown: list | None = None) -> list[str]:
     """Return what is wrong with the two sentences in why-it-scored.md (an empty list when they are right).
 
@@ -123,17 +155,13 @@ def note_problems(top: list[str], note: Path = NOTE, shown: list | None = None) 
     if len(named) < 2:
         out.append("why-it-scored.md: name at least two of the three features that the page shows, in their "
                    "plain words. Step 4.")
-    if not DIRECTION.search(text):
+    said = {name: said_ways(name, sentences) for name in named}
+    if sum(1 for ways in said.values() if ways) < 2:
         out.append("why-it-scored.md: say which way each feature pushed the score, up or down. Step 4.")
     for name, (plain, way) in zip(top, shown or []):
-        for sentence in sentences:
-            if not any(word in sentence.lower() for word in WORDS[name]):
-                continue
-            said_up, said_down = bool(UP.search(sentence)), bool(DOWN.search(sentence))
-            if (way == "up" and said_down and not said_up) or (way == "down" and said_up and not said_down):
-                out.append(f"why-it-scored.md: the page shows that {plain} pushed the score {way}, not "
-                           f"{'down' if way == 'up' else 'up'}. Step 4.")
-                break
+        if (said.get(name) or set()) - {way}:
+            out.append(f"why-it-scored.md: the page shows that {plain} pushed the score {way}, not "
+                       f"{'down' if way == 'up' else 'up'}. Step 4.")
     if CLAIMS.search(text):
         out.append("why-it-scored.md: do not say that a feature caused the score, or what would happen if a value "
                    "changed. Say which way each feature pushed. Step 4.")

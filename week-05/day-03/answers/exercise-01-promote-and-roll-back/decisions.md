@@ -32,7 +32,7 @@ For the trainer. Exercise 1, "Register version 2, move the champion alias to it,
 - **The answer.** In Catalog Explorer, version 2's Description: "Version 2 is not in use. The case review team found that it missed 5 returns with an empty deduction line that version 1 selected. champion is back on version 1."
 - **Reason.** The reason goes on the version left, for the next person who opens it. Its three parts follow the deck's filled example (which version, what was seen, what was done). The evidence is the made-up message `missed-cases.md`: all 5 missed returns have an empty deduction line.
 - **The reading's lines.** "You can include a text description for any model or model version in Unity Catalog." and "You write the reason on version 2, the version you left, so the next person who opens it knows why it is not in use." (§ Roll back to the last good version; deck slides 19 and 20)
-- **What else the check accepts.** Any wording that names the version back in use (`version 1` or `v1`) and the word `deduction`. It does not judge the rest.
+- **What else the check accepts.** Any wording that says the new version is not in use (`not`, `n't`, `no longer` or `rolled back` in a sentence that names `version 2` or `v2`, with the number cell 3 printed), names the version back in use (`version 1` or `v1`) and holds the word `deduction`. It does not judge the rest. A reason that says the new version is in use, such as "Version 2 is in use now", gives `The reason does not say that version 2 is not in use. Step 5.` (added after the retest on main, 2026-12-05).
 
 ## 6. Optional: the measurement
 

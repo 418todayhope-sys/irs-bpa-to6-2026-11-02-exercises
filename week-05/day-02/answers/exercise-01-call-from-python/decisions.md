@@ -17,7 +17,7 @@ For the trainer. Exercise 1, "Call the class's endpoint from Python, and print t
 
 - **A good answer.** "A failed call can also send back a JSON body, so only a 200 says that the body holds a score."
 - **Reason.** "It should be noted that the success of the call to `r.json()` does **not** indicate the success of the response." and "a server may put error details in a JSON body, which decodes like any other" (the day's curated file, § Send one return to the endpoint from Python; deck slide 17).
-- **What else the check accepts.** Any sentence; the check reads only that one is there. The debrief's first question asks it aloud.
+- **What else the check accepts.** Any sentence that names the status code: one of the words `status`, `code`, `error` or `fail`, or a code such as `200` or `4xx`. The check reads nothing else. The debrief's first question asks it aloud.
 
 ## 4. Optional: the call as a function
 

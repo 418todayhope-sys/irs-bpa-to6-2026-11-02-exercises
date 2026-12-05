@@ -179,6 +179,7 @@ Notebook cell 7:
 
 ```python
 # 7. No answer in time: a timeout far too short. You do not need to change this cell.
+results.pop("no answer in time", None)  # an earlier run's result goes, so cell 9 reads this run
 TIMEOUT_SECONDS = 0.001  # one thousandth of a second, on purpose
 try:
     results["no answer in time"] = get_score(case)

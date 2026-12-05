@@ -8,6 +8,7 @@ Without Databricks, from the course folder:
 reads the same facts from a JSON file (or the notebook's starting state). No model is called.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,6 +37,9 @@ def left(f: dict) -> list[str]:
         out.append("Cell 2's response has no score under predictions. Run cell 2 again; then tell the trainer.")
     if not str(f["why"]).strip():
         out.append("In cell 3, write your sentence between the quotes, then run cell 3. Step 3.")
+    elif not re.search(r"\b(status|code|200|[45]\d\d|[45]xx|error|fail\w*)\b", str(f["why"]).lower()):
+        out.append("In cell 3, your sentence does not name the status code. Say why it comes before the score, "
+                   "then run cell 3. Step 3.")
     return out
 
 

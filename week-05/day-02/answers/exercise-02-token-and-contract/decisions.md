@@ -18,7 +18,7 @@ For the trainer. Exercise 2, "Find where your call reads its token, write the ca
 
 - **The answer.** The twelve fields of `signature.json`, all required; on success, status code 200 and a body with the score under `predictions`.
 - **Reason.** "Fields in: The name of each feature the request sends, and which of them are required" and "What comes back on success: Status code 200, and a body with a score" (the day's curated file, § Write down what the call promises, its table). The curated table's third row, the score's range, is left out: the course states no range for the score (judgment-calls 2026-12-02 04:20).
-- **What else the check accepts.** The learner's own words, in any order, while every field name, the word `required`, `200`, and `predictions` or `score` are there.
+- **What else the check accepts.** The learner's own words, in any order, while every field name, the word `required`, `200`, and `predictions` or `score` are there. A contract that says a field is not required (`not required`, `none ... required`, `optional`) does not pass: `signature.json` marks every field required.
 
 ## 4. Cell 6: the given test
 

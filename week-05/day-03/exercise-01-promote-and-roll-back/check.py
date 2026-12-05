@@ -26,11 +26,14 @@ def reason_left(text: str | None, last_good: str, new: str = "2") -> list[str]:
         new: the new version's number, the one cell 3 printed.
 
     Returns:
-        One line per part the reason lacks; an empty list when it names both.
+        One line per part the reason lacks; an empty list when it has all three.
     """
     if not (text or "").strip():
         return [f"Version {new} has no reason yet. Write it on version {new}, the number cell 3 printed. Step 5."]
     out = []
+    about_new = [s for s in re.split(r"[.;!?\n]", text) if re.search(rf"\b(version|v)\s*{new}\b", s, re.IGNORECASE)]
+    if not any(re.search(r"\bnot\b|n't\b|\bno longer\b|\brolled back\b", s, re.IGNORECASE) for s in about_new):
+        out.append(f"The reason does not say that version {new} is not in use. Step 5.")
     if not re.search(rf"\b(version|v)\s*{last_good}\b", text, re.IGNORECASE):
         out.append(f"The reason does not say which version is back in use: version {last_good}. Step 5.")
     if "deduction" not in text.lower():

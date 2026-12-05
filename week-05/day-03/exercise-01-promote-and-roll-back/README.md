@@ -179,7 +179,7 @@ Your reason says three things:
 
 | It says | Why |
 |---|---|
-| The new version is not in use. | The next reader sees that you left it. |
+| The new version is not in use. | The next reader sees that you left it. Cell 7 looks for `not` in a sentence that names your new version. |
 | Which returns it missed, and what they share. | The evidence. Cell 7 looks for `deduction`. |
 | Which version is in use now. | Cell 7 looks for `version 1`. |
 

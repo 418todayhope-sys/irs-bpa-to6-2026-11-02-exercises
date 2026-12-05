@@ -13,6 +13,8 @@ from datetime import date
 from pathlib import Path
 
 ACTIONS = {"retrain", "roll back", "accept"}
+COURSE_START = date(2026, 11, 2)  # the course's first day: a record's date is from it to today
+NO_DRIFT = r"(\bno|\bnot|n't|\bnever)\s+(\w+\s+)?drift"  # "no drift", "has not drifted", "didn't drift"
 
 
 def moved_most(averages: dict) -> str:
@@ -44,7 +46,7 @@ def left(f: dict) -> list[str]:
     Args:
         f: the facts: averages (each feature's training and batch average, unrounded), prediction
             (cell 2) and record (cell 4: feature, training_average, batch_average, change, action,
-            reason, name, date).
+            reason, name, date). Optional: today, such as "2026-12-10"; without it, the computer's date.
 
     Returns:
         One line per problem; an empty list when the exercise is done.
@@ -82,17 +84,23 @@ def left(f: dict) -> list[str]:
         if feature.lower() not in reason or "drift" not in reason:
             out.append("In cell 4, say in the reason whether the feature might have drifted: name it, and use "
                        "the word drift. Step 4.")
-        if not re.search(r"\b(check|compare|watch|look|review|monitor|next)\w*", reason):
+        elif re.search(NO_DRIFT, reason):
+            out.append("In cell 4, the reason says the feature has not drifted, but its share stands far from the "
+                       "others. Say that it might have drifted. Step 4.")
+        if not re.search(r"(?<!nothing to )\b(check|compare|watch|look|review|monitor|next)\w*", reason):
             out.append("In cell 4, say in the reason what you check next, such as how the feature is produced. Step 4.")
     if not str(r.get("name", "")).strip():
         out.append("In cell 4, type your name. Step 4.")
+    today = date.fromisoformat(f["today"]) if f.get("today") else date.today()  # a facts file may fix today
     try:  # a real date in the form 2026-12-10, not only its shape
-        date.fromisoformat(str(r.get("date", "")).strip())
+        typed = date.fromisoformat(str(r.get("date", "")).strip())
         right_date = re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date", "")).strip()) is not None
     except ValueError:
-        right_date = False
+        typed, right_date = None, False
     if not right_date:
         out.append("In cell 4, type the date in the form 2026-12-10. Step 4.")
+    elif not COURSE_START <= typed <= today:
+        out.append("In cell 4, type today's date, in the form 2026-12-10. Step 4.")
     return out
 
 

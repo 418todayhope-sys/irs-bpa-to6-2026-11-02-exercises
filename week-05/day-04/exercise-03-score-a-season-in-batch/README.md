@@ -106,7 +106,7 @@ You should see `Fitted in` and a number of seconds. Then `Wrote 1000000 rows to 
 
 If cell 3 stops with an error that names your schema, check the number in `schema`: it is your number from week 3. After a restart of the compute, run the cells again from cell 1.
 
-If cell 3 stops with an error that names `StringIndexer`, the notebook runs on an older environment. On the right of the notebook, click **Environment**. Under **Environment version**, choose 4 or later, then click **Apply**. Then run the cells again from cell 1.
+If cell 3 stops with `AssertionError` at `make_twin()`, or an error that names `StringIndexer`, the notebook runs on an older environment. On the right of the notebook, click the sliders icon (**Configuration**). Under **Environment**, **Base environment**, choose **Standard v4** or later, then click **Apply**. Then run the cells again from cell 1.
 
 ```python
 # 3. Fit the twin on the labelled rows, score every row, and write the scores.
@@ -243,7 +243,7 @@ print(check.in_notebook(globals()))
 1. In cell 4, type a feature other than `withholding_amt`, such as `wages_amt`.
 2. Run cell 4.
 
-Does its average differ between 2022 and the two years before? You do not need to run cell 6 again.
+Does its average differ between 2022 and the two years before? You do not need to run cell 6 again. If you do, first type `withholding_amt` back in cell 4 and run cell 4: cell 6 checks your sentence against the feature in cell 4.
 
 ### Afterwards, together
 

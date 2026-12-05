@@ -14,7 +14,7 @@ The numbers below are the stand-in's (`stand_in.py`, real Spark on the course's 
 
 - **The answer.** `expected_rows = 1000000`.
 - **Reason.** Cell 3 fits on `labelled` (the 666,667 rows of 2020 and 2021) but scores `rows`, every row of the season. `transform` needs no label, so the 333,333 rows of 2022 are scored too. Learners who expect 666,667 see the difference in cell 3's "Wrote 1000000 rows" line.
-- **What else the check accepts.** Any number: a prediction is not graded for being right, as in exercise 2. The step says to read cell 3's code, not step 3's text, which prints the number.
+- **What else the check accepts.** Any number of 0 or more: a prediction is not graded for being right, as in exercise 2. A number below 0 gets a line. The step says to read cell 3's code, not step 3's text, which prints the number.
 
 ## 2. Cell 3: fit, score, write
 
@@ -29,7 +29,7 @@ The numbers below are the stand-in's (`stand_in.py`, real Spark on the course's 
 
 - **The answer.** `feature = "withholding_amt"`. The stand-in prints share predicted `yes` 0.180, 0.179 and 0.049 for 2020, 2021 and 2022, averages 3916.208, 3927.161 and 6280.409, and 3921.684 for 2020 and 2021 together. `in_2022`: "In 2022 the average withholding_amt is higher than in 2020 and 2021, by about 0.6 of the 2020 and 2021 average." (6280.409 - 3921.684) / 3921.684 = 0.601.
 - **Reason.** `make_season_returns.py` multiplies `withholding_amt` by 1.6 in 2022, so the share is 0.6. The twin's share of `yes` falls in 2022 because higher withholding leaves less tax unpaid, which the label formula ties to `yes`; nobody changed the model (debrief question 1).
-- **What else the check accepts.** Any of the twelve features. The sentence must hold a number within 0.1 of the size of the change, its sign left out: `0.6`, `60%`, `60 percent`, or, with the word "times", the ratio `1.6 times`. A number in dollars (2358) gets the line that gives the formula. For a feature that did not move, a number near 0 passes.
+- **What else the check accepts.** Any of the twelve features. The sentence must hold a number within 0.1 of the size of the change, its sign left out: `0.6`, `60%`, `60 percent`, or, with the word "times", the ratio `1.6 times`. A number in dollars (2358) gets the line that gives the formula. For a feature that moved (a share of 0.1 or more), the sentence must also say which way, with a word such as higher, up, increased or more (lower, down, decreased or less when it fell), and must not say it does not differ, has no change or is the same. For a feature that did not move, a number near 0 passes.
 - **Optional part.** Another feature, such as `wages_amt`: its averages are close in all three years (only withholding was changed). Not checked.
 
 ## 4. Cell 5: five returns, twin against endpoint
@@ -40,7 +40,7 @@ The numbers below are the stand-in's (`stand_in.py`, real Spark on the course's 
 - **`no score now`.** A failed call counts as not agreeing; the step and the check's message say so. The step tells the learner to wait a minute for an endpoint that scaled to zero, then to tell the trainer: the class has one endpoint, `trainer-case-selection`, which the trainer runs.
 - **`get_score`: copied, not imported.** `season.py` holds a copy of `get_score` word for word from exercise 1's `supply.py`, with its four names. Importing `../exercise-01-twenty-calls-your-verdict/supply.py` would work in a Git folder too, but it would put a second `supply` on the path beside the notebook's folder and tie this exercise to exercise 1's file. A copy keeps the exercise self-contained; a change to `get_score` in exercise 1 must be copied here.
 - **The token.** `dbutils.secrets.get(scope="course-week-05", key="endpoint-token")`, never typed, as exercise 1.
-- **What else the check accepts.** `agree` an integer from 0 to 5 equal to the lines with the same two labels; any `why` that is not empty (the operator's rule).
+- **What else the check accepts.** `agree` an integer from 0 to 5 equal to the lines with the same two labels; a `why` that names one of the three reasons as a phrase: other or different rows or data, defaults, regularization, `regParam` or a penalty, or a version. A bare "Spark" or "fit" gets the line that names the three.
 
 ## Where it ran
 

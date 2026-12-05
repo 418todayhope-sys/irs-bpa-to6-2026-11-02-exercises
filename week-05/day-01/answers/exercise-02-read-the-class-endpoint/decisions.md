@@ -16,7 +16,7 @@ From week 5, the class shares one endpoint, `trainer-case-selection`, which the 
 
 - **The answer.** `state = "Ready"`, `served_model = "course.trainer.case_selection_model"`, `served_version = "1"`, `size = "Small"`, `scale_to_zero = "yes"`, `serves_champion = "yes"`.
 - **Reason.** "The steps on the Databricks page are: click Serving in the sidebar, click Create serving endpoint, give the endpoint a name, select the model and the version, select the size of the compute, and say if the endpoint scales to zero." (the day's curated file, § 3, Serve one version on an endpoint) Each setting the trainer selects there is one value the learner reads back.
-- **What else the check accepts.** Any case, quotes, spaces or a full stop around a value; `Not Ready` or `not_ready` for the state; `yes`, `on` or `true` for scale to zero and for `serves_champion` (and `no`, `off`, `false`). `serves_champion` is checked against the endpoint as it is: if the trainer has moved champion without moving the endpoint, the answer is `no`.
+- **What else the check accepts.** Any case, quotes, spaces or a full stop around a value; `Not Ready` or `not_ready` for the state; `Version 1` or `1` for the version; `yes`, `on` or `true` for scale to zero and for `serves_champion` (and `no`, `off`, `false`). `serves_champion` is checked against the endpoint as it is: if the trainer has moved champion without moving the endpoint, the answer is `no`.
 
 ## 3. Cell 3: the workspace's own record
 
@@ -27,7 +27,7 @@ From week 5, the class shares one endpoint, `trainer-case-selection`, which the 
 
 - **The answer.** "Version 1: the endpoint serves the version it was pointed at, and moving the alias does not point it at version 2."
 - **Reason.** "In this training's reading, the alias names the version that code loads, and the endpoint serves the version it was pointed at." (the day's curated file, § 2, Name the version in use with an alias)
-- **What the check accepts.** A sentence that holds the number the endpoint serves now (1). It does not judge the reason; a sentence such as "version 2, not 1" passes too, so the trainer asks for the reason in the debrief.
+- **What the check accepts.** A sentence that holds the number the endpoint serves now (1) and a reason word (because, since, point, still, stay, alias, touch, unchanged, not move, not change). It fails a sentence that says the endpoint serves version 2, such as "It serves version 2, not 1, because champion moved.", and a bare "1" (both passed before the retest of 2026-12-05). It does not judge whether the reason is right, so the trainer asks for it in the debrief.
 - **The text cell.** Not checked. It asks "Which application in your work would ask such an endpoint, and when?", the third question after the exercise. A good answer names an application and a moment, such as: "The case workbench's case page asks it when an examiner opens a case, for the score of that one return."
 
 ## 5. Optional: a batch run once a night
@@ -36,7 +36,7 @@ From week 5, the class shares one endpoint, `trainer-case-selection`, which the 
 
 ## Trainer gaps
 
-1. The labels on the endpoint's page (the state near the top; **Served entities** with the model, its version, its size and scale to zero) are taken from the create form's names that the earlier version of this exercise used. Not seen on the page as a learner with Can Query sees it. Proposed: as written; correct the labels in step 2 if the page names them otherwise.
+1. The labels on the endpoint's page: the state near the top, then **Active configuration** with Entity, Version, Name, State, Compute and Traffic, as a tester saw it on 2026-12-04/05. The page has no scale-to-zero line; Compute shows `CPU (4 GB/worker), Small 0-4 concurrency`, and the 0 in `0-4` means scale to zero is on. Step 2 says so (it said **Served entities**, the create form's name, before).
 2. Cell 1 as a learner: run on 2026-12-04 as an administrator only. If it stops with a permission message for a learner, the grants in § 1 are the place to look.
 
 ## Where it ran

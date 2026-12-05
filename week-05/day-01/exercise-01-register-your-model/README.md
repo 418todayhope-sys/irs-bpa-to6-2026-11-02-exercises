@@ -12,7 +12,7 @@
 
 **Done when:** Catalog Explorer shows version 1, the alias champion on it, and the link to its run.
 
-**The check:** cell 6. It prints `Done:` when the alias champion names the version that you registered from cell 2's run, and you filled in cells 3 and 5. Cell 6 does not judge your sentences in cell 5. The trainer goes through them with the class.
+**The check:** cell 6. It prints `Done:` when the alias champion names the version that you registered from cell 2's run, and you filled in cells 3 and 5. In cell 5, cell 6 looks only for the words each sentence needs: champion and the new version in `what_changes`, the version number or the run in `what_stays`. The trainer goes through the sentences with the class.
 
 **Cells:** a cell's number is the `# N.` comment on its first line. Text cells, the install cell and the restart cell have no number. Do not use the gray number that Databricks shows.
 
@@ -191,8 +191,8 @@ And of the version number: "version 1 stays version 1". The reading also says wh
 
 > In this training's reading, the alias names the version that code loads, and the endpoint serves the version it was pointed at.
 
-1. In cell 5, write one sentence: what changes when champion moves to the new version?
-2. Write one sentence: what does not change?
+1. In cell 5, write one sentence: what changes when champion moves to the new version? Name champion and the new version.
+2. Write one sentence: what does not change? Name the version number or the run.
 3. Run cell 5.
 
 You should see your two sentences.

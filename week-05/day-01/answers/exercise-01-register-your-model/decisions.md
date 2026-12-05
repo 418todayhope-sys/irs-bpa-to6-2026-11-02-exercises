@@ -17,7 +17,9 @@ The exercise is deck slide 21; its debrief is slide 22.
 | 5, `what_stays` | version 1 stays version 1, with its link to its run; the calling code is not edited | the registry sets the number, and it never points elsewhere | curated § 2, table row "Can it point somewhere else later": "no, version 1 stays version 1 (this training's reading)"; "The caller's code stays as it is." |
 | 7 (optional) | `validation_accuracy` and its value (0.955 in the local run) | the run logged the one metric week 4 logged | week 4 day 2 curated, § the run's record: `mlflow.log_metric('validation_accuracy', accuracy)` |
 
-The check (`check.py`) accepts any non-empty sentences in cell 5 and any non-empty number in
+The check (`check.py`) requires cell 5's `what_changes` to name champion (or the alias) and the new
+version (new, next, or a number from 2), and its `what_stays` to name a version number or the run
+(since the retest of 2026-12-05, in which "x" and "x" passed); it accepts any non-empty number in
 `i_expect`; it requires the alias champion to name a version whose source run is the run cell 2 made.
 A learner who ran cell 3 twice has version 2 from that run: the check accepts it.
 

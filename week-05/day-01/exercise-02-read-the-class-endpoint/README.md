@@ -10,7 +10,7 @@
 
 **Where you work:** this notebook, `week-05/day-01/exercise-02-read-the-class-endpoint/exercise.ipynb`, in your Git folder of the course in Databricks, and the endpoint's page on the workspace's **Serving** page. You type in cell 2, cell 4 and the text cell under cell 4, and in cell 6 if you do the optional part. You only read the endpoint: you cannot change it, and you do not need to. Close each tip, environment version question or Genie Code offer that Databricks shows. They change nothing you need. If a cell shows Genie Code's **Quick Fix** with **Accept & Run**, click **Reject**. It can rewrite what you typed.
 
-**Done when:** cell 5 prints `Done:`. It prints it when cell 2 holds what the endpoint's page shows (its state, the model and version it serves, its size, scale to zero, and whether that version is the one champion names), and cell 4 names the version the endpoint serves after the alias moves.
+**Done when:** cell 5 prints `Done:`. It prints it when cell 2 holds what the endpoint's page shows (its state, the model and version it serves, its size, scale to zero, and whether that version is the one champion names), and cell 4 names the version the endpoint serves after the alias moves, and why.
 
 **Cells:** a cell's number is the `# N.` comment on its first line, not the gray number that Databricks shows.
 
@@ -83,7 +83,7 @@ Why: the endpoint's page shows each of its settings by name. This is where you l
 1. In the workspace's left sidebar, click **Serving**.
 2. Click `trainer-case-selection`. You should see its page.
 3. Near the top, read its state: **Ready** or **Not Ready**.
-4. Under **Served entities**, read the model it serves, the version beside it, its size, and whether it scales to zero.
+4. Under **Active configuration**, read the model it serves (**Entity**), its version (**Version**) and its size: the word Small, Medium or Large under **Compute**, as in `Small 0-4 concurrency`. The page has no line for scale to zero: a concurrency that starts at 0, as in `0-4`, means that scale to zero is on.
 5. In cell 2, type each value between the quotes, as the page shows it.
 6. For `serves_champion`, type `yes` if the version it serves is the number cell 1 printed for champion, or `no`.
 7. Run cell 2.

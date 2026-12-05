@@ -9,6 +9,7 @@ Databricks, from the course folder:
 reads the same facts from a JSON file (or the notebook's starting state). No model is called.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,7 +24,9 @@ def left(f: dict) -> list[str]:
     Args:
         f: the facts: model (your model's name), run_id (the run cell 2 made), typed_run, typed_model
             and i_expect (typed in cell 3), champion (the version the alias champion names, as the
-            registry holds it, with the run that made it, or None), what_changes and what_stays (cell 5).
+            registry holds it, with the run that made it, or None), what_changes and what_stays (cell 5:
+            what_changes must name champion or the alias and the new version; what_stays the version
+            number or the run).
 
     Returns:
         One line per problem; an empty list when the exercise is done.
@@ -41,8 +44,15 @@ def left(f: dict) -> list[str]:
     elif c["run_id"] != f["run_id"]:
         out.append(f"champion names version {c['version']}, which another run made. In cell 4, type the "
                    "version number that cell 3 printed, then run cells 4 and 6 again. Step 4.")
-    if not str(f["what_changes"]).strip() or not str(f["what_stays"]).strip():
+    changes, stays = str(f["what_changes"]).lower(), str(f["what_stays"]).lower()
+    if not changes.strip() or not stays.strip():
         out.append("In cell 5, write both sentences. Step 5.")
+    else:
+        if not re.search(r"champion|alias", changes) or not re.search(
+                r"\bnew\b|\bnext\b|\bversion\s*[2-9]|\b[2-9]\b", changes):
+            out.append("In cell 5, what_changes must name champion and the new version. Step 5.")
+        if not re.search(r"\bversion\s*\d+|\b\d+\b|\bone\b|\brun\b", stays):
+            out.append("In cell 5, what_stays must name the version number or the run. Step 5.")
     return out
 
 

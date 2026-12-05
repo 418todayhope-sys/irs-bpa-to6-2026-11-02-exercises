@@ -26,6 +26,14 @@ def plain(value: object) -> str:
     return str(value).strip().strip("'\"`").strip().rstrip(".").strip().lower()
 
 
+def version(value: object) -> str:
+    """Return a typed version as its number: plain, with a leading word version taken off ("Version 1" gives 1)."""
+    return re.sub(r"^version\s*", "", plain(value))
+
+
+REASON = re.compile(r"because|since|\bpoint|still|stay|alias|touch|unchanged|not move|not change", re.I)  # a why
+
+
 def yes_no(value: object) -> bool | None:
     """Return True for yes or on, False for no or off, None for anything else."""
     v = plain(value)
@@ -53,8 +61,8 @@ def left(f: dict) -> list[str]:
         out.append("In cell 2, type the state the endpoint's page shows near the top. Step 2.")
     if plain(f["served_model"]) != plain(e.get("entity")):
         out.append("In cell 2, type the model the endpoint serves, with its three parts, as the page shows it "
-                   "under Served entities. Step 2.")
-    if plain(f["served_version"]) != plain(e.get("version")):
+                   "under Active configuration. Step 2.")
+    if version(f["served_version"]) != plain(e.get("version")):
         out.append("In cell 2, type the version number the endpoint serves, beside its model. Step 2.")
     if plain(f["size"]) != plain(e.get("size")):
         out.append("In cell 2, type the endpoint's size as the page shows it: Small, Medium or Large. Step 2.")
@@ -63,7 +71,14 @@ def left(f: dict) -> list[str]:
     if yes_no(f["serves_champion"]) is not (str(e.get("version")) == str(f["champion"])):
         out.append("In cell 2, type yes or no: is the version it serves the number cell 1 printed for champion? "
                    "Step 2.")
-    if not re.search(rf"(?<!\d){re.escape(str(e.get('version')))}(?!\d)", str(f["after_the_move"])):
+    move = str(f["after_the_move"])
+    served = str(e.get("version"))
+    other = str(int(served) + 1) if served.isdigit() else "2"  # the version champion moves to
+    if re.search(rf"^\W*(version\s*)?{other}\b|\b(serves?|serving|served|is on|loads?|uses?)\s+(the\s+)?(new\s+)?"
+                 rf"(version\s*)?{other}(?!\d)", move, re.I):
+        out.append(f"In cell 4, your sentence says the endpoint serves version {other} after champion moves. "
+                   "Read the quote in step 4 again. Step 4.")
+    elif not re.search(rf"(?<!\d){re.escape(served)}(?!\d)", move) or not REASON.search(move):
         out.append("In cell 4, say which version the endpoint serves after champion moves: its number, and why. "
                    "Step 4.")
     return out

@@ -2,6 +2,11 @@
 
 This is Tuesday's function, moved into a file so the case page, the tests and the notebook all use the
 same one. Cell 7 sets the four names it reads. Finish the two lines marked "yours".
+
+Each `...` becomes one line that returns the constant NO_SCORE (defined above get_score). Keep its indent,
+and change nothing else. How get_score works: it sends the return and waits at most TIMEOUT_SECONDS. If no
+answer comes in time, the `except` block runs. If an answer comes but its status code isn't 200 (401 or 403:
+refused; 400: a bad request), the `if` block runs. Otherwise the score is the first value under "predictions".
 """
 import requests
 

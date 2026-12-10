@@ -33,7 +33,7 @@ Work you do in Databricks itself isn't recorded this way. Before pushing from on
 ## 2. Push your work
 
 1. In your Git folder, click the branch name.
-2. Tick the files you changed or made in `week-05/day-05/`: `scoring.py`, `test_scoring.py`, `contract.md`, `health.md`, `calls.json`, `comparison.csv`, `drift.json`, `readback.json`, `challenge.ipynb`.
+2. Tick only the files you changed or made in `week-05/day-05/`; leave changes from other days unticked: `scoring.py`, `test_scoring.py`, `contract.md`, `health.md`, `calls.json`, `comparison.csv`, `drift.json`, `readback.json`, `challenge.ipynb`.
 3. Write a short message, such as "Week 5 Challenge", then **Commit & Push**.
 
 Check on GitHub that your fork shows the new commit.

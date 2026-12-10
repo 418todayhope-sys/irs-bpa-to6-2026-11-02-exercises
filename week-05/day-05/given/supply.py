@@ -214,7 +214,8 @@ def compare(spark: Any):
     out["change"] = (b - t).round(4)
     out["share_of_change"] = ((b - t).abs() / t.abs().where(t.abs() > 0)).round(4)
     out = out.sort_values("share_of_change", ascending=False)
-    out.to_csv(HERE / "comparison.csv", index_label="feature")
+    out = out.rename_axis("feature").reset_index()
+    out.to_csv(HERE / "comparison.csv", index=False)
     return out
 
 

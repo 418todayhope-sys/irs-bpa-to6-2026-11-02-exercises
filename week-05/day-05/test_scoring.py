@@ -3,6 +3,11 @@
 These tests never call the real endpoint. `answer` below makes a stand-in response, so each test
 decides exactly what the endpoint "says". The first test is written for you; write the other four
 the same way. Cell 9 runs every function whose name starts with test_.
+
+How a test works: inside the `with` block, mock.patch.object(requests, "post", ...) swaps the real call for a
+stand-in, so get_score gets the answer you choose. answer(401) is a response with status 401. Each test is
+setup_module(), one `with` line, and one `assert` indented under it. Line `with` up under setup_module();
+IndentationError means a line is too far in or out.
 """
 from unittest import mock
 
@@ -30,39 +35,45 @@ def setup_module(module=None):
 
 
 def test_a_score_comes_back():
-    """Written for you: on 200 with a prediction, get_score returns that prediction."""
+    """Written for you: on 200 with a prediction, get_score returns that prediction (the endpoint answers "yes" or "no")."""
     setup_module()
-    with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": [1]})):
-        assert scoring.get_score(ONE_RETURN) == 1
+    with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": ["yes"]})):
+        assert scoring.get_score(ONE_RETURN) == "yes"
 
 
 def test_a_refused_call_gives_no_score_now():
-    """Yours: a 401 response (one test is enough; a 403 is handled the same way). Assert get_score returns scoring.NO_SCORE."""
+    """Yours: a 401 response (one test is enough; a 403 is handled the same way). Start from the first test: copy its
+    two lines, change answer(200, {...}) to answer(401), and assert scoring.NO_SCORE instead of "yes"."""
     setup_module()
     with mock.patch.object(requests, "post", return_value=answer(401)):
         assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_a_bad_request_gives_no_score_now():
-    """Yours: a 400 response, as when a required field is left out. Assert scoring.NO_SCORE."""
+    """Yours: a 400 response, as when a required field is left out. Start from the first test: copy its two lines,
+    change answer(200, {...}) to answer(400), and assert scoring.NO_SCORE instead of "yes"."""
     setup_module()
     with mock.patch.object(requests, "post", return_value=answer(400)):
         assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_no_answer_in_time_gives_no_score_now():
-    """Yours: requests.post raises requests.exceptions.Timeout. Hint: mock.patch.object(requests, "post",
-    side_effect=requests.exceptions.Timeout). Assert scoring.NO_SCORE."""
+    """Yours: here the call never answers: requests.post raises requests.exceptions.Timeout. So use side_effect
+    instead of return_value: mock.patch.object(requests, "post", side_effect=requests.exceptions.Timeout).
+    Assert scoring.NO_SCORE."""
     setup_module()
     with mock.patch.object(requests, "post", side_effect=requests.exceptions.Timeout):
         assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_the_call_keeps_its_contract():
-    """Yours: check what get_score SENDS, as contract.md says. Capture the call with
-    mock.patch.object(requests, "post", return_value=answer(200, {"predictions": [0]})) as post, call
-    get_score once, then read post.call_args.kwargs: assert the body's columns are the twelve FIELDS,
-    that a timeout is set (any value), and that the Authorization header starts with "Bearer "."""
+    """Yours: check what get_score SENDS, as contract.md says.
+    1) Capture the call: with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": ["no"]}))
+       as post:, and call get_score(ONE_RETURN) under it.
+    2) After the `with`, post.call_args.kwargs holds what get_score passed to requests.post: its "json", "timeout"
+       and "headers".
+    3) Assert three things: the columns inside json's "dataframe_split" equal FIELDS; a timeout is set (any value);
+       headers' "Authorization" starts with "Bearer "."""
     setup_module()
     with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": [0]})) as post:
         scoring.get_score(ONE_RETURN)

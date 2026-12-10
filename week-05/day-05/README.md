@@ -35,8 +35,18 @@ One score, from the files in your fork. Each of the six parts below says which f
 | 2 | Put a new version in use, read the case review team's message, then roll back | `readback.json` | the new version is no longer `champion`; its description says why, and names the evidence from `case-review-message.md` |
 | 3 | Finish `get_score` and test it; write the call's contract | `scoring.py`, `test_scoring.py`, `contract.md` | a timeout; "no score now" when the call is refused, gets a bad request, or gets no answer in time; one test for each of those three, one for a score, and one for the contract (five in all); the contract names the twelve fields, which are required, and what comes back on success; no token in any file |
 | 4 | Send twenty known calls, three broken on purpose, then judge the endpoint's health | `health.md`, `calls.json` | the request rate, error rate, P50 and P99 latency, each with its unit; how many failures you caused; a yes or no verdict against the limits below |
-| 5 | Compare the replayed batch (500 requests from a later season, built by cell 12) with the training data; record what you do about drift | `drift.json`, `comparison.csv` (cell 12 writes it) | the feature that moved most, its two averages as `comparison.csv` shows them, your action (retrain, roll back or accept) and a reason that names the feature and what you will watch next |
+| 5 | Compare the replayed batch (500 requests from a later season, built by cell 12) with the training data; record what you do about drift | `drift.json`, `comparison.csv` (cell 12 writes it) | the feature that moved most, its two averages as `comparison.csv` shows them, your action (retrain, roll back or accept) and a reason that names the feature and what you will watch next. For "what you will watch next", you might name a second feature, or say you'll check whether one feature starts deciding the score on its own |
 | 6 | Read your model back into the fork, run the check, hand in | `readback.json` | written by cell 13; run it again after any alias move |
+
+## Why each part matters, and where it goes next
+
+| Part | Why it matters | Where it goes next |
+|---|---|---|
+| 1 | A reviewer must know which model made each score. Without a named version and a description, nobody can say what a score came from. | In weeks 9 and 10, your team serves its own model in the capstone, and says which version is in use. |
+| 2 | A new version can be worse. The case review team's message is the evidence, and a rollback with a written reason gets the group back to the last good version. | In weeks 9 and 10, the capstone is scored partly on your model's evaluation results, so you'll decide on evidence which version to keep. |
+| 3 | The case page must never hang or show a made-up score. The timeout and "no score now" protect it, and the tests and contract show that they do. | In weeks 9 and 10, your team's Python application calls its served model, and the capstone is checked with tests. |
+| 4 | A model that doesn't answer, or answers slowly, is no use to the group. Numbers with units and a verdict against limits turn "it seems fine" into a check someone can repeat. | In weeks 9 and 10, the capstone must show its deployment and monitoring. |
+| 5 | Returns change from season to season. A model trained on last season can meet inputs it never saw, and comparing averages shows when that happens. | In weeks 9 and 10, the capstone's final grading uses returns your model never trained on. Checking new returns against the training data is the habit you need there. |
 
 **Health limits for part 4** (set by the course for this Challenge):
 - no more than 15% of **your own** unbroken calls fail;

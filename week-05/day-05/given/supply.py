@@ -224,6 +224,14 @@ def write_drift(record: dict) -> str:
     return "drift.json written."
 
 
+def _aliases(model) -> dict:
+    """The model's aliases as {alias: version}. MLflow returns a dict on Unity Catalog, a list of objects elsewhere."""
+    found = model.aliases or {}
+    if isinstance(found, dict):
+        return {str(k): str(v) for k, v in found.items()}
+    return {a.alias: str(a.version) for a in found}
+
+
 def write_readback(model_name: str) -> dict:
     """Read your model's versions, alias and descriptions, and keep them in readback.json.
 
@@ -235,7 +243,7 @@ def write_readback(model_name: str) -> dict:
     readback = {
         "model": model_name,
         "model_description": model.description,
-        "aliases": {a.alias: str(a.version) for a in (model.aliases or [])},
+        "aliases": _aliases(model),
         "versions": [{"version": str(v.version), "run_id": v.run_id, "description": v.description}
                      for v in versions],
         "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

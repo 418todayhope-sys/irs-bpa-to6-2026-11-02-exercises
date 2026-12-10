@@ -1,0 +1,7 @@
+{
+  "feature": "other_income_amt",
+  "training_average": 7584.05,
+  "batch_average": 14959.356,
+  "action": "retrain",
+  "reason": "other_income_amt's average almost doubled (7584.05 to 14959.356), and the case review showed missed cases with other income; retrain on the later season's returns, and watch other_income_amt's average in each new batch."
+}

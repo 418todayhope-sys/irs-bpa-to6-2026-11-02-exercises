@@ -1,0 +1,20 @@
+{
+  "model": "course.learner_test.case_selection_model",
+  "model_description": "Gives each case a score, a relative risk indicator for training, that the examination group shows on its case page.",
+  "aliases": {
+    "champion": "1"
+  },
+  "versions": [
+    {
+      "version": "1",
+      "run_id": "4ffcd994af7c4cbcb9a1a0a331d4f72c",
+      "description": "Trained on the course's training returns (course.returns.model_train) with week 4's features, and logged with a signature."
+    },
+    {
+      "version": "2",
+      "run_id": "0a308291c417497cbb3e02605fd15f7b",
+      "description": "No longer in use: the case review team found it missed 6 of 15 wrong-tax returns (CS-2026-0412, 0419, 0423, 0431, 0436, 0440), all with other income (line 8) above $15,000; it was trained without the other income field."
+    }
+  ],
+  "read_at": "2026-12-10T00:20:37+00:00"
+}

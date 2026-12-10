@@ -4,12 +4,12 @@ What `get_score`'s call to the endpoint promises. Fill each part in your own wor
 
 ## Fields in
 
-<!-- Name all twelve fields, in order, and say which are required. -->
+filing_status, wages_amt, taxable_interest_amt, other_income_amt, total_income, agi_amt, deduction_amt, deduction_missing, total_tax_amt, withholding_amt, tax_to_agi, deduction_to_agi, in this order. All twelve are required, each a number (double).
 
 ## Back on success
 
-<!-- The status code (a number, such as 200), and where the score is in the response. -->
+Status code 200. The score is the first value under "predictions" in the response.
 
 ## Back on failure
 
-<!-- What get_score returns when the call is refused, gets a bad request, or gets no answer in time. -->
+get_score returns "no score now" when the call is refused (401 or 403), gets a bad request (400), or gets no answer within the timeout.

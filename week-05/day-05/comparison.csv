@@ -1,0 +1,13 @@
+feature,training_average,batch_average,change,share_of_change
+other_income_amt,7584.05,14959.356,7375.306,0.9725
+deduction_missing,0.05,0.04,-0.01,0.2
+tax_to_agi,0.0817,0.0714,-0.0103,0.1261
+agi_amt,63125.775,70935.616,7809.841,0.1237
+total_income,64615.175,72506.196,7891.021,0.1221
+deduction_to_agi,0.3575,0.3197,-0.0379,0.106
+taxable_interest_amt,780.35,750.3,-30.05,0.0385
+deduction_amt,19452.925,19897.88,444.955,0.0229
+total_tax_amt,5548.835,5451.39,-97.445,0.0176
+withholding_amt,5990.45,6068.9,78.45,0.0131
+wages_amt,56250.775,56796.54,545.765,0.0097
+filing_status,1.96,1.974,0.014,0.0071

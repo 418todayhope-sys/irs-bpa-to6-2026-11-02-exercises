@@ -39,20 +39,23 @@ def test_a_score_comes_back():
 def test_a_refused_call_gives_no_score_now():
     """Yours: a 401 response (one test is enough; a 403 is handled the same way). Assert get_score returns scoring.NO_SCORE."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(401)):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_a_bad_request_gives_no_score_now():
     """Yours: a 400 response, as when a required field is left out. Assert scoring.NO_SCORE."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(400)):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_no_answer_in_time_gives_no_score_now():
     """Yours: requests.post raises requests.exceptions.Timeout. Hint: mock.patch.object(requests, "post",
     side_effect=requests.exceptions.Timeout). Assert scoring.NO_SCORE."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", side_effect=requests.exceptions.Timeout):
+        assert scoring.get_score(ONE_RETURN) == scoring.NO_SCORE
 
 
 def test_the_call_keeps_its_contract():
@@ -61,4 +64,9 @@ def test_the_call_keeps_its_contract():
     get_score once, then read post.call_args.kwargs: assert the body's columns are the twelve FIELDS,
     that a timeout is set (any value), and that the Authorization header starts with "Bearer "."""
     setup_module()
-    ...
+    with mock.patch.object(requests, "post", return_value=answer(200, {"predictions": [0]})) as post:
+        scoring.get_score(ONE_RETURN)
+    sent = post.call_args.kwargs
+    assert sent["json"]["dataframe_split"]["columns"] == FIELDS
+    assert sent["timeout"]
+    assert sent["headers"]["Authorization"].startswith("Bearer ")

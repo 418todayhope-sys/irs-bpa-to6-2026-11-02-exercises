@@ -290,8 +290,8 @@ This step is worth no points, and the check cell does not read it. The trainer d
    databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "How many days does a taxpayer have to send the records the examiner asks for?", "num_results": 3}'
    ```
 
-3. Read the 3 rows that it prints under `data_array`. Each row is one passage: its document, its section and its text.
-4. Look for a number of days in the three texts. None of them gives one: the search returned 3 passages, and none answers the question.
+3. The terminal prints the 3 passages the search picked for this question. Read the text of each one.
+4. The question asks for a number of days. None of the 3 passages gives one, so none of them answers the question. The search picked 3 anyway: it always returns 3.
 
 ### Afterwards, together
 

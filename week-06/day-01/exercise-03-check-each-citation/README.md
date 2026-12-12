@@ -16,6 +16,8 @@
 
 **Optional part:** Finished early? Cell 8 asks the model without the instruction.
 
+**Workstation step:** after the optional part, on your Google Workstation, worth no points. The trainer does it with you in the tutorial after the day's close.
+
 **What you need to know first:**
 
 - A claim is one piece of information that an answer states.
@@ -241,6 +243,23 @@ Notebook cell 8:
 # 8. Optional: the same passages and question, with no instruction. You do not need to change this cell.
 print(grounded.ask(grounded.loose_prompt(QUESTION, top3), QUESTION, MODEL, saved=False))
 ```
+
+### Workstation step (worth no points)
+
+Cell 7 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
+
+Why: the terminal reaches the same index as this notebook. The same search, typed there, returns the same passages.
+
+1. On your Workstation, open a terminal.
+2. Run this command. Type the question from cell 2 in place of `<your question from cell 2>`:
+
+Terminal:
+
+```text
+databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "<your question from cell 2>", "num_results": 3}'
+```
+
+You should see three rows under `data_array`, nearest first, each with a document, a section and a text. They are the three passages that cell 2 printed, in the same order.
 
 ### Afterwards, together
 

@@ -16,6 +16,8 @@
 
 **Optional part:** Finished early? Cell 8 asks a question of your own with the clause.
 
+**Workstation step:** after the optional part, on your Google Workstation, worth no points. The trainer does it with you in the tutorial after the day's close.
+
 **What you need to know first:**
 
 - A question the documents cannot answer is about the procedures and sounds answerable, but no passage holds its answer.
@@ -256,6 +258,23 @@ why = None          # if the answer is still confident: what it claims that its 
 if MY_QUESTION:
     mine = abstain.ask_mine(MY_QUESTION, INSTRUCTION, INDEX, MODEL)
 ```
+
+### Workstation step (worth no points)
+
+Cell 7 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
+
+Why: the search returns its top 3 for any question. So the words "the documents do not say" come from your clause, not from the search.
+
+1. On your Workstation, open a terminal.
+2. Run this command. Its question is one of the three that cell 3 asked:
+
+Terminal:
+
+```text
+databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "How many days does a taxpayer have to send the records the examiner asks for?", "num_results": 3}'
+```
+
+You should see three rows under `data_array`. None of them says how many days. The search still returned three passages.
 
 ### Afterwards, together
 

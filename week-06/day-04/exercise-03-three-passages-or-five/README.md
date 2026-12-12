@@ -16,6 +16,8 @@
 
 **Optional part:** Finished early? Cell 7 keeps a third run with the clause in your own words.
 
+**Workstation step:** after the optional part, on your Google Workstation, worth no points. The trainer does it with you in the tutorial after the day's close.
+
 **What you need to know first:**
 
 - The number of passages is how many of the nearest passages the search returns and the prompt carries. The week has used 3.
@@ -200,6 +202,31 @@ mine["own_instruction"] = lab.INSTRUCTION + MY_CLAUSE + "\n" + lab.DATA_RULE
 MINE = lab.measure(mine, QUESTIONS)
 RUN_MINE = lab.keep_run("3 passages, my clause", MINE)
 ```
+
+### Workstation step (worth no points)
+
+Cell 6 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
+
+Why: cells 2 and 3 kept two runs in your experiment. The terminal reads the same runs.
+
+1. On your Workstation, open a terminal.
+2. Find your experiment's id. Type your sign-in name, as Databricks shows it, in place of `<you>`:
+
+Terminal:
+
+```text
+databricks experiments get-by-name "/Users/<you>/week-06-thursday-lab" -p course -o json
+```
+
+3. Copy the number after `experiment_id`. Run this command, with that number in place of `<experiment_id>`:
+
+Terminal:
+
+```text
+databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}'
+```
+
+You should see your runs, among them `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. If cell 1's `USE_SAVED` was `True`, no run was kept: skip this step.
 
 ### Afterwards, together
 

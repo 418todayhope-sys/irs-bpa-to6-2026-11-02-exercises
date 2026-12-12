@@ -270,10 +270,10 @@ This step is worth no points, and the check cell does not read it. The trainer d
    Terminal:
 
    ```text
-   databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "<your question from cell 2>", "num_results": 3}'
+   databricks api post /api/2.0/vector-search/indexes/course.trainer.passages_index/query -p course --json '{"columns": ["document", "section", "text"], "query_text": "<your question from cell 2>", "num_results": 3}'
    ```
 
-3. The terminal prints the 3 passages the search picked for your question, each with its document, its section and its text.
+3. The terminal prints the 3 passages the search picked for your question, under `"data_array"`: each with its document, its section, its text and its score, nearest first.
 4. Compare them with the 3 passages that cell 2 printed. They are the same documents and sections, in the same order.
 
 ### Afterwards, together

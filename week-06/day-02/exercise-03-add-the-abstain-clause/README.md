@@ -261,20 +261,37 @@ if MY_QUESTION:
 
 ### Workstation step (worth no points)
 
-Cell 7 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
+**What you do:** Send one of today's questions to the search alone, from your Workstation's terminal, with no model, and read what comes back.
 
-Why: the search always hands back 3 passages, even when none of them holds the answer. It never says "no answer" by itself. So when the model says "the documents do not say", that comes from the clause you added in step 4, not from the search.
+**What it shows:** The search always returns 3 passages, even when none of them answers the question. So the answer "the documents do not say" comes from your clause, not from the search.
+
+This step is worth no points, and the check cell does not read it. The trainer does it with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
+
+**Words in this step:**
+
+- **Passage:** a short piece of an IRS procedure document, such as one section of Publication 556. The course split the documents into passages and put them in an index.
+- **Index:** a searchable store of the passages. This step uses the trainer's shared index, `course.trainer.passages_index`, the same one this notebook uses.
+- **The search:** the step that takes a question and returns the passages closest to it in meaning.
+- **Top 3:** the 3 passages the search returns, nearest first.
+- **"The documents do not say":** the answer the model should give when no passage holds the answer.
+- **The clause:** the sentence you added to the instruction in step 4. It tells the model to give that answer.
+- **Terminal:** the window on your Workstation where you type commands.
+- **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
+- **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
+
+**Steps:**
 
 1. On your Workstation, open a terminal.
-2. Run this command. Its question is one of the three that cell 3 asked:
+2. Copy this command into the terminal and press Enter. Its question is one of the three that cell 3 asked.
 
-Terminal:
+   Terminal:
 
-```text
-databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "How many days does a taxpayer have to send the records the examiner asks for?", "num_results": 3}'
-```
+   ```text
+   databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "How many days does a taxpayer have to send the records the examiner asks for?", "num_results": 3}'
+   ```
 
-You should see three rows under `data_array`. None of them says how many days. The search still returned three passages.
+3. Read the 3 rows that it prints under `data_array`. Each row is one passage: its document, its section and its text.
+4. Look for a number of days in the three texts. None of them gives one: the search returned 3 passages, and none answers the question.
 
 ### Afterwards, together
 

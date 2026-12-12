@@ -205,28 +205,44 @@ RUN_MINE = lab.keep_run("3 passages, my clause", MINE)
 
 ### Workstation step (worth no points)
 
-Cell 6 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
+**What you do:** Read the two runs that cells 2 and 3 kept, from your Workstation's terminal.
 
-Why: cells 2 and 3 kept two runs in your experiment. The terminal reads the same runs.
+**What it shows:** Your runs are kept in Databricks, not in this notebook, so the terminal reads the same numbers that cell 4 showed.
+
+This step is worth no points, and the check cell does not read it. The trainer does it with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
+
+**Words in this step:**
+
+- **Run:** one record in an MLflow experiment: the settings and the numbers they gave. Cell 2 kept the run `3 passages`, and cell 3 the run `5 passages`.
+- **Experiment:** the place in Databricks that holds your runs, `/Users/<you>/week-06-thursday-lab`. `<you>` is your sign-in name.
+- **Experiment id:** the number Databricks gives your experiment. The second command needs it.
+- **`hit_rate`:** the hit rate, the share of questions whose expected passage is among the top passages.
+- **`abstain_share`:** the share of the questions the documents cannot answer that are answered "the documents do not say".
+- **Terminal:** the window on your Workstation where you type commands.
+- **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
+- **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
+
+**Steps:**
 
 1. On your Workstation, open a terminal.
-2. Find your experiment's id. Type your sign-in name, as Databricks shows it, in place of `<you>`:
+2. Copy this command into the terminal. Replace `<you>` with your sign-in name, as Databricks shows it. Press Enter.
 
-Terminal:
+   Terminal:
 
-```text
-databricks experiments get-by-name "/Users/<you>/week-06-thursday-lab" -p course -o json
-```
+   ```text
+   databricks experiments get-by-name "/Users/<you>/week-06-thursday-lab" -p course -o json
+   ```
 
-3. Copy the number after `experiment_id`. Run this command, with that number in place of `<experiment_id>`:
+3. In what it prints, copy the number after `experiment_id`.
+4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter.
 
-Terminal:
+   Terminal:
 
-```text
-databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}'
-```
+   ```text
+   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}'
+   ```
 
-You should see your runs, among them `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. If cell 1's `USE_SAVED` was `True`, no run was kept: skip this step.
+5. Look for the runs named `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
 
 ### Afterwards, together
 

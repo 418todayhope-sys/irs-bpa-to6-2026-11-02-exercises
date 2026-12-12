@@ -263,7 +263,7 @@ if MY_QUESTION:
 
 Cell 7 does not check it. The trainer does it with you in the Workstation tutorial, after the day's close. You need the Databricks CLI and its profile `course` on your Google Workstation: the tutorial sets them up, with the steps of week 3, day 4's README ("Before Thursday").
 
-Why: the search returns its top 3 for any question. So the words "the documents do not say" come from your clause, not from the search.
+Why: the search always hands back 3 passages, even when none of them holds the answer. It never says "no answer" by itself. So when the model says "the documents do not say", that comes from the clause you added in step 4, not from the search.
 
 1. On your Workstation, open a terminal.
 2. Run this command. Its question is one of the three that cell 3 asked:

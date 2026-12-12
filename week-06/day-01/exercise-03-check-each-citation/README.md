@@ -273,7 +273,7 @@ This step is worth no points, and the check cell does not read it. The trainer d
    databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "<your question from cell 2>", "num_results": 3}'
    ```
 
-3. Read the 3 rows that it prints under `data_array`. Each row is one passage: its document, its section and its text.
+3. The terminal prints the 3 passages the search picked for your question, each with its document, its section and its text.
 4. Compare them with the 3 passages that cell 2 printed. They are the same documents and sections, in the same order.
 
 ### Afterwards, together

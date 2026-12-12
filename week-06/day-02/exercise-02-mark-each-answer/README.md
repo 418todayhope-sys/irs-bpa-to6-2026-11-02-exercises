@@ -12,7 +12,7 @@
 
 **Done when:** cell 5 prints `Done:` once the five marks and the trace are right.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, not the gray number that Databricks shows.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **Optional part:** Finished early? Mark answers 6 and 7 in cell 6.
 

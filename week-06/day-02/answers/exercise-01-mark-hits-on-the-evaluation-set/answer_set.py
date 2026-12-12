@@ -17,6 +17,10 @@ sys.path.insert(0, str(EXERCISE))
 import check  # noqa: E402
 
 KEPT = json.loads((HERE / "values.json").read_text(encoding="utf-8"))
+# Row 4's top 3 when its question was asked in other words in cell 10, live on 2026-12-12 (decisions.md, 6).
+ROW_4_REWRITTEN = [{"document": "Publication 556", "section": "30-day letter and 90-day letter"},
+                   {"document": "Publication 556", "section": "If you later agree"},
+                   {"document": "IRS audits page", "section": "What happens when I agree with the audit findings?"}]
 
 
 def case(name: str, change, meant: str) -> bool:
@@ -65,11 +69,12 @@ CASES = [
     ("row 3 left None", setter(["marks", "3"], None), "type hit or miss for row 3"),
     ("row 3 typed 'yes'", setter(["marks", "3"], "yes"), "'yes' is not hit or miss"),
     ("row 3 typed 'Hit' in capitals", remarked((3, "Hit")), "Done:"),
-    ("row 4, a miss, marked hit", remarked((4, "hit")), "Row 4: look again"),
+    ("row 4 with If You Agree out of its top 3 (cell 10's rewrite), marked hit", setter(["results", "4", "top"], ROW_4_REWRITTEN),
+     "Row 4: look again"),
     ("row 1, a hit at 1st place, marked miss", remarked((1, "miss")), "Row 1: look again"),
-    ("row 2, a hit at 2nd place, marked miss", remarked((2, "miss")), "Row 2: look again"),
-    ("rows 4 and 5 swapped", remarked((4, "hit"), (5, "miss")), "Row 5: look again"),
-    ("all eight marked hit", remarked(*[(n, "hit") for n in range(1, 9)]), "Row 6: look again"),
+    ("row 4, a hit at 2nd place, marked miss", remarked((4, "miss")), "Row 4: look again"),
+    ("row 6, a hit at 2nd place, marked miss", remarked((6, "miss")), "Row 6: look again"),
+    ("all eight marked miss", remarked(*[(n, "miss") for n in range(1, 9)]), "Row 1: look again"),
     ("i_predict left None", setter(["i_predict"], None), "type 0, 1 or 2 for i_predict"),
     ("i_predict typed 3", setter(["i_predict"], 3), "'3' is not 0, 1 or 2"),
     ("i_predict typed '0' in quotes", setter(["i_predict"], "0"), "Done:"),
@@ -88,9 +93,9 @@ CASES = [
      "Run cell 6 again"),
     ("row 9 question changed only in case and end mark", setter(["row_9", "question"], KEPT["row_9"]["question"].lower().rstrip("?")), "Done:"),
     ("row 9 mark left None", setter(["marks_own", "9"], None), "type hit or miss for row 9"),
-    ("row 10, a miss, marked hit", remarked((10, "hit")), "Row 10: look again"),
+    ("row 10, a hit, marked miss", remarked((10, "miss")), "Row 10: look again"),
     ("cell 8 not run", setter(["marked_ten"], None), "Run cell 8"),
-    ("row 4 fixed after cell 8 ran with it wrong", setter(["marked_ten", "marks", "4"], "hit"), "Run cell 8 again"),
+    ("row 4 fixed after cell 8 ran with it wrong", setter(["marked_ten", "marks", "4"], "miss"), "Run cell 8 again"),
     ("cell 8 run over eight rows only", setter(["marked_ten", "rows"], 8), "Run cell 8 again"),
 ]
 

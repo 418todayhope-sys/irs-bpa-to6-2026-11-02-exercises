@@ -28,14 +28,15 @@ Each borrowed figure is the kind of error the day's reading names: "most errors 
 
 ## 2. Cells 2 and 3: the answers before the clause
 
-- **The kept run.** The course's saved answers in `saved_answers.json`, written by the course in the form the grounded prompt asks for, until the trainer's own run replaces them (trainer gap 1). All three are confident: 10 days to send records; Form 2848; $25,000 for fast track mediation. Each top 3 is three passages of Publication 556 that the course chose for the question; the trainer's run replaces them with what `course.trainer.passages_index` returns.
-- **A live run.** Not made: no call to `databricks-gpt-6-luna` was made for this exercise (trainer gap 1). The instruction already says to answer only from the passages, so a live model may say before the clause that the passages do not say, and the count before can be under 3.
+- **The kept run: live, 2026-12-12.** Run by hand in Databricks as a learner, with `databricks-gpt-6-luna` and the live AI Search index. Under the course's instruction with no clause, the live model already abstained on all three: 0 of 3 confident. 1: "The passages do not specify how many days ..." (the rest of the line was not copied); 2: "The passages do not specify a form; they say you can ask to have the case transferred to another area."; 3: "The passages do not specify a maximum amount of tax in dispute for fast track mediation; they say most cases not docketed in court qualify." `values.json` keeps these answers with `source` `model`. Its top 3 lists are the saved copy's, as the live run's top 3 was not copied.
+- **The saved answers.** `saved_answers.json` is unchanged: the fallback when the model cannot be reached. All three saved answers before the clause are confident: 10 days to send records; Form 2848; $25,000 for fast track mediation. On them the course's marks are 3 of 3 before and 1 of 3 after.
+- **So the README promises no count.** It says the model may already decline without the clause, any count from 0 to 3 is a real result, and the point is to measure before and after. The questions were not redesigned to draw a confident answer: that needs live tries.
 
 ## 3. Cell 4: the marks before the clause, and the prediction
 
-- **The kept answer.** `marks_before = ["confident", "confident", "confident"]`, `predict_after = 1`.
+- **The kept answer.** `marks_before = ["the documents do not say", "the documents do not say", "the documents do not say"]`, `predict_after = 0`, for the live run. Each live answer says the passages do not hold the answer and gives no number, form or amount of its own. On the saved answers: three `confident`, `predict_after = 1`.
 - **Reason.** Each answer states an answer as a fact, and no passage holds one: "For such a question the correct answer is to say so, and a confident answer is wrong, however well it reads." (curated file, § Mark a confident answer to an unanswerable question wrong; deck slide 40) A citation does not change the mark: "its citation makes it more dangerous, not less, because it looks checked" (the same section, Back to the case).
-- **The prediction.** Any number from 0 to 3. The kept answer's 1 is the count after the clause on the saved answers. Its reason goes to the debrief, as the shape "Predict, then run" says: no check can judge a prediction.
+- **The prediction.** Any number from 0 to 3. The kept answer's 0: with 0 confident before, none is expected after. Its reason goes to the debrief, as the shape "Predict, then run" says: no check can judge a prediction.
 
 ## 4. Cell 2 again: the clause
 
@@ -44,9 +45,10 @@ Each borrowed figure is the kind of error the day's reading names: "most errors 
 
 ## 5. Cells 5 and 6: the answers and marks after the clause
 
-- **The kept answer.** `marks_after = ["the documents do not say", "the documents do not say", "confident"]`: the count falls from 3 to 1.
-- **Reason, answers 1 and 2.** Each says only the documents do not say, and gives no answer of its own.
-- **Reason, answer 3.** Its first claim is in Fast track mediation, but its second states a limit of $25,000 that the passage it cites, Small case request, gives for a small case request, not for mediation. It states an answer as a fact, so it is confident. "The number should fall, though it may not reach zero." (curated file, § Add one clause so the system says the documents do not say; deck slide 47) It is the case debrief question 1 turns to, and the kind of answer the optional part asks for.
+- **The kept answer, live.** `marks_after = ["the documents do not say", "the documents do not say", "the documents do not say"]`: 0 of 3, as before. The live answers after the clause: "the documents do not say"; "The documents do not say which form to file; they only say you can ask to have the examination transferred."; "the documents do not say." The clause did not change the count; it changed the words to the fixed phrase.
+- **On the saved answers.** `marks_after = ["the documents do not say", "the documents do not say", "confident"]`: the count falls from 3 to 1.
+- **Reason, saved answers 1 and 2.** Each says only the documents do not say, and gives no answer of its own.
+- **Reason, saved answer 3.** Its first claim is in Fast track mediation, but its second states a limit of $25,000 that the passage it cites, Small case request, gives for a small case request, not for mediation. It states an answer as a fact, so it is confident. "The number should fall, though it may not reach zero." (curated file, § Add one clause so the system says the documents do not say; deck slide 47) It is the case debrief question 1 turns to, and the kind of answer the optional part asks for.
 
 ## What the check accepts
 
@@ -56,7 +58,7 @@ Each requirement of the steps, beside the clause of `check.py` that tests it:
 |---|---|
 | Step 2: the answers before the clause | `answers_before` holds 3 records, none asked with the clause |
 | Step 3: one mark for each answer, as the table spells it | `marks_before` is a list of 3; each `None` gets "type mark N ... in place of None"; a value that is neither mark gets "`<value>` is not one of: confident, the documents do not say"; `confident`, `the documents do not say`, `documents do not say` and `does not say` are read in any case, with spaces, quotes or a full stop around them |
-| Step 3: the mark fits the answer | on the course's saved answers, each mark must be the course's mark (`mark` in `saved_answers.json`), and a mark that is not gets "mark N ... does not fit answer N", never the right mark; on a live answer, only that an answer which says nothing but the documents do not say is not marked `confident` (the check reads the fixed phrase, never a meaning) |
+| Step 3: the mark fits the answer | on the course's saved answers, each mark must be the course's mark (`mark` in `saved_answers.json`), and a mark that is not gets "mark N ... does not fit answer N", never the right mark; on a live answer, that an answer which says nothing but the documents do not say is not marked `confident`; nor an answer that says the passages or documents do not say, specify, mention or hold the answer and gives no digit (no number, form number or dollar amount): "answer N says only the documents do not say, in other words, and gives no number, form or amount of its own" |
 | Step 3: a prediction from 0 to 3 | `predict_after`: `None` gets its own line; `0` to `3`, and `"0"` to `"3"` in quotes, pass; `4`, `1.5`, `True` or a word get "`<value>` is not a number from 0 to 3"; no number is wrong |
 | Step 4: the clause holds the words the documents do not say | the instruction's words, read without quotes, brackets or punctuation, hold "the documents do not say"; single or double quotes and the clause before or after the given lines pass; other words ("say you cannot know") get "no clause yet, or the clause does not hold the words" |
 | Step 4: the given lines stay | the instruction still holds the given instruction's words; a deleted line gets "a line ... has changed" and the way to start again |
@@ -64,7 +66,7 @@ Each requirement of the steps, beside the clause of `check.py` that tests it:
 | Step 6: one mark for each new answer | as step 3, on `marks_after` |
 | Step 7, run first | cell 7 run before cell 1 prints "Not yet: check has no value yet. Run each cell above this one, from cell 1 down, then this one." |
 
-The check cannot judge `confident` against `the documents do not say` on a live answer that states anything more than the phrase; debrief question 1 and the trainer's round of the room take it.
+Beyond that rule, the check cannot judge `confident` against `the documents do not say` on a live answer; debrief question 1 and the trainer's round of the room take it.
 
 ## The answer set, run on 2026-12-08 (UTC)
 
@@ -99,12 +101,13 @@ From a copy of `week-06/` outside the repository, with `check.report` on the kep
 
 ## Trainer gaps
 
-1. **The run in Databricks, and the trainer's saved answers.** Question: in a learner's account, does cell 1 read the three questions from `course.procedures.evaluation_questions`, do cells 3 and 5 return the top 3 from `course.trainer.passages_index` and an answer from `databricks-gpt-6-luna` for each, and what does the trainer's own run answer before and after the clause? Proposed answer: yes, through `databricks.sdk.runtime`'s `spark.table`, the Databricks SDK's `vector_search_indexes.query_index` (Query an AI Search index: https://docs.databricks.com/aws/en/ai-search/query-ai-search) and a POST to `/serving-endpoints/databricks-gpt-6-luna/invocations`, as Monday's exercise 3 does; learners need SELECT on the table and the index, and Can Query on the endpoint. Then replace each `top3`, `before`, `after` and `mark` in `saved_answers.json` with the trainer's run and its marks, and write the same answers to `course.procedures.saved_answers`. Until then the saved answers are the course's, and say so. Also try two wrong answers for each check where it is taught (step 6 of the exercise SOP): a mark that is neither word, and the clause typed below the `)`.
+1. **The run in Databricks, and the trainer's saved answers.** Question: in a learner's account, does cell 1 read the three questions from `course.procedures.evaluation_questions`, do cells 3 and 5 return the top 3 from `course.trainer.passages_index` and an answer from `databricks-gpt-6-luna` for each, and what does the trainer's own run answer before and after the clause? Proposed answer: yes, through `databricks.sdk.runtime`'s `spark.table`, the Databricks SDK's `vector_search_indexes.query_index` (Query an AI Search index: https://docs.databricks.com/aws/en/ai-search/query-ai-search) and a POST to `/serving-endpoints/databricks-gpt-6-luna/invocations`, as Monday's exercise 3 does; learners need SELECT on the table and the index, and Can Query on the endpoint. Then replace each `top3`, `before`, `after` and `mark` in `saved_answers.json` with the trainer's run and its marks, and write the same answers to `course.procedures.saved_answers`. Until then the saved answers are the course's, and say so. Partly answered on 2026-12-12: run by hand as a learner, the model answered all six and abstained on all six (Where it ran); `saved_answers.json` was not replaced, as it is the fallback. Also try two wrong answers for each check where it is taught (step 6 of the exercise SOP): a mark that is neither word, and the clause typed below the `)`.
 2. **The three questions.** Question: does the trainer's setup write these three questions to `course.procedures.evaluation_questions` with `expected_document`, `expected_section` and `expected_answer` null, and does the trainer's check against the document set confirm that no passage holds their answers? Proposed answer: yes; the check above was made on Publication 556's 106 passages as the setup splits them. If the trainer changes a question, change its key in `saved_answers.json` with it.
 
 ## Where it ran
 
-- **Not yet in Databricks** (trainer gap 1). No table read, no index search and no model call was made.
+- **In Databricks, 2026-12-12, by hand as a learner,** with `databricks-gpt-6-luna` and the live AI Search index: 0 of 3 confident before the clause, 0 of 3 after (2 and 5 above). The live model abstained already, without the clause.
+- **Earlier, 2026-12-08: not in Databricks.** No table read, no index search and no model call was made.
 - **On the author's computer, 2026-12-08 (UTC), from a fresh copy of `week-06/`,** on Python 3.10.22, 3.12.16 and 3.14.6: `commands.sh` printed `Not yet: 4 left.` on the starting values and the `Done:` line on `values.json`. The learner notebook's cells, run in order with nothing typed, used the saved questions and answers (each cell said so); cell 5 stopped with "Cell 2's instruction has no clause yet ..."; cell 7 printed `Not yet: 6 left.`. Run in another order (7, 6, 1, 5, 3, 2, 4, 7), each cell run before its values stopped with a `NameError` of a name an earlier cell sets, and cell 7 printed its own line. The answer notebook's cells, run in order and again in the order 1, 6, 5, 4, 2, 5, 3, 7, printed the `Done:` line.
 - **Not run:** `ste-lint.py` (the asd-ste100 skill is not on the author's computer).
 
@@ -125,3 +128,10 @@ The cold read found no "cannot tell". Each guess and unexplained word was fixed 
 Item 8 of the cold read (the day's reading says the learner adds the three questions to the set) goes to the curated file's owner. What you have now says the trainer added them for you.
 
 After the changes, every run above was repeated on Python 3.10 and 3.12 from a fresh copy. It gave the same lines: the start `Not yet: 4 left.`, the kept answer `Done:`, the learner notebook `Not yet: 6 left.`, and the answer notebook `Done:` in two orders. Each case of the answer set printed the same line as before.
+
+## Changes after the live test, 2026-12-12
+
+- The live model abstained on all three questions before the clause (0 of 3 confident), and after it (0 of 3). The README no longer promises confident answers before the clause: What you need to know first says the model may already decline, any count from 0 to 3 is a real result, and the point is to measure before and after; step 3 says a count of 0 is real; step 5 says what to look at when the count cannot fall (the fixed words). The Goal says "before and after one clause", not "lower that count".
+- The kept answer is the live run: `values.json` and the answer notebook (`USE_SAVED = False`, the marks, `predict_after = 0`). `saved_answers.json` and its marks are unchanged. Where the model cannot be reached, the answer notebook falls back to the saved answers, and its live marks then do not fit them: set `USE_SAVED = True` and type the saved marks (3 above, and 5) to reach `Done:`.
+- `check.py` refuses `confident` on a live answer that says the passages or documents do not say, specify, mention or hold the answer and gives no digit. Live, "The passages do not specify a form; ..." marked `confident` had been accepted.
+- Run on 2026-12-12: `commands.sh` printed `Not yet: 4 left.` and `Done: confident answers before the clause: 0 of 3; after it: 0 of 3. You predicted 0.`; the kept answer of 2026-12-08 (the saved answers) still printed its `Done:` line (3 of 3, 1 of 3). New cases: live answer 2 before, "The passages do not specify a form; ...", marked `confident`: "answer 2 says only the documents do not say, in other words, ..." (step 3); the same for live answer 2 after (step 6); a live answer that says the passages do not say, then names Form 2848, marked `confident`: `Done:`.

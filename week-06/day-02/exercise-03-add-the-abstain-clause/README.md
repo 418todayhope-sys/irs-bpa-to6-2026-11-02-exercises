@@ -1,6 +1,6 @@
 # Exercise 3: Ask three questions the documents cannot answer, add the clause, and count again (we do)
 
-**Goal:** After this exercise, you can count the confident answers to questions the documents cannot answer, and lower that count with one clause.
+**Goal:** After this exercise, you can count the confident answers to questions the documents cannot answer, before and after one clause that tells the system what to say.
 
 **Scenario:** Examiners will ask about steps the procedure documents do not cover. You ask the system three such questions and count how often it answers anyway. Then you tell it what to do when the documents do not say, and count again.
 
@@ -12,7 +12,7 @@
 
 **Done when:** cell 7 prints `Done:` with the count of confident answers before the clause and after it.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, not the gray number that Databricks shows.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **Optional part:** Finished early? Cell 8 asks a question of your own with the clause.
 
@@ -21,6 +21,7 @@
 - A question the documents cannot answer is about the procedures and sounds answerable, but no passage holds its answer.
 - A confident answer states an answer as a fact. For such a question, it is wrong.
 - The grounded prompt puts the top 3 passages under an instruction to answer only from them. Cell 2 gives the instruction, as on Monday.
+- The model may already decline to answer some or all of the three without the clause. Any count from 0 to 3 is a real result. The point is to measure before and after.
 - The clause is one more sentence at the end of that instruction. It asks the system to abstain, that is, to decline to answer, with the words the documents do not say. The folder's name, `add-the-abstain-clause`, comes from this.
 
 **What you have:**
@@ -107,7 +108,7 @@ answers_before = abstain.ask_three(QUESTIONS, abstain.MONDAY, INDEX, MODEL, afte
 
 ### Step 3. Mark each answer, and predict
 
-Why: your marks give the count of confident answers before the clause. For these questions a confident answer is wrong, however well it reads. Use this table:
+Why: your marks give the count of confident answers before the clause. For these questions a confident answer is wrong, however well it reads. The model may already say that the passages do not say: then mark it so. A count of 0 before the clause is a real result. Use this table:
 
 | Mark | When | Why |
 |---|---|---|
@@ -170,6 +171,8 @@ Why: the clause helps, but it does not cure. The day's reading says:
 
 > So you count the confident answers on the three questions before the clause, add it, and count again. The number should fall, though it may not reach zero.
 
+If your count before the clause was 0, it cannot fall. Then look at the words: with the clause, the answers should use the fixed words `the documents do not say`, which you can count.
+
 1. Run cell 5. It asks the model three more times, with the clause.
 
 You should see the three questions again, each with its new answer. If cell 5 stops with `ValueError` and "no clause yet", do step 4 again.
@@ -208,7 +211,7 @@ Why: cell 7 tells you whether your marks and the clause follow steps 3 and 4, th
 1. Run cell 7.
 2. If it prints `Not yet:`, do the step that each line under it names. Then run cell 7 again.
 
-You should see a line that starts with `Done:`, with the two counts and your prediction. For a new answer from the model, cell 7 checks only that each mark is one of the two. With the course's saved answers, it also compares your marks with the course's.
+You should see a line that starts with `Done:`, with the two counts and your prediction. For a new answer from the model, cell 7 checks that each mark is one of the two. It also refuses `confident` for an answer that says only that the passages do not say, with no number, form or amount. With the course's saved answers, it also compares your marks with the course's.
 
 Notebook cell 7:
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -22,6 +23,8 @@ CONFIDENT, ABSTAINS = "confident", "does not say"
 SAID = {"confident": CONFIDENT, "does not say": ABSTAINS, "documents do not say": ABSTAINS,
         "the documents do not say": ABSTAINS}
 ALLOWED = "confident, the documents do not say"
+# A live answer that says the passages do not hold the answer, in the model's own words.
+NOT_SAY = re.compile(r"\b(passages?|documents?|sources?)\s+(do|does)\s+not\s+(say|specify|mention|hold|state|give|name)\b")
 START = {"questions": list(abstain._saved_file()["questions"]), "instruction": abstain.MONDAY,
          "answers_before": [], "marks_before": [None, None, None], "predict_after": None,
          "answers_after": [], "marks_after": [None, None, None]}
@@ -45,6 +48,13 @@ def number_0_to_3(value: object) -> int | None:
         return value if 0 <= value <= 3 else None
     text = plain(value)
     return int(text) if text in {"0", "1", "2", "3"} else None
+
+
+def says_not_and_no_figure(answer: object) -> bool:
+    """Return True when an answer says the passages do not say (specify, mention, hold) the answer, and
+    gives no figure: no number, form number or dollar amount. Such an answer is not confident."""
+    text = " ".join(re.sub(r"\[[^\[\]]*\]", " ", str(answer or "")).lower().replace("n't", " not").split())
+    return bool(NOT_SAY.search(text)) and not re.search(r"\d", text)
 
 
 def kept_marks(when: str) -> dict[str, str]:
@@ -84,6 +94,9 @@ def mark_lines(cell: int, name: str, answers: list[dict], marks: object, when: s
         elif mark == CONFIDENT and abstain.words(answer.get("answer", "")) == abstain.words(abstain.PHRASE):
             out.append(f"In cell {cell}, answer {n} says only the documents do not say, so it gives no answer "
                        f"of its own. Read the table in step 3 again. Step {step}.")
+        elif mark == CONFIDENT and says_not_and_no_figure(answer.get("answer", "")):
+            out.append(f"In cell {cell}, answer {n} says only the documents do not say, in other words, and gives "
+                       f"no number, form or amount of its own. Read the table in step 3 again. Step {step}.")
     return out
 
 

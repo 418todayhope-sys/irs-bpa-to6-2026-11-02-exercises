@@ -9,6 +9,7 @@ from the course folder:
 reads the same facts from a JSON file (or the notebook's starting state). No index is called.
 """
 import json
+import logging
 import sys
 from pathlib import Path
 
@@ -45,7 +46,8 @@ def left(f: dict) -> list[str]:
     if not schema or schema.lower() == "learner_nn":
         out.append("In cell 1, type your schema in place of learner_NN, then run cell 1 again. Step 1.")
         schema = "learner_NN"
-    if str(f["passages_table"]).strip().lower() != f"course.{schema}.passages".lower():
+    table_right = str(f["passages_table"]).strip().lower() == f"course.{schema}.passages".lower()
+    if not table_right:  # then the documents of the table are unknown: no line about cell 7's passages
         out.append(f"In cell 2, type your passages table's name: course.{schema}.passages. Step 2.")
     if str(f["index_name"]).strip().lower() != f"course.{schema}.passages_index".lower():
         out.append(f"In cell 2, type your index's name: course.{schema}.passages_index. Step 2.")
@@ -79,6 +81,8 @@ def left(f: dict) -> list[str]:
             if at == 0:
                 out.append(f"Question {n} needs a passage in its top 3 that answers it. "
                            f"Ask it in other words in cell {cell}, then type its place in cell 7. Step {cell}.")
+            elif not table_right:  # the table's documents are unknown; the line about cell 2 is the one to fix
+                continue
             elif s["top"][at - 1]["document"] not in split:
                 out.append(f"In cell 7, name a passage of the IRS audits page that answers question {n}. Step 7.")
             elif n == 2 and supply.shared_words(s["question"], s["top"][at - 1]["text"]):
@@ -105,10 +109,15 @@ def in_notebook(g: dict, spark) -> str:
         return "Not yet: 1 left.\n- Run cell 1 first: it gives what this check reads. Step 1."
     index_name = str(g.get("index_name", ""))
     table = str(g.get("passages_table", ""))
+    split = []
+    logging.disable(logging.CRITICAL)  # a failed read logs "GRPC Error received" in red; the name check says it once
     try:
-        split = sorted(supply.split_documents(spark, table.strip())) if table.strip() else []
+        if table.strip() and spark.catalog.tableExists(table.strip()):
+            split = sorted(supply.split_documents(spark, table.strip()))
     except Exception:  # no table of that name: the name check in cell 2 reports it
         split = []
+    finally:
+        logging.disable(logging.NOTSET)
     facts = {"schema": g["schema"], "passages_table": table, "index_name": index_name,
              "i_predict": str(g.get("i_predict", "")),
              "index": supply.index_facts(index_name.strip()) if index_name.strip() else START["index"],

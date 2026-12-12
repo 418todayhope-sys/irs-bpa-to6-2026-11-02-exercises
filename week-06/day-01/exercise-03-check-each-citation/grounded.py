@@ -8,6 +8,7 @@ The notebook's cells call these functions. You do not need to read this file to 
   section, with the instruction to answer only from them and to name the passage of each claim.
 - ask() sends the prompt to a model serving endpoint of the workspace and returns its text.
 - claims() splits an answer into its claims, one per line, each with the passage it cites.
+- count() writes a number with its word, such as 1 claim or 2 claims, for cell 4 and the check.
 
 When the index or the model cannot be reached, search() and ask() use the course's saved top 3 and
 answer for the question that step 2 gives (saved_answers.json), and say so. Outside Databricks they
@@ -233,6 +234,11 @@ def claims(answer: str, passages: list[dict[str, str]] | None = None) -> list[di
         text = re.sub(r"\s+(?=[.,;:])", "", " ".join(BRACKET.sub("", piece).split())).strip()
         out.append({"text": text, "cites": "; ".join(dict.fromkeys(cites)) or "none"})
     return out
+
+
+def count(n: int, word: str) -> str:
+    """Return a number with its word, singular for 1: count(1, "claim") is "1 claim", count(2, "claim") "2 claims"."""
+    return f"{n} {word}" + ("" if n == 1 else "s")
 
 
 def planted() -> dict:

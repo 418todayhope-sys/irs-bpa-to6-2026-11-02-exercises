@@ -67,3 +67,13 @@ Each "cannot tell" and guess of the cold read was fixed in the exercise's text: 
 ## Run in Databricks, 2026-12-08
 
 In the class workspace on serverless, on the week 6 setup made that day by `/Shared/to6-trainer/week-06/build_passages_and_index` (`course.procedures.passages`, 106 passages of Publication 556; the endpoint `course-ai-search`; `course.trainer.passages_index`), as an administrator. Cells 1 to 8 ran: cell 2 searched `course.trainer.passages_index`, cell 3 got one claim from `databricks-gpt-6-luna` (see § 2), cell 5 printed the planted answer, and cell 7 printed `Not yet: 1 left.` only for the mark count (the kept two marks, one claim). Changed after that run: the planted question was "Where can an examination of a return take place?", whose real top 3 (Transfers to another area, Examination of Returns, Introduction) did not hold the passage its claims cite. It is now "Can an examination be handled by mail, or where else can it take place?", whose real top 3, kept in `planted.json` with each passage's full text, is If Your Return Is Examined, Transfers to another area, Examination of Returns: claim 1 found, claim 2 not found, claim 3 (Recordings) not returned, as before. `saved_answers.json` keeps the real top 3 of step 2's question. This closes trainer gaps 1 and 2 except the run as an account in the learners' group.
+
+## Changes after the live test, 2026-12-12
+
+Tested by hand in Databricks as a learner account; every cell ran and every wrong answer was caught. Fixed from what the test found:
+
+- With one claim, cell 4 and the check said "1 claims" and "type 1 marks". `grounded.count()` writes the word singular for 1; cell 4 (README, both notebooks) and `check.py` use it.
+- The check accepted `"Found"` (it compares in lower case), while step 4 said to type marks in lower case. Kept lenient: step 4 now says capitals do not matter.
+- The `Cells:` line now says the gray numbers are not the cell numbers.
+
+`commands.sh` still prints `Not yet: 6 left.` and `Done:`; one claim with one and two marks was tested offline.

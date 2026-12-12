@@ -66,3 +66,14 @@ The exercise does not need exercise 1. Cell 1 (`supply.passages_table`) uses the
 ## Run in Databricks, 2026-12-08
 
 In the class workspace on serverless, on the week 6 setup made that day by `/Shared/to6-trainer/week-06/build_passages_and_index` (`course.procedures.passages`, 106 passages of Publication 556; the endpoint `course-ai-search`; `course.trainer.passages_index`), as an administrator, with the schema `learner_w6verify`. The install, `AISearchClient`, `create_delta_sync_index` (a second run printed `already there`), `describe()`'s `ready` and `ONLINE_NO_PENDING_UPDATE`, and `similarity_search`'s `manifest` and `data_array` all worked as written; the index was ready a few minutes after cell 2. With the kept questions above, cell 8 printed `Done:`. Fixed after that run: the client printed "[NOTICE] Using a notebook authentication token..." up to five times in each search cell; `supply.client()` and each `similarity_search` now pass `disable_notice=True`, and a rerun printed none. This closes trainer gap 1 (the two settings are as proposed) and gap 2 except the run as an account in the learners' group, who have Can Use on `course-ai-search`.
+
+## Changes after the live test, 2026-12-12
+
+Tested by hand in Databricks as a learner account; every cell ran and every wrong answer was caught. Fixed from what the test found:
+
+- Step 3 said `Ready: no` for a few minutes; live, cell 3 printed `Ready: yes | State: ONLINE_TRIGGERED_UPDATE` on its first run. It now says either is fine, and names both states.
+- A question 1 on another topic of the page may find only Publication 556's passages (106 of them, against the page's 3). Step 4 now asks about agreeing with the audit findings, and step 5 says to use the **Stuck?** wording after 2 tries; that wording found the page's passage live.
+- The check with a wrong passages table name printed 3 red `GRPC Error received` log lines and 2 lines about cell 7. It now asks whether the table exists first, with logging off while it reads, and leaves out the cell 7 lines about the IRS audits page while the table name is wrong: one line names the table.
+- The `Cells:` line now says the gray numbers are not the cell numbers.
+
+`commands.sh` still prints `Not yet: 8 left.` and `Done:`; the wrong table name was tested offline with a stand-in Spark session.

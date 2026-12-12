@@ -12,7 +12,7 @@
 
 **Done when:** cell 6 prints `Done:` once cell 2 names each cited passage and your table is saved.
 
-**Cells:** a cell's number is its `# N.` comment, not the gray number.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **Optional part:** cell 7.
 
@@ -47,7 +47,7 @@ Why: each answer names a document and a section for each claim.
 
 1. At the top right, open the **Connect** menu.
 2. Select the compute that the trainer names. Compute is the computers that run your notebook.
-3. Run cell 1. It can take a minute.
+3. Run cell 1, the cell that starts with `# 1.`. It can take a minute. Databricks may draw a red underline under `import finished_system`. That is normal: the cell runs.
 
 You should see two answers in this form:
 
@@ -57,7 +57,7 @@ Answer 1 (from databricks-gpt-6-luna): The IRS tries to avoid repeat examination
 Answer 1 cites: document Publication 556, section Repeat examinations
 ```
 
-A live answer's words can differ. An answer marked `(the trainer's saved answer)` replaces a model answer that was not usable.
+A live answer's words can differ. An answer marked `(the trainer's saved answer)` replaces a model answer that was not usable. A line under it says why: tell the trainer.
 
 Notebook cell 1:
 
@@ -109,7 +109,7 @@ Why: a citation can name a section only if the passage keeps its section.
 5. In cell 4, type your number in place of `None` (no value yet), with no quotes.
 6. Run cell 4.
 
-You should see the number of passages your rule made beside your prediction, then each passage's section and length. A wrong prediction does not stop `Done:`.
+You should see the number of passages your rule made beside your prediction, then each passage's section and length. A wrong prediction does not stop `Done:`. A prediction in quotes, or still `None`, stops cell 4: it asks for a number.
 
 Notebook cell 3:
 
@@ -136,7 +136,7 @@ my_passages = split_document.split_and_show(document, rule, predicted)  # you do
 Why: your own index is built from this table. Cell 5 keeps the course's passages and adds yours.
 
 1. Ask the trainer for your learner number.
-2. In cell 5, type your number in place of `NN`, with two digits, such as `course.learner_07`. This is your schema, your own place for tables.
+2. In cell 5, type your number in place of `NN`, with two digits, such as `course.learner_07`. This is your schema, your own place for tables. It must be your own `learner_NN`.
 3. Run cell 5.
 
 You should see your table's name, such as `course.learner_07.passages`, its number of rows, and how many are yours.
@@ -174,7 +174,7 @@ print(check.in_notebook(globals()))
 
 ### If the model gives no answer
 
-Cell 1 shows the trainer's saved answer in its place. Use it in step 2. If cell 1 prints `(no answer)`, tell the trainer.
+Cell 1 shows the trainer's saved answer in its place, with a line that says why. Use it in step 2, and tell the trainer. If cell 1 prints `(no answer)`, tell the trainer.
 
 ### Finished early?
 

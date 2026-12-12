@@ -4,6 +4,7 @@ A document here is Markdown text. Its blocks are the pieces between blank lines.
 with "## " is a section heading. A block that starts with "# " is the title, which is not a section.
 Blocks before the first section heading are not passages. Every other block is a paragraph.
 """
+import re
 
 
 def blocks(document: str) -> list[tuple[str, str]]:
@@ -89,10 +90,12 @@ def save(schema: str, passages: list[dict[str, str]]) -> str:
     Returns:
         The line that cell 5 prints: the table's name, its rows, and how many are the learner's.
     """
+    schema = full_schema(schema)
+    if not re.fullmatch(r"course\.learner_\w+", schema, re.IGNORECASE) or schema.lower().endswith("_nn"):
+        return "Your schema must be your own learner_NN, such as learner_07. Type it, then run this cell again."
     from pyspark.sql import SparkSession
 
     spark = SparkSession.getActiveSession()
-    schema = full_schema(schema)
     table = f"{schema}.passages"
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
     course = spark.table("course.procedures.passages")
@@ -113,11 +116,18 @@ def split_and_show(document: str, rule: str, predicted: object) -> list[dict[str
         predicted: the number of passages the learner predicted.
 
     Returns:
-        The passages, or an empty list when the rule is not one of the two.
+        The passages, or an empty list when the rule is not one of the two or the prediction is not a number
+        (None, or a number in quotes, which the check does not accept either).
     """
     rule = str(rule).strip().lower()
     if rule not in ("sections", "paragraphs"):
         print('Type "sections" or "paragraphs" between the quotes of rule. Then run this cell again.')
+        return []
+    if predicted is None:
+        print("Type your prediction in place of None, as a number with no quotes, such as 5. Then run this cell again.")
+        return []
+    if isinstance(predicted, bool) or not isinstance(predicted, int):  # the check reads only a number
+        print("Type your prediction as a number, with no quotes, such as 5. Then run this cell again.")
         return []
     passages = split(document, rule, "IRS audits page", "public")
     print(f"Your rule made {len(passages)} passages. You predicted {predicted}.")

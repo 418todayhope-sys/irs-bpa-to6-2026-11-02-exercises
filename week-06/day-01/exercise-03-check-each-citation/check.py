@@ -63,7 +63,7 @@ def left(f: dict) -> list[str]:
         mine = grounded.claims(f["answer"], f["top3"])
         marks = [plain(m) for m in f.get("my_marks", [])]
         if len(marks) != len(mine):
-            out.append(f"In cell 4, type {len(mine)} marks, one for each claim cell 3 printed. "
+            out.append(f"In cell 4, type {grounded.count(len(mine), 'mark')}, one for each claim cell 3 printed. "
                        f"Cell 4 has {len(marks)}. Step 4.")
         for n, (claim, mark) in enumerate(zip(mine, marks), 1):
             if mark not in MARKS:
@@ -97,7 +97,7 @@ def report(f: dict) -> str:
     out = left(f)
     if not out:
         n = len(grounded.claims(f["answer"], f["top3"]))
-        return (f"Done: {n} claims of your answer marked, and the planted claim 3 caught: it cites "
+        return (f"Done: {grounded.count(n, 'claim')} of your answer marked, and the planted claim 3 caught: it cites "
                 "Publication 556, Recordings, which the search did not return.")
     return "\n".join([f"Not yet: {len(out)} left."] + ["- " + item for item in out])
 

@@ -83,8 +83,10 @@ def left(f: dict) -> list[str]:
     if not isinstance(f["predicted"], int) or isinstance(f["predicted"], bool):
         out.append("In cell 4, type your prediction as a number, with no quotes, such as 5. Step 3.")
     table = plain(f["table"])
-    if not re.fullmatch(r"course\.learner_\w+\.passages", table) or table.endswith("_nn.passages"):
+    if table.endswith("_nn.passages"):
         out.append("In cell 5, type your number in place of NN in your schema's name. Step 4.")
+    elif not re.fullmatch(r"course\.learner_\w+\.passages", table):
+        out.append("In cell 5, your schema must be your own learner_NN, such as learner_07. Step 4.")
     elif f["saved"] is None:
         out.append(f"Cell 6 could not read {f['table']}. Run cell 5 to save it. Step 4.")
     elif rule in ("sections", "paragraphs"):

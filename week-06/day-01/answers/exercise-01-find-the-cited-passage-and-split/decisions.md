@@ -56,3 +56,14 @@ A learner may type the schema in cell 5 as `learner_07`, the form exercise 2 ask
 ## Run in Databricks, 2026-12-08
 
 In the class workspace on serverless, on the week 6 setup made that day by `/Shared/to6-trainer/week-06/build_passages_and_index` (`course.procedures.passages`, 106 passages of Publication 556; the endpoint `course-ai-search`; `course.trainer.passages_index`), as an administrator, with the schema `learner_w6verify` in place of `learner_07`. Cell 1 got both answers from `databricks-gpt-6-luna`, citing Repeat examinations and Examination selection criteria; cell 2 found both rows; cell 5 saved 109 rows (106 and 3); cell 6 printed `Done:`. This closes trainer gaps 1 and 2 except the run as an account in the learners' group.
+
+## Changes after the live test, 2026-12-12
+
+Tested by hand in Databricks as a learner account; every cell ran and every wrong answer was caught. Fixed from what the test found:
+
+- Cell 1 showed `(the trainer's saved answer)` with no reason when the index or the model could not be reached (live: `course.trainer.passages_index` did not exist). `finished_system.ask()` now records why, and cell 1 prints `Why the saved answer: the search of course.trainer.passages_index could not be reached (<error type>). Tell the trainer.` (or `the model could not be reached`, or `the model's answer cited none of the 3 passages found`).
+- A schema that is not `learner_NN`, such as `tester_max`, got "type your number in place of NN". The check now says the schema must be your own `learner_NN`, such as `learner_07`; `save()` refuses such a schema with the same line and creates nothing.
+- Cell 4 accepted a prediction in quotes, `"3"`, while the check asks for a number. `split_and_show()` now refuses a prediction in quotes, or `None`, with the check's line, and splits nothing until it is a number.
+- The README and both notebooks: the `Cells:` line now says the gray numbers are not the cell numbers; step 1 names cell 1 by its `# 1.` and says the red underline under `import finished_system` is normal.
+
+`commands.sh` still prints `Not yet: 5 left.` and `Done:`; the new lines were tested offline with a stand-in search and model.

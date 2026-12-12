@@ -261,9 +261,9 @@ if MY_QUESTION:
 
 ### Workstation step (worth no points)
 
-**What you do:** Send one of today's questions to the search alone, from your Workstation's terminal, with no model, and read what comes back.
+**What you do:** Run the search from cell 3 again, from your Workstation's terminal, and compare its passages with cell 3's.
 
-**What it shows:** The search always returns 3 passages, even when none of them answers the question. So the answer "the documents do not say" comes from your clause, not from the search.
+**What it shows:** The terminal and this notebook search the same index, so the same question gets the same 3 passages.
 
 This step is worth no points, and the check cell does not read it. The trainer does it with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
 
@@ -273,8 +273,6 @@ This step is worth no points, and the check cell does not read it. The trainer d
 - **Index:** a searchable store of the passages. This step uses the trainer's shared index, `course.trainer.passages_index`, the same one this notebook uses.
 - **The search:** the step that takes a question and returns the passages closest to it in meaning.
 - **Top 3:** the 3 passages the search returns, nearest first.
-- **"The documents do not say":** the answer the model should give when no passage holds the answer.
-- **The clause:** the sentence you added to the instruction in step 4. It tells the model to give that answer.
 - **Terminal:** the window on your Workstation where you type commands.
 - **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
 - **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
@@ -282,16 +280,16 @@ This step is worth no points, and the check cell does not read it. The trainer d
 **Steps:**
 
 1. On your Workstation, open a terminal.
-2. Copy this command into the terminal and press Enter. Its question is one of the three that cell 3 asked.
+2. Copy this command into the terminal. Replace `<a question from cell 3>` with the first question that cell 3 printed, between the same quotes. Press Enter.
 
    Terminal:
 
    ```text
-   databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "How many days does a taxpayer have to send the records the examiner asks for?", "num_results": 3}'
+   databricks vector-search-indexes query-index course.trainer.passages_index -p course --json '{"columns": ["document", "section", "text"], "query_text": "<a question from cell 3>", "num_results": 3}'
    ```
 
-3. The terminal prints the 3 passages the search picked for this question. Read the text of each one.
-4. The question asks for a number of days. None of the 3 passages gives one, so none of them answers the question. The search picked 3 anyway: it always returns 3.
+3. The terminal prints the 3 passages the search picked for that question, each with its document, its section and its text.
+4. Compare their sections with the sections that cell 3 printed under the same question. They are the same sections, in the same order.
 
 ### Afterwards, together
 

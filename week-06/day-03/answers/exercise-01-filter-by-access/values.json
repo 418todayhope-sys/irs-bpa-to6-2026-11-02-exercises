@@ -1,0 +1,150 @@
+{
+ "question": "How does the IRS choose which returns to examine?",
+ "before": [
+  {
+   "asker": "analyst",
+   "group": "procedures-staff",
+   "labels": null,
+   "question": "How does the IRS choose which returns to examine?",
+   "top3": [
+    {
+     "passage_id": "publication-556-009",
+     "document": "Publication 556",
+     "section": "Examination selection criteria",
+     "text": "Your return may be selected for examination on the basis of computer scoring. A computer program called the Discriminant Inventory Function System (DIF) assigns a numeric score to each individual and some corporate tax returns after they have been processed. If your return is selected because of a high score under the DIF system, the potential is high that an examination of your return will result in a change to your income tax liability.\n\nYour return may also be selected for examination on the basis of information received from third-party documentation, such as Forms 1099 and W-2, that does not match the information reported on your return. Or, your return may be selected to address both the questionable treatment of an item and to study the behavior of similar taxpayers (a market segment) in handling a tax issue.\n\nIn addition, your return may be selected as a result of information received from other sources on potential noncompliance with the tax laws or inaccurate filing. This information can come from a number of sources, including newspapers, public records, and individuals. The information is evaluated for reliability and accuracy before it is used as the basis of an examination or investigation.",
+     "access_label": "public"
+    },
+    {
+     "passage_id": "internal-selection-review-001",
+     "document": "Internal procedure: selection review",
+     "section": "Before a selected return goes to an examiner",
+     "text": "Made up by the course for training. This is not an IRS document. A return that the case-selection model ranks for review goes first to a selection reviewer, not to an examiner. The reviewer reads the return and the three features that moved its score most. The reviewer sends the return to an examiner only when a second reviewer agrees. Each examiner group takes at most 40 selected returns from one market segment in a month.",
+     "access_label": "restricted"
+    },
+    {
+     "passage_id": "publication-556-008",
+     "document": "Publication 556",
+     "section": "Examination of Returns",
+     "text": "Your return may be examined for a variety of reasons, and the examination may take place in any one of several ways. After the examination, if any changes to your tax are proposed, you can either agree with those changes and pay any additional tax you may owe, or you can disagree with the changes and appeal the decision.",
+     "access_label": "public"
+    }
+   ],
+   "source": "saved"
+  },
+  {
+   "asker": "examiner",
+   "group": "examiners",
+   "labels": null,
+   "question": "How does the IRS choose which returns to examine?",
+   "top3": [
+    {
+     "passage_id": "publication-556-009",
+     "document": "Publication 556",
+     "section": "Examination selection criteria",
+     "text": "Your return may be selected for examination on the basis of computer scoring. A computer program called the Discriminant Inventory Function System (DIF) assigns a numeric score to each individual and some corporate tax returns after they have been processed. If your return is selected because of a high score under the DIF system, the potential is high that an examination of your return will result in a change to your income tax liability.\n\nYour return may also be selected for examination on the basis of information received from third-party documentation, such as Forms 1099 and W-2, that does not match the information reported on your return. Or, your return may be selected to address both the questionable treatment of an item and to study the behavior of similar taxpayers (a market segment) in handling a tax issue.\n\nIn addition, your return may be selected as a result of information received from other sources on potential noncompliance with the tax laws or inaccurate filing. This information can come from a number of sources, including newspapers, public records, and individuals. The information is evaluated for reliability and accuracy before it is used as the basis of an examination or investigation.",
+     "access_label": "public"
+    },
+    {
+     "passage_id": "internal-selection-review-001",
+     "document": "Internal procedure: selection review",
+     "section": "Before a selected return goes to an examiner",
+     "text": "Made up by the course for training. This is not an IRS document. A return that the case-selection model ranks for review goes first to a selection reviewer, not to an examiner. The reviewer reads the return and the three features that moved its score most. The reviewer sends the return to an examiner only when a second reviewer agrees. Each examiner group takes at most 40 selected returns from one market segment in a month.",
+     "access_label": "restricted"
+    },
+    {
+     "passage_id": "publication-556-008",
+     "document": "Publication 556",
+     "section": "Examination of Returns",
+     "text": "Your return may be examined for a variety of reasons, and the examination may take place in any one of several ways. After the examination, if any changes to your tax are proposed, you can either agree with those changes and pay any additional tax you may owe, or you can disagree with the changes and appeal the decision.",
+     "access_label": "public"
+    }
+   ],
+   "source": "saved"
+  }
+ ],
+ "labels": {
+  "procedures-staff": [
+   "restricted",
+   "public"
+  ],
+  "examiners": [
+   "public"
+  ]
+ },
+ "after": [
+  {
+   "asker": "analyst",
+   "group": "procedures-staff",
+   "labels": [
+    "restricted",
+    "public"
+   ],
+   "question": "How does the IRS choose which returns to examine?",
+   "top3": [
+    {
+     "passage_id": "publication-556-009",
+     "document": "Publication 556",
+     "section": "Examination selection criteria",
+     "text": "Your return may be selected for examination on the basis of computer scoring. A computer program called the Discriminant Inventory Function System (DIF) assigns a numeric score to each individual and some corporate tax returns after they have been processed. If your return is selected because of a high score under the DIF system, the potential is high that an examination of your return will result in a change to your income tax liability.\n\nYour return may also be selected for examination on the basis of information received from third-party documentation, such as Forms 1099 and W-2, that does not match the information reported on your return. Or, your return may be selected to address both the questionable treatment of an item and to study the behavior of similar taxpayers (a market segment) in handling a tax issue.\n\nIn addition, your return may be selected as a result of information received from other sources on potential noncompliance with the tax laws or inaccurate filing. This information can come from a number of sources, including newspapers, public records, and individuals. The information is evaluated for reliability and accuracy before it is used as the basis of an examination or investigation.",
+     "access_label": "public"
+    },
+    {
+     "passage_id": "internal-selection-review-001",
+     "document": "Internal procedure: selection review",
+     "section": "Before a selected return goes to an examiner",
+     "text": "Made up by the course for training. This is not an IRS document. A return that the case-selection model ranks for review goes first to a selection reviewer, not to an examiner. The reviewer reads the return and the three features that moved its score most. The reviewer sends the return to an examiner only when a second reviewer agrees. Each examiner group takes at most 40 selected returns from one market segment in a month.",
+     "access_label": "restricted"
+    },
+    {
+     "passage_id": "publication-556-008",
+     "document": "Publication 556",
+     "section": "Examination of Returns",
+     "text": "Your return may be examined for a variety of reasons, and the examination may take place in any one of several ways. After the examination, if any changes to your tax are proposed, you can either agree with those changes and pay any additional tax you may owe, or you can disagree with the changes and appeal the decision.",
+     "access_label": "public"
+    }
+   ],
+   "source": "saved"
+  },
+  {
+   "asker": "examiner",
+   "group": "examiners",
+   "labels": [
+    "public"
+   ],
+   "question": "How does the IRS choose which returns to examine?",
+   "top3": [
+    {
+     "passage_id": "publication-556-009",
+     "document": "Publication 556",
+     "section": "Examination selection criteria",
+     "text": "Your return may be selected for examination on the basis of computer scoring. A computer program called the Discriminant Inventory Function System (DIF) assigns a numeric score to each individual and some corporate tax returns after they have been processed. If your return is selected because of a high score under the DIF system, the potential is high that an examination of your return will result in a change to your income tax liability.\n\nYour return may also be selected for examination on the basis of information received from third-party documentation, such as Forms 1099 and W-2, that does not match the information reported on your return. Or, your return may be selected to address both the questionable treatment of an item and to study the behavior of similar taxpayers (a market segment) in handling a tax issue.\n\nIn addition, your return may be selected as a result of information received from other sources on potential noncompliance with the tax laws or inaccurate filing. This information can come from a number of sources, including newspapers, public records, and individuals. The information is evaluated for reliability and accuracy before it is used as the basis of an examination or investigation.",
+     "access_label": "public"
+    },
+    {
+     "passage_id": "publication-556-008",
+     "document": "Publication 556",
+     "section": "Examination of Returns",
+     "text": "Your return may be examined for a variety of reasons, and the examination may take place in any one of several ways. After the examination, if any changes to your tax are proposed, you can either agree with those changes and pay any additional tax you may owe, or you can disagree with the changes and appeal the decision.",
+     "access_label": "public"
+    },
+    {
+     "passage_id": "publication-556-019",
+     "document": "Publication 556",
+     "section": "The Examination",
+     "text": "An examination usually begins when you are notified that your return has been selected. The IRS will tell you which records you will need. The examination can proceed more easily if you gather your records before any interview.\n\nAny proposed changes to your return will be explained to you or your authorized representative. It is important that you understand the reasons for any proposed changes. You should not hesitate to ask about anything that is unclear to you.\n\nThe IRS must follow the tax laws set forth by Congress in the Internal Revenue Code. The IRS also follows Treasury Regulations, other rules, and procedures that were written to administer the tax laws and court decisions. However, the IRS can lose cases that involve taxpayers with the same issue and still apply its interpretation of the law to your situation.\n\nMost taxpayers agree to changes proposed by examiners, and the examinations are closed at this level. If you do not agree, you can appeal any proposed change by following the procedures provided to you by the IRS. A more complete discussion of appeal rights is found later under Appeal Rights.",
+     "access_label": "public"
+    }
+   ],
+   "source": "saved"
+  }
+ ],
+ "test_result": {
+  "passed": true,
+  "labels": [
+   "public"
+  ],
+  "questions": 3,
+  "found": [],
+  "source": "saved"
+ }
+}

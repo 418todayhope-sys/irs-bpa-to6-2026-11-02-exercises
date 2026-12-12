@@ -173,6 +173,7 @@ Monday to Wednesday run in the class's Databricks workspace, from your Git folde
 |---|---|---|
 | 1 | [Three exercise notebooks](week-06/day-01/README.md) | [Ask the documents: the cited passage, your own index, and each citation checked](week-06/day-01/README.md) |
 | 2 | [Three exercise notebooks](week-06/day-02/README.md) | [Measure the system: the search, one mark per answer, and "the documents do not say"](week-06/day-02/README.md) |
+| 3 | [Three exercise notebooks](week-06/day-03/README.md) | [Filter by access, mark the passages as data, and show the cited guidance beside the score](week-06/day-03/README.md) |
 
 ## When an exercise needs AI access
 

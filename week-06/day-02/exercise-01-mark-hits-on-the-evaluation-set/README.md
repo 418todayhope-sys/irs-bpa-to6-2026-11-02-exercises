@@ -68,7 +68,8 @@ schema = "learner_NN"
 import os, sys
 sys.path.insert(0, os.getcwd())  # finds evaluation.py and check.py beside this notebook. You do not need to change it.
 assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
-import evaluation
+import importlib, evaluation
+importlib.reload(evaluation)  # after a Pull, use the new file, not the copy Python kept from before
 
 index_name, questions = evaluation.start(spark, schema)
 ```
@@ -227,7 +228,8 @@ Notebook cell 9:
 # 9. Check. You do not need to read this code. It runs check.py, beside this notebook.
 import os, sys
 sys.path.insert(0, os.getcwd())
-import check
+import importlib, check
+importlib.reload(check)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(check.in_notebook(globals(), spark))
 ```

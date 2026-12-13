@@ -59,7 +59,9 @@ folder = os.getcwd()  # this notebook's folder; the copy in the answers folder f
 if not os.path.exists(os.path.join(folder, "marking.py")):
     folder = os.path.join(folder, "..", "..", "exercise-02-mark-each-answer")
 sys.path.insert(0, folder)
-import marking, check
+import importlib, marking, check
+for module in (marking, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 try:
     rows = [row.asDict(recursive=True) for row in spark.table(TABLE).collect()]

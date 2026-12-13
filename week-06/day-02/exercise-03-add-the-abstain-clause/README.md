@@ -66,7 +66,9 @@ folder = os.getcwd()  # this notebook's folder, where abstain.py and check.py ar
 if not os.path.exists(os.path.join(folder, "abstain.py")):
     folder = os.path.join(folder, "..", "..", "exercise-03-add-the-abstain-clause")
 sys.path.insert(0, folder)  # for the cells below
-import abstain, check
+import importlib, abstain, check
+for module in (abstain, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 QUESTIONS = abstain.questions(USE_SAVED)  # the evaluation set's rows with no expected passage
 print("Index:", INDEX)

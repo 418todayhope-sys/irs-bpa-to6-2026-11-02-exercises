@@ -19,7 +19,7 @@ The rows come from those JSON files at run time, through `day-02-course-data.py`
    - `Exercise 1 marks question_id [1, 2, 3, 4, 5, 6, 7, 8]`
    - `course.procedures.saved_answers 7 rows, answer_id [1, 2, 3, 4, 5, 6, 7]`
    - the schema of `saved_answers`: `expected_passage` a struct of `document` and `section`, `top3` an array of them, `cited` an array of structs of `document`, `section` and `text`
-5. **Do not run Wednesday's setup yet.** It adds two restricted passages to the trainer's index. Tuesday's searches have no access filter, so a restricted passage could take a place in a top 3 and change a learner's hit rate. Run `day-03-setup.ipynb` only after Tuesday's class.
+5. Wednesday's setup can run any time after this one. It adds two restricted passages to the course's table and the trainer's index, but Monday's and Tuesday's given code reads and searches only public passages, so they never reach those days.
 
 ## The columns
 

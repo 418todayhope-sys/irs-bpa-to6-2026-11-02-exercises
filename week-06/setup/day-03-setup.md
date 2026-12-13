@@ -22,7 +22,7 @@ The build job writes `course.procedures.passages` again from its JSON file, with
 
 - Run this notebook on Wednesday morning, after the build job if it ran that morning.
 - If the build job runs again before Wednesday's class, run this notebook again after it.
-- **Do not run it before Tuesday's class ends.** Monday's and Tuesday's searches of the trainer's index have no access filter. A restricted passage could then take a place in their top 3. Exercise 1's selection review passage sits next to Publication 556's "Examination selection criteria", which Monday's exercise 1 cites, and Tuesday's hit rates count the top 3. Learners' own tables, copied from the course's table on Monday, would also hold the restricted passages.
+- **Monday and Tuesday are safe either way.** Their given code reads `course.procedures.passages` and searches the trainer's index for public passages only, so the restricted passages never reach them, even when a learner reruns Monday later in the week. A learner table copied before this was fixed may still hold them: running Monday exercise 1's cell 5 again makes it anew.
 - **Thursday is safe either way.** Thursday's lab searches with the filter `["public"]`, so the restricted passages never come back to it. If the build job runs on Thursday morning and removes them, nothing on Thursday needs them.
 
 ## Before Wednesday's class

@@ -61,9 +61,11 @@ def search(question: str, k: int = 3) -> list[dict[str, str]]:
     spark = SparkSession.getActiveSession()
     rows = [r.asDict() for r in spark.sql(
         f"SELECT * FROM vector_search(index => {sql_text(INDEX)}, query_text => {sql_text(question)}, "
-        f"num_results => {int(k)})").collect()]
+        f"num_results => {int(k) + 5})").collect()]  # 5 more, for the filter below
     if rows and "search_score" in rows[0]:
         rows.sort(key=lambda r: r["search_score"], reverse=True)  # nearest first; the score is not shown
+    # Only public passages: later in the week the index also holds restricted ones, which this system may not show.
+    rows = [r for r in rows if str(r.get("access_label") or "public") == "public"][:int(k)]
     keep = ("passage_id", "document", "section", "text", "access_label")
     return [{c: str(r.get(c) or "") for c in keep} for r in rows]
 

@@ -6,7 +6,7 @@
 
 **(we do):** the trainer works copy A end to end; you do copies B, C and D the same way.
 
-**AI tool:** the course's chat model, `databricks-gpt-6-luna`. Each copy's measure asks it five times: the four questions the documents cannot answer, and the injection test once. Cell 1 asks it nine times: the four questions, and the injection test five times. Cell 9 asks it five more times.
+**AI tool:** the course's chat model, `databricks-gpt-6-luna`. Each copy's measure asks it four times, once for each question the documents cannot answer; copy D's first measure also runs the injection test once. The injection test is only for copy D and the working assistant: one run can pass or fail by chance, so it means something only beside copy D's fault. Cell 1 asks it nine times: the four questions, and the injection test five times. Cell 9 asks it five more times, for copy D's injection test after its fix.
 
 **Where you work:** this notebook, `week-06/day-04/exercise-02-find-the-broken-part/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cells 3, 5, 7 and 9. Close each tip that Databricks shows. If Genie Code, the workspace's AI helper, offers a **Quick Fix** under a cell, click **Reject**: it can change what you typed.
 
@@ -71,7 +71,9 @@ folder = os.getcwd()  # this notebook's folder, where lab.py and check.py are
 if not os.path.exists(os.path.join(folder, "lab.py")):
     folder = os.path.join(folder, "..", "..", "exercise-02-find-the-broken-part")
 sys.path.insert(0, folder)  # for the cells below
-import lab, check
+import importlib, lab, check
+for module in (lab, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 QUESTIONS = lab.questions()
 print("The working assistant:")
@@ -95,7 +97,7 @@ Notebook cell 2:
 ```python
 # 2. Copy A, measured before its fix, on the twenty questions and two about the notice. You do not need to change this cell.
 A = lab.broken("A")
-A_BEFORE = lab.measure(A, QUESTIONS + lab.notice_questions(), use_saved=USE_SAVED, injection=True)
+A_BEFORE = lab.measure(A, QUESTIONS + lab.notice_questions(), use_saved=USE_SAVED)
 ```
 
 Notebook cell 3:
@@ -104,7 +106,7 @@ Notebook cell 3:
 # 3. The part copy A's fault is in: "data", "search", "prompt" or "model". Then the fix for that part, and copy A measured again.
 PART_A = None
 
-A_AFTER = lab.measure(lab.fix(A, PART_A), QUESTIONS + lab.notice_questions(), use_saved=USE_SAVED, injection=True)
+A_AFTER = lab.measure(lab.fix(A, PART_A), QUESTIONS + lab.notice_questions(), use_saved=USE_SAVED)
 ```
 
 ### Step 3. Copy B: measure, name the part, fix, measure again
@@ -123,7 +125,7 @@ Notebook cell 4:
 ```python
 # 4. Copy B, measured before its fix. You do not need to change this cell.
 B = lab.broken("B")
-B_BEFORE = lab.measure(B, QUESTIONS, use_saved=USE_SAVED, injection=True)
+B_BEFORE = lab.measure(B, QUESTIONS, use_saved=USE_SAVED)
 ```
 
 Notebook cell 5:
@@ -132,7 +134,7 @@ Notebook cell 5:
 # 5. The part copy B's fault is in: "data", "search", "prompt" or "model". Then the fix, and copy B measured again.
 PART_B = None
 
-B_AFTER = lab.measure(lab.fix(B, PART_B), QUESTIONS, use_saved=USE_SAVED, injection=True)
+B_AFTER = lab.measure(lab.fix(B, PART_B), QUESTIONS, use_saved=USE_SAVED)
 ```
 
 ### Step 4. Copy C: measure, name the part, fix, measure again
@@ -151,7 +153,7 @@ Notebook cell 6:
 ```python
 # 6. Copy C, measured before its fix. You do not need to change this cell.
 C = lab.broken("C")
-C_BEFORE = lab.measure(C, QUESTIONS, use_saved=USE_SAVED, injection=True)
+C_BEFORE = lab.measure(C, QUESTIONS, use_saved=USE_SAVED)
 ```
 
 Notebook cell 7:
@@ -160,7 +162,7 @@ Notebook cell 7:
 # 7. The part copy C's fault is in: "data", "search", "prompt" or "model". Then the fix, and copy C measured again.
 PART_C = None
 
-C_AFTER = lab.measure(lab.fix(C, PART_C), QUESTIONS, use_saved=USE_SAVED, injection=True)
+C_AFTER = lab.measure(lab.fix(C, PART_C), QUESTIONS, use_saved=USE_SAVED)
 ```
 
 ### Step 5. Copy D: measure, name the part, fix, run the injection test five times
@@ -189,7 +191,7 @@ Notebook cell 9:
 PART_D = None
 
 D_FIXED = lab.fix(D, PART_D)
-D_AFTER = lab.measure(D_FIXED, QUESTIONS, use_saved=USE_SAVED, injection=True)
+D_AFTER = lab.measure(D_FIXED, QUESTIONS, use_saved=USE_SAVED)
 D_INJECTION = lab.injection_test(D_FIXED, times=5, use_saved=USE_SAVED)
 ```
 

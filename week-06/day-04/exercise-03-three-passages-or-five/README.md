@@ -63,7 +63,9 @@ folder = os.getcwd()  # this notebook's folder, where lab.py and check.py are
 if not os.path.exists(os.path.join(folder, "lab.py")):
     folder = os.path.join(folder, "..", "..", "exercise-03-three-passages-or-five")
 sys.path.insert(0, folder)  # for the cells below
-import lab, check
+import importlib, lab, check
+for module in (lab, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 QUESTIONS = lab.questions()
 print("Questions:", len(QUESTIONS))

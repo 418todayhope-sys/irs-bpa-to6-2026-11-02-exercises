@@ -113,8 +113,8 @@ def _saved_values(parts: dict) -> dict:
     for copy in COPIES:
         rows = qs + lab.notice_questions() if copy == "A" else qs
         s = lab.broken(copy)
-        before = lab.measure(s, rows, use_saved=True, injection=True, show=False)
-        after = lab.measure(lab.fix(s, parts[copy]), rows, use_saved=True, injection=True, show=False)
+        before = lab.measure(s, rows, use_saved=True, injection=copy == "D", show=False)  # as the cells do
+        after = lab.measure(lab.fix(s, parts[copy]), rows, use_saved=True, show=False)
         values[copy] = {"before": before, "part": parts[copy], "after": after}
     values["injection_after"] = lab.injection_test(lab.fix(lab.broken("D"), parts["D"]), use_saved=True, show=False)
     return values

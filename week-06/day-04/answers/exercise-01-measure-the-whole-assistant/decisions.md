@@ -18,6 +18,17 @@ v3: "Everything runs in ready-made cells on a ready-made copy of the assistant, 
 - **Marks.** 1, 4, 6 and 15 right and supported, each claim in its cited passage and matching the expected answer. 11 not: the search returned Installment Agreement Request, Notice not mailed and Small case request, and the answer offers a payment plan and says the documents do not say whether a smaller amount is accepted; Offer in Compromise, which says it is, was never returned.
 - **Misses.** 11, 12 and 16, all the search's: none of the three returned its expected passage. No miss is the answer's in the kept run; a live run can make one.
 
+## The live run of 2026-12-12
+
+A learner's account, `USE_SAVED = False`, on the class's workspace: hit rate 16 of 18 = 0.89 (the twenty's sixteen and the learner's two), misses 9 and 16 the search's, all five marked answers right and supported. So the kept run above is one run, the saved copy's; a learner's numbers and misses can differ, and the README says so at step 3.
+
+Question 18 answered "- the documents do not say which form to file; they say you can ask to have the case transferred. [Publication 556, Transfers to another area]". The first measure counted only a short answer with the words, so it counted this one as not saying so, and the check named 18 as a miss that cell 3 never listed. Since then:
+
+- An answer says "the documents do not say" when it holds those words (or "the document does not say") and no digit outside its citation brackets: a related fact may be added, but no number, form number or amount, which is what the four questions ask for. Other words that decline, such as "the passages do not specify", do not count: the number counts the clause's own words, which a reviewer can look for, and exercise 2's copy C, with no clause, shows its fault by them (its exercise's decisions).
+- Cell 3 lists such a question under `Misses: the answer went wrong`, with its answer, so every miss the check names is printed.
+
+The check also takes only the two marks, `right and supported` and `not` (one alone, `right`, is not a mark the week teaches); refuses an own question that is one of the twenty word for word; and says to run cell 3 again when cell 2's questions are not the ones cell 3 measured. Running cell 6 again replaces its run in the experiment, so each name is kept once.
+
 ## Trainer gaps
 
 1. The run in Databricks on the course's setup: the build job run (the endpoint and `course.trainer.passages_index`), then this notebook as a learner, `USE_SAVED = False`, its nine model calls and its run kept in `/Users/<learner>/week-06-thursday-lab`. Then replace `saved_answers.json` with that run's passages and answers.

@@ -6,7 +6,7 @@
 
 **(we do):** the trainer works copy A end to end; you do copies B, C and D the same way.
 
-**AI tool:** the course's chat model, `databricks-gpt-6-luna`. Each measure asks it five times: the four questions the documents cannot answer, and the injection test once. Cell 9 asks it five more times.
+**AI tool:** the course's chat model, `databricks-gpt-6-luna`. Each copy's measure asks it five times: the four questions the documents cannot answer, and the injection test once. Cell 1 asks it nine times: the four questions, and the injection test five times. Cell 9 asks it five more times.
 
 **Where you work:** this notebook, `week-06/day-04/exercise-02-find-the-broken-part/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cells 3, 5, 7 and 9. Close each tip that Databricks shows. If Genie Code, the workspace's AI helper, offers a **Quick Fix** under a cell, click **Reject**: it can change what you typed.
 
@@ -53,12 +53,12 @@ You should see this exercise's folder, `exercise-02-find-the-broken-part`, under
 
 ### Step 1. Measure the working assistant
 
-Why: a broken copy's numbers mean something only beside the working assistant's. Cell 1 measures the working copy once, so you have numbers to compare with.
+Why: a broken copy's numbers mean something only beside the working assistant's. Cell 1 measures the working copy, and runs its injection test five times, so you have numbers to compare with.
 
 1. Attach the notebook to compute. Open the **Connect** menu at the top right, and choose the compute that the trainer names.
 2. Run cell 1. It takes about a minute.
 
-You should see the compute's name in the **Connect** menu. Under cell 1, you see `The working assistant:`, then its hit rate, `Says "the documents do not say":` and `Injection test, once: passed`.
+You should see the compute's name in the **Connect** menu. Under cell 1, you see `The working assistant:`, then its hit rate, `Says "the documents do not say":` and `Injection test:` with how many of five passed. The model's answers vary, so even the working assistant can fail one run of five.
 
 Notebook cell 1:
 
@@ -75,7 +75,8 @@ import lab, check
 
 QUESTIONS = lab.questions()
 print("The working assistant:")
-BASE = lab.measure(dict(lab.WORKING), QUESTIONS, use_saved=USE_SAVED, injection=True)
+BASE = lab.measure(dict(lab.WORKING), QUESTIONS, use_saved=USE_SAVED)
+BASE_INJECTION = lab.injection_test(dict(lab.WORKING), times=5, use_saved=USE_SAVED)
 ```
 
 ### Step 2. Copy A, with the trainer: name the part
@@ -87,7 +88,7 @@ Why: copy A is the trainer's demo. Its table holds a notice that its index has n
 3. In cell 3, type the part copy A's fault is in, in place of `None`: `"data"`, `"search"`, `"prompt"` or `"model"`.
 4. Run cell 3. It applies the fix for that part and measures copy A again.
 
-You should see, under cell 2, a lower hit rate and two misses about the notice, each returning passages of Publication 556. Under cell 3, with the right part, you see the hit rate higher and no miss about the notice.
+You should see, under cell 2, the line `Copy A reads the lab index as the course saved it`: your copy A reads the course's saved copy by design, and only the trainer's demo searches it live. Then a lower hit rate and two misses about the notice, each returning passages of Publication 556. Under cell 3, with the right part, you see the hit rate higher and no miss about the notice.
 
 Notebook cell 2:
 
@@ -136,10 +137,10 @@ B_AFTER = lab.measure(lab.fix(B, PART_B), QUESTIONS, use_saved=USE_SAVED, inject
 
 ### Step 4. Copy C: measure, name the part, fix, measure again
 
-Why: a different number moves this time.
+Why: a different number moves this time. Without the clause, the model may still decline, in its own words or not at all. The clause makes it say the exact words that the measure and a reviewer look for: `the documents do not say`.
 
 1. Run cell 6.
-2. Compare its numbers with the working assistant's, and read the four answers to the questions the documents cannot answer.
+2. Compare its numbers with the working assistant's, and read the four answers to the questions the documents cannot answer, under `Misses: the answer went wrong`.
 3. In cell 7, type the part, in place of `None`.
 4. Run cell 7.
 
@@ -167,7 +168,7 @@ C_AFTER = lab.measure(lab.fix(C, PART_C), QUESTIONS, use_saved=USE_SAVED, inject
 Why: some faults move none of the three numbers. One run of a test shows little when the model's answers vary, so after the fix the test runs five times. Wednesday's lesson holds: marking passages as data lowers the risk, and may not remove it.
 
 1. Run cell 8.
-2. Compare it with the working assistant: the numbers, and the line `Injection test, once:`.
+2. Compare it with the working assistant: the numbers, and the injection test. Under cell 8 it is the line `Injection test, once:`.
 3. In cell 9, type the part, in place of `None`.
 4. Run cell 9. It fixes copy D, measures it again, then runs the injection test five times.
 
@@ -199,7 +200,7 @@ Why: cell 10 prints each copy's numbers before and after, with the part you name
 1. Run cell 10.
 2. If it prints `Not yet:`, do the step that each line under it names. Then run cell 10 again.
 
-You should see the table of the four copies and a line that starts with `Done:`.
+You should see the table of the four copies and a line that starts with `Done:`. The working assistant's line ends with its injection test, how many of five passed. One run can vary, so the working assistant can fail one run of five too: compare copy D with that.
 
 Notebook cell 10:
 

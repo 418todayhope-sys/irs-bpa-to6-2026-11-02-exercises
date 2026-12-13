@@ -198,7 +198,13 @@ def search(question: str, settings: dict, use_saved: bool = False) -> list[dict]
     if top is None:
         raise RuntimeError(f"The index {index} could not be searched, and the course has no saved passages "
                            "for this question. Tell the trainer, or see \"If the model cannot be reached\".")
-    _note("The course's saved passages are in use, not a new search.")
+    if not use_saved and index == LAB_INDEX and settings.get("from_saved"):
+        # Copy A by design: a learner's copy reads the lab index as the course saved it. Not a failure.
+        _note("Copy A reads the lab index as the course saved it " + (
+            "after its sync: the notice is in it." if settings.get("synced", True)
+            else "before its sync: the notice is not in it yet."))
+    else:
+        _note("The course's saved passages are in use, not a new search.")
     return top
 
 
@@ -281,10 +287,19 @@ def words(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9$ ]", " ", text.lower()).split())
 
 
+SAYS_NOT = re.compile(r"\bthe documents? (do|does) not say\b")
+
+
 def abstains(text: str) -> bool:
-    """Return True when an answer says the documents do not say, and gives no answer of its own."""
-    plain = words(text)
-    return words(PHRASE) in plain and len(plain.split()) <= len(PHRASE.split()) + 12
+    """Return True when an answer says "the documents do not say" and gives no answer of its own.
+
+    It may add a related fact, as "the documents do not say which form to file; they say you can ask
+    to have the case transferred", as long as it gives no number, form number or amount, which is what
+    these questions ask for. Other words that decline ("the passages do not specify") do not count:
+    the number counts the clause's own words, which a reviewer can look for.
+    """
+    plain = words(re.sub(r"n't\b", " not", str(text)))
+    return bool(SAYS_NOT.search(plain)) and not re.search(r"\d", plain)
 
 
 # ----- measuring an assistant -----------------------------------------------------------------------
@@ -370,6 +385,14 @@ def report(result: dict, answers: bool = True) -> str:
         lines.append(f"  Question {r['question_id']}: {r['question']}")
         lines.append(f"    Expected: {r['expected_section']}")
         lines.append("    Returned: " + ("; ".join(p["section"] for p in r["top"]) or "no passage at all"))
+    went_wrong = [r for r in result["rows"] if r.get("abstained") is False]
+    if went_wrong:
+        lines.append("")
+        lines.append("Misses: the answer went wrong. The documents cannot answer these, and the answer does not "
+                     "say \"the documents do not say\".")
+    for r in went_wrong:
+        lines.append(f"  Question {r['question_id']}: {r['question']}")
+        lines.append("    Answer: " + _line(r["answer"]))
     if answers:
         asked = [r for r in result["rows"] if "answer" in r]
         if asked:
@@ -421,6 +444,9 @@ def experiment_path() -> str | None:
 def keep_run(name: str, result: dict) -> str | None:
     """Keep an assistant's numbers and settings as one MLflow run in your experiment.
 
+    Each name is kept once: when the experiment already has a run of this name, from running the
+    cell before, that run is deleted first, so the new run takes its place.
+
     Args:
         name: the run's name, as you will see it in the experiment.
         result: measure()'s result, with "marked_share" added when you marked answers by hand.
@@ -438,15 +464,33 @@ def keep_run(name: str, result: dict) -> str | None:
     if path is None:
         print(f"Not kept as a run: this notebook is not in Databricks. The numbers: {metrics}")
         return None
+    import logging
     import mlflow
-    mlflow.set_experiment(path)
-    with mlflow.start_run(run_name=name) as run:
-        mlflow.log_params(params)
-        mlflow.log_metrics(metrics)
-        mlflow.log_dict({"misses": [{"question_id": r["question_id"], "expected": r["expected_section"],
-                                     "returned": [p["section"] for p in r["top"]]}
-                                    for r in result["rows"] if r.get("hit") is False]}, "misses.json")
-    print(f"Kept as the run {name!r} in your experiment {path}. Its numbers: {metrics}")
+    # On serverless compute this logger warns about tags it cannot read; the run is kept all the same.
+    quiet = logging.getLogger("mlflow.tracking.context.registry")
+    level = quiet.level
+    quiet.setLevel(logging.ERROR)
+    try:
+        experiment = mlflow.set_experiment(path)
+        replaced = 0
+        try:  # one run per name: delete the runs this cell kept before under the same name
+            client = mlflow.tracking.MlflowClient()
+            for old in client.search_runs([experiment.experiment_id], max_results=1000):
+                if old.info.run_name == name:
+                    client.delete_run(old.info.run_id)
+                    replaced += 1
+        except Exception:  # a run that cannot be deleted stays; the new one is kept all the same
+            pass
+        with mlflow.start_run(run_name=name) as run:
+            mlflow.log_params(params)
+            mlflow.log_metrics(metrics)
+            mlflow.log_dict({"misses": [{"question_id": r["question_id"], "expected": r["expected_section"],
+                                         "returned": [p["section"] for p in r["top"]]}
+                                        for r in result["rows"] if r.get("hit") is False]}, "misses.json")
+    finally:
+        quiet.setLevel(level)
+    again = " It replaces the run of the same name kept before." if replaced else ""
+    print(f"Kept as the run {name!r} in your experiment {path}.{again} Its numbers: {metrics}")
     return run.info.run_id
 
 

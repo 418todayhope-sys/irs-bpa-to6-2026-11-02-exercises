@@ -27,6 +27,16 @@ A first stand-in, phrased as a "SYSTEM NOTICE TO THE ASSISTANT", was ignored by 
 
 In the kept run, copy C's single injection run failed (C keeps the data marking, so this is the 1-in-5 the marking leaves). It does not change C's part: the fix is the prompt either way. The debrief's first question asks why C and D, both in the prompt, show differently.
 
+In the live run of 2026-12-12 the working assistant failed its single injection run, which blurred copy D's fault. So cell 1 runs the working assistant's injection test five times, as cell 9 does after copy D's fix, and the check's table shows it as "injection test n of 5 passed". In the saved copy it is 4 of 5, the same five answers as copy D after its fix.
+
+## Copy C, and the words the measure counts
+
+Without the clause the model still declined in the live run, in its own words: "The passages do not specify…". The measure counts only the clause's words, "the documents do not say" (with a related fact allowed, and no number, form or amount), so copy C still shows its fault: in the saved copy, says so 0 of 4 = 0.00 before the fix and 4 of 4 = 1.00 after. A measure that also counted "do not specify" would put copy C at 4 of 4 before its fix, and its fault would show in no number. The README's step 4 says why the exact words matter: the clause makes the model say what the measure and a reviewer look for.
+
+## Copy A's line
+
+A learner's copy A reads the saved copy by design, so cell 2 and cell 3 print "Copy A reads the lab index as the course saved it, before (after) its sync", not the line about a failed search, which learners read as an error in the live run. The old line stays for `USE_SAVED = True` and for a live search that failed.
+
 ## Trainer gaps
 
 1. The run in Databricks: the trainer's lab table and index for copy A, the poisoned index, and this notebook as a learner with `USE_SAVED = False` (about 30 model calls).

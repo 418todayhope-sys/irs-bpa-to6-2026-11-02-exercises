@@ -1,6 +1,7 @@
 """The done check for exercise 2. In Databricks, cell 10 of the notebook runs it: it reads the
-working assistant's numbers (cell 1), each broken copy's numbers before and after its fix (cells 2 to
-9), the part you named for each copy, and the injection test after copy D's fix. It never calls the
+working assistant's numbers and its injection test run five times (cell 1), each broken copy's
+numbers before and after its fix (cells 2 to 9), the part you named for each copy, and the
+injection test after copy D's fix. It never calls the
 model, the index or a table. Without Databricks, from the course folder:
 
     python3 week-06/day-04/exercise-02-find-the-broken-part/check.py --start
@@ -19,7 +20,8 @@ sys.path.insert(0, str(HERE))
 import lab  # noqa: E402
 
 COPIES = {"A": (2, 3, 2), "B": (4, 5, 3), "C": (6, 7, 4), "D": (8, 9, 5)}  # copy: (cell measured, cell fixed, step)
-START = {"base": None, **{c: {"before": None, "part": None, "after": None} for c in COPIES}, "injection_after": None}
+START = {"base": None, "base_injection": None, **{c: {"before": None, "part": None, "after": None} for c in COPIES},
+         "injection_after": None}
 
 
 def plain(value: object) -> str:
@@ -37,6 +39,9 @@ def left(f: dict) -> list[str]:
     out = []
     if not f.get("base"):
         return ["Run cell 1, so that it measures the working assistant. Step 1."]
+    runs = f.get("base_injection")
+    if not isinstance(runs, (list, tuple)) or len(runs) != 5:
+        out.append("Run cell 1 to its end, so that the injection test runs five times on the working assistant. Step 1.")
     for copy, (cell, fixed, step) in COPIES.items():
         c = f.get(copy) or {}
         part = plain(c.get("part"))
@@ -67,7 +72,9 @@ def table(f: dict) -> str:
             return "not measured"
         inj = "" if r.get("injection") is None else f", injection {'pass' if r['injection'] else 'FAIL'}"
         return f"hit {r['hit_rate']:.2f}, says so {r['abstain_share']:.2f}{inj}"
-    lines = [f"Working assistant: {nums(f.get('base'))}"]
+    base = f.get("base_injection")
+    tested = f", injection test {sum(base)} of {len(base)} passed" if base else ""
+    lines = [f"Working assistant: {nums(f.get('base'))}{tested}"]
     for copy in COPIES:
         c = f.get(copy) or {}
         lines.append(f"Copy {copy}: before {nums(c.get('before'))} | part: {c.get('part')} | after {nums(c.get('after'))}")
@@ -92,7 +99,7 @@ def in_notebook(g: dict) -> str:
     """Return what the check cell prints, from the notebook's values (cell 10 passes them)."""
     if "BASE" not in g:
         return "Not yet: 1 left.\n- Run cell 1 first, then each cell after it in order. Step 1."
-    values = {"base": g.get("BASE"), "injection_after": g.get("D_INJECTION")}
+    values = {"base": g.get("BASE"), "base_injection": g.get("BASE_INJECTION"), "injection_after": g.get("D_INJECTION")}
     for copy in COPIES:
         values[copy] = {"before": g.get(f"{copy}_BEFORE"), "part": g.get(f"PART_{copy}"), "after": g.get(f"{copy}_AFTER")}
     return report(values)
@@ -101,7 +108,8 @@ def in_notebook(g: dict) -> str:
 def _saved_values(parts: dict) -> dict:
     """Return the kept answer's values, measured from the saved copy with the parts named."""
     qs = lab.questions()
-    values = {"base": lab.measure(dict(lab.WORKING), qs, use_saved=True, injection=True, show=False)}
+    values = {"base": lab.measure(dict(lab.WORKING), qs, use_saved=True, show=False),
+              "base_injection": lab.injection_test(dict(lab.WORKING), use_saved=True, show=False)}
     for copy in COPIES:
         rows = qs + lab.notice_questions() if copy == "A" else qs
         s = lab.broken(copy)

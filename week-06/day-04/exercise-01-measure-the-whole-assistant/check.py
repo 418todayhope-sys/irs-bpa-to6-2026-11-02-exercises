@@ -19,8 +19,7 @@ sys.path.insert(0, str(HERE))
 import lab  # noqa: E402
 
 RIGHT, NOT = "right and supported", "not"
-SAID = {"right and supported": RIGHT, "right": RIGHT, "supported": RIGHT, "not": NOT,
-        "not right": NOT, "wrong": NOT, "not right and supported": NOT}
+SAID = {"right and supported": RIGHT, "not": NOT}  # the week marks right AND supported; one alone is not a mark
 SECTIONS = {p["section"] for book in lab.saved()["top"].values() for ranked in book.values() for p in ranked}
 START = {"own": [{"question": None, "expected_section": None}, {"question": None, "expected_section": None}],
          "result": None, "marks": {n: None for n in lab.marked()}, "search_part": [], "answer_part": [],
@@ -45,6 +44,23 @@ def marked_share(marks: dict) -> float | None:
     if len(values) != 5 or None in values:
         return None
     return round(sum(v == RIGHT for v in values) / 5, 2)
+
+
+def lab_twin(question: object) -> int | None:
+    """Return the number of the lab's question that a typed question copies word for word, or None.
+
+    Case, spaces and punctuation are ignored.
+    """
+    typed = lab.words(question)
+    for q in lab.questions():
+        if lab.words(q["question"]) == typed:
+            return q["question_id"]
+    return None
+
+
+def measured_own(result: dict) -> list[tuple]:
+    """Return the own questions a measure ran, each as (question, expected section)."""
+    return [(r["question"], r.get("expected_section")) for r in result["rows"] if r.get("own")]
 
 
 def misses(result: dict, marks: dict) -> dict[int, str]:
@@ -89,6 +105,9 @@ def left(f: dict) -> list[str]:
         for n, row in enumerate(own, 1):
             if not isinstance(row, dict) or not str(row.get("question") or "").strip():
                 out.append(f"In cell 2, type question {n} in place of None, in quotes. Step 2.")
+            elif lab_twin(row["question"]) is not None:
+                out.append(f"In cell 2, question {n} is the lab's question {lab_twin(row['question'])}, word for word. "
+                           "Write a question of your own, in your own words. Step 2.")
             elif not str(row.get("expected_section") or "").strip():
                 out.append(f"In cell 2, type the expected section of question {n}: the section of Publication 556 "
                            "that holds its answer. Step 2.")
@@ -98,15 +117,18 @@ def left(f: dict) -> list[str]:
     result = f.get("result")
     if not result:
         return out + ["Run cell 3, so that it measures the assistant. Step 3."]
-    if len(own) == 2 and not any(r.get("own") for r in result["rows"]) and not lab.saved_in_use(result):
-        out.append("Cell 3 measured without your two questions. Run cell 2, then cell 3 again. Step 3.")
+    if (isinstance(own, (list, tuple)) and not lab.saved_in_use(result)
+            and measured_own(result) != [(q["question"], q["expected_section"]) for q in lab.own_questions(own)]):
+        out.append("Run cell 3 again: it measured different questions than cell 2 holds now. Run cell 2, then "
+                   "cell 3. Step 3.")
     marks = f.get("marks") or {}
     for n in lab.marked():
         typed = marks.get(n, marks.get(str(n)))
         if typed is None:
             out.append(f"In cell 4, type the mark of question {n} in place of None: right and supported, or not. Step 4.")
         elif mark_of(typed) is None:
-            out.append(f"In cell 4, `{typed}` is not one of: right and supported, not. Type question {n}'s mark again. Step 4.")
+            out.append(f"In cell 4, `{typed}` is not one of the two marks: \"right and supported\" or \"not\". An answer "
+                       f"that is right but not supported is \"not\". Type question {n}'s mark again. Step 4.")
         elif lab.saved_in_use(result) and KEPT_MARKS.get(n) != mark_of(typed):
             out.append(f"In cell 4, the mark of question {n} does not fit its answer. Read its answer and its passages "
                        "again, then the table in step 4. Step 4.")

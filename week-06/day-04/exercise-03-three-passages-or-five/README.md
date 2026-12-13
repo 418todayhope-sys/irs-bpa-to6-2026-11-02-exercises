@@ -224,7 +224,7 @@ This step is worth no points, and the check cell does not read it. The trainer d
 
 **Steps:**
 
-1. On your Workstation, open a terminal.
+1. On your Workstation, open a terminal. If the Workstation has stopped after a while unused, open the Cloud Workstations page, click **Start**, wait for **Running**, then click **Launch**.
 2. Copy this command into the terminal. Replace `<you>` with your sign-in name, as Databricks shows it. Press Enter.
 
    Terminal:
@@ -234,15 +234,15 @@ This step is worth no points, and the check cell does not read it. The trainer d
    ```
 
 3. In what it prints, copy the number after `experiment_id`.
-4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter.
+4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter. The part after `|` prints only each run's name and numbers, one line per run, instead of every detail Databricks keeps.
 
    Terminal:
 
    ```text
-   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}'
+   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}' | python3 -c 'import json,sys; [print(r["info"]["run_name"], {m["key"]: m["value"] for m in r["data"]["metrics"]}) for r in json.load(sys.stdin)]'
    ```
 
-5. Look for the runs named `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
+5. Look for the lines that start `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. Other lines are runs from other cells, such as `working assistant, 3 passages` from exercise 1. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
 
 ### Afterwards, together
 

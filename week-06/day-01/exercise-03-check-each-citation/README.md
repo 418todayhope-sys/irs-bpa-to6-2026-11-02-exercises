@@ -264,7 +264,7 @@ This step is worth no points, and the check cell does not read it. The trainer d
 
 **Steps:**
 
-1. On your Workstation, open a terminal.
+1. On your Workstation, open a terminal. If the Workstation has stopped after a while unused, open the Cloud Workstations page, click **Start**, wait for **Running**, then click **Launch**.
 2. Copy this command into the terminal. Replace `<your question from cell 2>` with the question you typed in cell 2, between the same quotes. Press Enter.
 
    Terminal:

@@ -67,7 +67,8 @@ import os, sys
 here = "check.py" if os.path.exists("check.py") else "../../exercise-01-find-the-cited-passage-and-split/check.py"
 folder = os.path.dirname(os.path.abspath(here))  # the exercise's folder, with the given code
 sys.path.insert(0, folder)
-import finished_system
+import importlib, finished_system
+importlib.reload(finished_system)  # after a Pull, use the new file, not the copy Python kept from before
 
 answers = finished_system.ask_both()  # the two questions are in saved_answers.json
 ```
@@ -115,7 +116,8 @@ Notebook cell 3:
 
 ```python
 # 3. Show the first words of each piece of the IRS audits page, with its kind. You do not need to change this cell.
-import split_document
+import importlib, split_document
+importlib.reload(split_document)  # after a Pull, use the new file, not the copy Python kept from before
 
 document = open(os.path.join(folder, "irs-audits-page.md"), encoding="utf-8").read()
 split_document.show_blocks(document)  # you do not need to read it
@@ -167,7 +169,8 @@ Notebook cell 6:
 
 ```python
 # 6. Check. You do not need to read this cell. It runs check.py, beside this notebook.
-import check
+import importlib, check
+importlib.reload(check)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(check.in_notebook(globals()))
 ```

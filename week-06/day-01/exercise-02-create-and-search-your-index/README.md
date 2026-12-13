@@ -61,7 +61,8 @@ schema = "learner_NN"
 import os, sys
 sys.path.insert(0, os.getcwd())  # finds supply.py and check.py. You do not need to change it.
 assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
-import supply
+import importlib, supply
+importlib.reload(supply)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(supply.passages_table(spark, schema.strip()))
 ```
@@ -230,7 +231,8 @@ Notebook cell 8:
 
 ```python
 # 8. Check. You do not need to read this code. It runs check.py, beside this notebook.
-import check
+import importlib, check
+importlib.reload(check)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(check.in_notebook(globals(), spark))
 ```

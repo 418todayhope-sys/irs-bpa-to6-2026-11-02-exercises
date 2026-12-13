@@ -62,7 +62,9 @@ folder = os.getcwd()  # this notebook's folder; the copy in the answers folder f
 if not os.path.exists(os.path.join(folder, "grounded.py")):
     folder = os.path.join(folder, "..", "..", "exercise-03-check-each-citation")
 sys.path.insert(0, folder)  # for the cells below
-import grounded, check
+import importlib, grounded, check
+for module in (grounded, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 print("Index:", INDEX)
 print("Model:", MODEL)

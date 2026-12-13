@@ -23,17 +23,17 @@ The course's passages table holds Publication 556 only today, all 106 passages l
 
 | passage_id | document | section | Why this topic |
 |---|---|---|---|
-| `internal-selection-review-001` | Internal procedure: selection review | Before a selected return goes to an examiner | It sits near Publication 556's "Examination selection criteria", so a question on how returns are chosen finds it. It names the case-selection model of week 5, so an examiner seeing it would learn how cases reach them. |
+| `internal-selection-review-001` | Internal procedure: selection review | Before a selected return goes to an examiner | It sits near Publication 556's "Examination of Returns" and "The Examination", so the given question, who checks a return before an examiner starts, finds it first. It names the case-selection model of week 5, so an examiner seeing it would learn how cases reach them. |
 | `internal-repeat-screening-001` | Internal procedure: repeat examination screening | Screening for a repeat examination | It sits near Publication 556's "Repeat examinations", so the access test's second question finds it. |
 
 Their full text is in `saved_search.json`, under `passages`. Trainer gap 2 asks the setup to add them to `course.procedures.passages` with `access_label` = `restricted` and sync the trainer's index.
 
 ## The question and the access test's questions
 
-- **The given question**, `How does the IRS choose which returns to examine?`, asked as each asker. In the saved results its top 3 with no filter is Examination selection criteria (public), the selection review procedure (restricted), and Examination of Returns (public): "the same top 3 for both, a restricted passage among them" (slide 19).
-- **The access test's three questions**: the given one; `What happens if the same items were examined in an earlier year?`, near the repeat screening procedure; and `Who checks a return before an examiner starts the examination?`, near both. With no filter, the three top 3s hold 4 restricted passages in all. With `["public"]` they hold none.
+- **The given question**, `Who checks a return before an examiner starts the examination?`, asked as each asker. In the live run of 2026-12-12 its top 3 with no filter is the selection review procedure (restricted), Examination of Returns (public) and The Examination (public): "the same top 3 for both, a restricted passage among them" (slide 19).
+- **The access test's three questions**: the given one; `What happens if the same items were examined in an earlier year?`, near the repeat screening procedure; and `How does the IRS choose which returns to examine?`, the given question until the live test (its live top 3 holds no restricted passage: Introduction, The Examination, Examination selection criteria). With no filter, the three top 3s hold 2 restricted passages in all in the saved results. With `["public"]` they hold none.
 
-The saved rankings, 6 passages deep with no filter, are the course's choice until the trainer's run replaces them (trainer gap 3). The saved search applies the filter as a standard endpoint does, an exact match on any label in the list, before the top 3 are taken, so the examiner still gets 3 passages (slide 15: "the top 3 are chosen from the passages the asker may read").
+The saved rankings are 6 passages deep with no filter. The top 3 of the given question and of the third question are the live run of 2026-12-12; the rest is the course's choice. The saved search applies the filter as a standard endpoint does, an exact match on any label in the list, before the top 3 are taken, so the examiner still gets 3 passages (slide 15: "the top 3 are chosen from the passages the asker may read").
 
 ## 1. Cell 1: the index, the question and the askers
 
@@ -41,7 +41,7 @@ Nothing to type. It prints the index's name, as slide 4's dry run and slide 19 s
 
 ## 2. Cell 2: no filter
 
-- **The kept run.** Both askers: `[public]` Examination selection criteria, `[restricted]` Internal procedure: selection review, `[public]` Examination of Returns, `Filter: none`.
+- **The kept run.** Both askers: `[restricted]` Internal procedure: selection review, `[public]` Examination of Returns, `[public]` The Examination, `Filter: none`.
 - **Reason.** With no filter the search does not know who asks: "A search written without the argument returns restricted passages to any caller that may query the index." (curated file, § Filter by the asker's access inside the search; deck slide 17)
 
 ## 3. Cell 3: each group's labels
@@ -52,7 +52,7 @@ Nothing to type. It prints the index's name, as slide 4's dry run and slide 19 s
 
 ## 4. Cell 4: with the filter
 
-- **The kept run.** The analyst's top 3 is unchanged, with the restricted passage. The examiner's is Examination selection criteria, Examination of Returns, The Examination, all `[public]`.
+- **The kept run.** The analyst's top 3 is unchanged, with the restricted passage. The examiner's is Examination of Returns, The Examination, Introduction, all `[public]`.
 - **Reason.** Slide 21's notes: "they see the restricted passage still in the top 3 of the asker with access, and gone from the top 3 of the asker without access."
 - **Predict question.** Step 4 asks, before cell 4 runs: "will the restricted passage come back for the examiner? And for the procedures analyst?", answered in the chat, as the worked example's room does (slide 20: "say before each run whether the restricted passage will come back"). The slides let the learner type only in the filter's blank, so the check does not read the prediction.
 
@@ -83,7 +83,7 @@ On the author's computer, with the saved search results, each case run through t
 | The kept answer | passed | `Done: no restricted passage in the examiner's top 3; the procedures analyst's top 3 holds 1 restricted passage; the access test passed on 3 questions.` |
 | The kept answer, labels in the other order | passed | `Done:` |
 | The start (`check.py --start`) | not run | `Not yet: 3 left.`: run cell 2; type each group's labels |
-| Examiners `["restricted", "public"]` | failed, 4 restricted passages | "holds restricted, but the examiner's group may read public passages only" |
+| Examiners `["restricted", "public"]` | failed, 2 restricted passages | "holds restricted, but the examiner's group may read public passages only" |
 | Examiners `["restricted"]` | failed, 4 | the same line |
 | Examiners `["Public"]` | passed, empty top 3 | "`Public` is not a label the access_label column holds" |
 | Analyst `["public"]` | passed | "is missing a label" |
@@ -103,8 +103,13 @@ On the author's computer, with the saved search results, each case run through t
 3. **The run in Databricks, and the saved results.** Question: in a learner's account, does `AISearchClient(...).get_index(index_name=...).similarity_search(..., filters={"access_label": [...]})` on `course-ai-search`, a standard endpoint, return the top 3 within the labels, and are the given question's top 3 as saved? Proposed answer: yes, as Databricks documents the filters parameter for a standard endpoint (https://docs.databricks.com/aws/en/ai-search/query-ai-search); learners need SELECT on `course.trainer` and Can Use on the endpoint, as on day 1. Then replace `ranked` in `saved_search.json` with the trainer's run, and keep a question whose top 3 with no filter holds a restricted passage. The search call is the one day 1 exercise 2's `supply.py` makes, with the `databricks.ai_search.client` import it uses; if that import fails in the class workspace, it fails there too. Also try the wrong labels of the answer set where it is taught (step 6 of the exercise SOP): `["restricted", "public"]` and `["Public"]` for the examiners.
 4. **The filter inside the search.** Question: on the course's standard endpoint, does the filter act before the top 3 are chosen, so the examiner still gets 3 passages? Proposed answer: the course's design says so, and Databricks' guide gives no order for a standard endpoint (deck slide 15); the trainer's run shows it. If the examiner gets fewer than 3, change step 4's You should see line.
 
+## Changes after the live test, 2026-12-12
+
+- **The install cell and the restart cell.** Without the AI Search package, `databricks-ai-search`, the search fell back to the saved results by itself ("The course's saved search results are in use, not a new search."). The notebook now starts with `%pip install --quiet databricks-ai-search` and `dbutils.library.restartPython()`, as day 1 exercise 2 does, and step 1 runs them. Step 2 says what to do when the saved-results line shows anyway.
+- **The given question.** The old given question, `How does the IRS choose which returns to examine?`, gave no restricted passage live, so the filter had nothing to remove. The given question is now `Who checks a return before an examiner starts the examination?`, whose live top 3 holds the selection review procedure. The old one is the access test's third question. `saved_search.json`, `values.json` and the README's expected results follow the live run.
+
 ## Where it ran
 
-- **Not yet in Databricks** (trainer gap 3). No index search was made.
+- **In Databricks, 2026-12-12,** by hand as a student account, on Serverless compute, on `course.trainer.passages_index` after the course's day 3 setup. With the install cells: the given question, with no filter, gave both askers `[restricted]` Internal procedure: selection review, `[public]` Examination of Returns, `[public]` The Examination; with the labels, the analyst kept the same 3 and the examiner got Examination of Returns, The Examination, Introduction. The access test gave 0 restricted passages to the examiner on each of its 3 questions. Cell 7 left 2 of 3 (Examination of Returns, The Examination). This answers trainer gap 3 and gap 4: the filter acts before the top 3 are chosen.
 - **On the author's computer, 2026-12-12 (UTC),** on Python 3.10.8 and 3.11: `commands.sh` printed `Not yet: 3 left.` on the starting values and the `Done:` line on `values.json`. The learner notebook's cells, run in order with nothing typed, used the saved results (each cell said so); cells 4 and 5 stopped with `ValueError` naming the group with no labels; cell 6 printed `Not yet: 2 left.`. In another order (6, 5, 1, 6, 4), each cell run before its values stopped with a `NameError`, and cell 6 printed its own line. The answer notebook's cells, run in order and in the order 1, 5, 3, 6, 4, 2, 5, 6, printed the `Done:` line; cell 7 with `predict_left = 3` printed `2 of 3 left`.
 - **Not run:** `ste-lint.py` (the asd-ste100 skill is not on the author's computer), and the cold read (step 8).

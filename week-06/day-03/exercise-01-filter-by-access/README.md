@@ -44,12 +44,27 @@ You should see this exercise's folder, `exercise-01-filter-by-access`, under `we
 
 ### Step 1. Meet the two askers
 
-Why: the notebook runs only on compute. Cell 1 names the index you search, the given question and the two askers.
+Why: the notebook runs only on compute. The search needs the AI Search package, which the install cell adds. Cell 1 names the index you search, the given question and the two askers.
 
 1. Attach the notebook to compute. Compute is the computers that Databricks runs a notebook on. Open the **Connect** menu at the top right, and choose the compute that the trainer names.
-2. Run cell 1.
+2. Run the install cell. It may print a note about a restart. The next cell does the restart.
+3. Run the restart cell.
+4. Run cell 1.
 
 You should see the compute's name in the **Connect** menu. Under cell 1, you see `Index: course.trainer.passages_index`, the question, and two lines that start with `Asker:`. The procedures analyst, group `procedures-staff`, may read the internal procedures and the public documents. The examiner, group `examiners`, may read the public documents only.
+
+Notebook install cell:
+
+```python
+%pip install --quiet databricks-ai-search
+```
+
+Notebook cell after it:
+
+```python
+# Restart Python after the install. You do not need to change this cell.
+dbutils.library.restartPython()
+```
 
 Notebook cell 1:
 
@@ -78,7 +93,7 @@ Why: with no filter, the search does not know who asks. So both askers get the s
 
 1. Run cell 2. It searches once as each asker, with no filter.
 
-You should see the question, then a top 3 under each asker, with `Filter: none`. Each passage's line starts with its label in square brackets. Both askers have the same top 3, and one line starts with `[restricted]`. That restricted passage would reach the model for the examiner too.
+You should see the question, then a top 3 under each asker, with `Filter: none`. Each passage's line starts with its label in square brackets. Both askers have the same top 3, and one line starts with `[restricted]`: the selection review procedure. That restricted passage would reach the model for the examiner too. If the line `The course's saved search results are in use, not a new search.` is above the results and you did not change `USE_SAVED`, the AI Search package is missing: run the install cell, the restart cell and cell 1, then cell 2 again.
 
 Notebook cell 2:
 
@@ -143,7 +158,7 @@ Why: now the calling code gives each group's labels to the search, so each asker
 1. Before you run cell 4, predict in the class meeting's chat: will the restricted passage come back for the examiner? And for the procedures analyst?
 2. Run cell 4. It searches once more as each asker, with the labels of each asker's group.
 
-You should see `Filter:` with each group's labels. The procedures analyst's top 3 still holds the `[restricted]` passage. The examiner's top 3 holds `[public]` passages only, still three of them. If cell 4 stops with an error that says `ValueError`, its message names the group whose labels are not typed yet. Do step 3 again.
+You should see `Filter:` with each group's labels. The procedures analyst's top 3 still holds the `[restricted]` passage. The examiner's top 3 holds `[public]` passages only, still three of them: in the course's run, Examination of Returns, The Examination and Introduction. If cell 4 stops with an error that says `ValueError`, its message names the group whose labels are not typed yet. Do step 3 again.
 
 Notebook cell 4:
 
@@ -206,7 +221,7 @@ Another way is to search with no filter, then drop the restricted passages from 
 1. In cell 7, type in place of `None` how many of the examiner's 3 passages you think will be left: 0, 1, 2 or 3. Type the number with no quotes, as `2`.
 2. Run cell 7. It takes the top 3 with no filter, then keeps only the passages with the examiner's labels.
 
-You should see how many of the 3 are left, and each passage that is left. Compare it with cell 4, where the examiner still got 3 passages.
+You should see how many of the 3 are left, and each passage that is left. In the course's run, 2 of 3 are left. Compare it with cell 4, where the examiner still got 3 passages.
 
 Notebook cell 7:
 

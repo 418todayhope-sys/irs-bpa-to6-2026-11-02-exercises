@@ -154,7 +154,7 @@ Why: with `ask` in place and the index named, `get_guidance` builds the question
 
 1. Run cell 1 again.
 
-You should see a line that starts `One row added to course.procedures.guidance_record for CS-2026-0002, asked_at`, with the time in UTC (Coordinated Universal Time). Keep that time: step 6 finds your row by it. Under the line is the page. Beside the score and explanation, the **Guidance** panel shows each claim of the answer, with `Source:` and its document and section. Answers can differ from run to run, so yours can differ from a classmate's. Each run of cell 1 adds a new row. If a line says that no row was added, or that the search or the model could not be reached, see "If something cannot be reached".
+You should see a line that starts `One row added to course.procedures.guidance_record for CS-2026-0002, asked_at`, with the time in UTC (Coordinated Universal Time). Keep that time: step 6 finds your row by it. Under the line is the page. Beside the score and explanation, the **Guidance** panel shows each claim of the answer, with `Source:` and its document and section. Answers can differ from run to run, so yours can differ from a classmate's. Each run of cell 1 adds a new row. If the panel says `The model gave an empty answer. Run cell 1 again.`, no row was added: run cell 1 again. If a line says that no row was added, or that the search or the model could not be reached, see "If something cannot be reached".
 
 ### Step 5. Predict what the question sent holds
 
@@ -218,12 +218,12 @@ Why: a cited answer is not yet a supported one. The row keeps the passages found
 
 1. In the same row, click `answer` and read it. Choose one claim: one line that starts with `- `.
 2. Click `passages_found` and read it. It is a list in square brackets, one passage after another. Each passage shows its `document`, `section`, `text` and `access_label`.
-3. Find the passage whose `text` says the same thing as the claim, in its own words. Start with the section that the claim names in square brackets.
+3. Find the passage of the section that the claim names in square brackets. Read whether its `text` says the same thing as the claim, in its own words.
 4. In cell 6, copy the claim between the quotes of `claim`. Leave out the `- ` and everything in the square brackets.
-5. Type that passage's section between the quotes of `claim_section`, as the row spells it.
+5. Type the section that the claim names in square brackets between the quotes of `claim_section`, as the row spells it.
 6. Run cell 6.
 
-You should see `Claim:` with your claim, and `Section:` with its section. If no passage says your claim, choose another claim and do this step again. If the answer says only `the documents do not say`, it has no claim to check: run cell 1 again, then do steps 6 and 7 on the new row. If it still says so, tell the trainer, and follow "If something cannot be reached".
+You should see `Claim:` with your claim, and `Section:` with its section. If that passage does not say your claim, choose another claim and do this step again. If the answer says only `the documents do not say`, it has no claim to check: run cell 1 again, then do steps 6 and 7 on the new row. If it still says so, tell the trainer, and follow "If something cannot be reached".
 
 Notebook cell 6:
 
@@ -295,7 +295,7 @@ if SECOND_CASE:
 
 **What you do:** Show the same guidance panel in the case workbench, the reference application of weeks 2 and 5, which you start from your Workstation's terminal.
 
-**What it shows:** The panel works outside Databricks too. The workbench reaches the workspace with four values that the course gives, set in its terminal, and adds the same kind of row to the record.
+**What it shows:** The panel works outside Databricks too. The workbench reaches the workspace with four values set in its terminal, signed in as you, and adds the same kind of row to the record.
 
 This step is worth no points, and the check cell does not read it. Do "Afterwards, together" first. The trainer does this step with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
 
@@ -307,11 +307,11 @@ This step is worth no points, and the check cell does not read it. Do "Afterward
 - **Workbench terminal:** the terminal that starts the workbench. You set the four values there.
 - **Environment variable:** a named value that you set in a terminal. A program that you start there reads it. `export` sets one.
 - **Workspace address:** the web address of the course's Databricks workspace, such as `dbc-1234abcd-0000.cloud.databricks.com`. The trainer posts it in the class chat.
-- **Token:** a secret value that proves the workbench may call the workspace. The course stores it in Databricks, in the secret scope `course-week-06`, under the key `guidance-token`. The third line of step 11 fetches it.
+- **Token:** your own sign-in key, from the CLI's profile `course`. With it the workbench acts as you, with your rights. The third line of step 11 fetches it. It lasts about an hour: if the page later says that it is not allowed, run that line again.
 - **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
 - **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
 - **SQL warehouse:** compute in Databricks that runs SQL, the language for querying tables. The workbench adds the record's row through it.
-- **HTTP path:** the part of the warehouse's web address that the workbench connects to, such as `/sql/1.0/warehouses/1234abcd5678ef90`. The trainer posts it in the class chat.
+- **HTTP path:** the part of the warehouse's web address that the workbench connects to, such as `/sql/1.0/warehouses/1234abcd5678ef90`. The trainer posts it in the class chat. You can also find the warehouse's ID with `databricks warehouses list -p course`: the path is `/sql/1.0/warehouses/<ID>`.
 
 **Steps:**
 
@@ -357,12 +357,12 @@ This step is worth no points, and the check cell does not read it. Do "Afterward
        export GUIDANCE_INDEX="course.trainer.passages_index"
        ```
 
-    3. The course's token. Copy it as it is. It reads the token with your CLI and its profile `course`, and prints nothing.
+    3. Your token. Copy it as it is. It reads your own sign-in key with your CLI and its profile `course`, and prints nothing.
 
        Terminal:
 
        ```text
-       export DATABRICKS_TOKEN="$(databricks secrets get-secret course-week-06 guidance-token -p course -o json | python3 -c 'import base64, json, sys; d = sys.stdin.read(); print(base64.b64decode(json.loads(d)["value"]).decode() if d.strip() else "")')"
+       export DATABRICKS_TOKEN="$(databricks auth token -p course | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')"
        ```
 
     4. The SQL warehouse's HTTP path. Put the trainer's HTTP path in place of `<HTTP path>`. Filled in, it looks like `export DATABRICKS_HTTP_PATH="/sql/1.0/warehouses/1234abcd5678ef90"`.
@@ -400,7 +400,7 @@ This step is worth no points, and the check cell does not read it. Do "Afterward
     ```
 
 14. Open that link (Ctrl+click). If it does not open, run `echo "https://5000-$WEB_HOST"` in the first terminal, and open the address that it prints.
-15. In the case list, click `CS-2026-0002`. The page can take up to one minute, as it asks the endpoint and the model. Its page shows the score, the explanation and, beside them, the **Guidance** panel with each claim's source. The workbench terminal prints `One row added to course.procedures.guidance_record for CS-2026-0002`, with the time. If not, read the line the workbench terminal printed: a value of step 11 is missing or wrong. Stop the workbench with Ctrl+C, do step 11 again, then step 13.
+15. In the case list, click `CS-2026-0002`. The page can take up to one minute, as it asks the endpoint and the model. Its page shows the score, the explanation and, beside them, the **Guidance** panel with each claim's source. The workbench terminal prints `One row added to course.procedures.guidance_record for CS-2026-0002`, with the time. If the browser shows `upstream request timeout`, the Workstation stopped waiting while the SQL warehouse started: wait a few seconds and reload the page. The workbench terminal then shows the row's line. If the workbench terminal prints `The endpoint could not be reached` on the first click, the score's endpoint is waking up: reload the page. If not, read the line the workbench terminal printed: a value of step 11 is missing or wrong. Stop the workbench with Ctrl+C, do step 11 again, then step 13.
 16. In Catalog Explorer, open the row of `CS-2026-0002` with that time, as in Step 6 of the exercise, "Open the row". Its `question_sent` holds the same form type and feature names as the notebook's row.
 17. In the workbench terminal, stop the workbench with Ctrl+C.
 

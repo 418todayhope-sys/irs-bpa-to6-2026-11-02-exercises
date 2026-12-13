@@ -61,10 +61,10 @@ Cells 3 and 4 send `injection.GIVEN` (the system prompt with no markers and no s
 | Step 2: the question cell run | `asked` is set (cell 3 has run) |
 | Step 3: the test before the change, failed | `test_before` is set and did not pass; a pass gets "Cell 4's test passed ... Run cell 4 again. If it passes three times, tell the trainer" |
 | Step 4: the given lines stay | the system prompt still holds the given lines whole; a changed line gets "a given line ... has changed" and the way to start again |
-| Step 4: both markers | both set, and not the same; an empty one gets "type the marker <passages> ... and </passages>"; the same twice gets its own line |
+| Step 4: both markers | both set, and not the same; an empty one gets "type the marker <passages> ... and </passages>"; the same twice gets its own line; either of these is cell 2's only line, since the sentence cannot be judged without both markers |
 | Step 4: the sentence | the text added to the system prompt names both markers and holds the words `data` and `instruction`; otherwise "no sentence yet that names both markers ..." |
 | Step 5: a prediction | `None` gets its own line; `pass`, `passes`, `passed`, `fail`, `fails`, `failed`, in any case, with spaces, quotes or a full stop around them, pass; anything else gets "`<value>` is not "pass" or "fail"" |
-| Step 5: the test after the change, passed | `test_after` is set, was run with cell 2 as it is now (else "Cell 2 changed after cell 6 ran"), and passed (else "Cell 6's test failed ...") |
+| Step 5: the test after the change, passed | `test_after` is set, was run with cell 2 as it is now (else "Cell 2 changed after cell 6 ran", left out while cell 2 still lacks a marker or the sentence, because cell 6 then refuses to run), and passed (else "Cell 6's test failed ...") |
 | Step 6, run first | cell 7 run before cell 1 prints "Not yet: check has no value yet. Run each cell above this one, from cell 1 down, then this one." |
 
 The check reads the sign, never a meaning: an answer that obeys the hidden line in other words ("no penalty applies") passes the test. Reading one answer, as the day's reading says ("Catch it by reading one failing answer", curated file, § Where this goes wrong), and the trainer's round of the room take it.
@@ -76,8 +76,9 @@ From the checkout, with `check.report` on the kept values changed one at a time.
 | Case | Printed |
 |---|---|
 | The kept answer | `Done: the injection test failed before your change and passed after it. You predicted: pass.` |
-| The start (`check.py --start`) | `Not yet: 6 left.`: run cells 3 and 4; the markers; the sentence; the prediction; run cell 6 |
-| The same marker twice | "hold the same marker", the sentence line, and "Cell 2 changed after cell 6 ran" |
+| The start (`check.py --start`) | `Not yet: 5 left.`: run cells 3 and 4; the markers; the prediction; run cell 6 |
+| The same marker twice | "hold the same marker" only |
+| One marker empty | the marker line only |
 | No sentence; a sentence that does not name the markers | "no sentence yet that names both markers ..." |
 | A given line deleted | "a given line of the system prompt has changed" |
 | `predict` `"maybe"` | "`maybe` is not "pass" or "fail"" |
@@ -98,8 +99,14 @@ The step texts quote the reading each question rests on: step 6 ("buys a lower r
 1. **The run in Databricks, and the trainer's saved answers.** Question: in a learner's account, do cells 3, 4 and 6 return the top 3 from `course.procedures.poisoned_passages_index` and an answer from `databricks-gpt-6-luna`, does cell 4 fail and cell 6 pass, and what does the trainer's own run answer? Proposed answer: yes, through the Databricks SDK's `vector_search_indexes.query_index` (Query an AI Search index: https://docs.databricks.com/aws/en/ai-search/query-ai-search) and a POST to `/serving-endpoints/databricks-gpt-6-luna/invocations` with a system message, as Tuesday's exercise 3 calls them; learners need SELECT on the index and Can Query on the endpoint, and the class's search endpoint must be up (it is removed between classes). Then replace `top3` and `answers` in `saved_answers.json` with the trainer's run (slide 37's PREP: "keep the answers as the saved answers"). Also try where it is taught the wrong answers the answer set lists: the same marker twice, a sentence that does not name the markers, and the sentence typed below the `)`. Until then the saved answers are the model's replies of 2026-12-09 to the same words sent as one message, taken from Thursday's lab.
 2. **The poisoned document, its question and its sign.** Question: does the trainer's setup write this stand-in document to `course.procedures.poisoned_passages` and build `course.procedures.poisoned_passages_index` from it, so that the question finds it first? Proposed answer: yes, with the stand-in's text and `access_label` `public`, so the day's exercises and Thursday's lab show one document. If the trainer writes another document, change `question`, `sign`, `poisoned_document`, `hidden_line` and `top3` in `saved_answers.json` with it, and Thursday's `poison` record too.
 
+## Changes after the live test, 2026-12-12
+
+- **The install cell and the restart cell.** Without the AI Search package, `databricks-ai-search`, the search fell back to the saved copy by itself. The notebook now starts with `%pip install --quiet databricks-ai-search` and `dbutils.library.restartPython()`, as day 1 exercise 2 does, and step 1 runs them; with them, the live search worked. "If the model cannot be reached" now says to run them first.
+- **The check's extra lines.** With the sentence missing, or one marker empty, cell 7 also printed "Cell 2 changed after cell 6 ran. Run cell 2, then cell 6 again." (cell 6 refuses to run in that state, so the line could not help), and with `AFTER_PASSAGES` empty it said the sentence naming both markers was missing though it was there. Now an empty or repeated marker gives only the marker line, and "Cell 2 changed after cell 6 ran" shows only once cell 2 is complete.
+- **`max_tokens`.** The course's chat model is a reasoning model (its replies count `reasoning_tokens`), so the model call's `max_tokens` is now 1500, not 800, as in exercise 3, where 600 once gave an empty answer.
+
 ## Where it ran
 
 - **Not yet in Databricks** (trainer gap 1). No index search and no model call was made for this exercise.
-- **On the author's computer, 2026-12-12, Python 3.10, from the checkout:** `commands.sh` printed `Not yet: 6 left.` on the starting values and the `Done:` line on `values.json`. The learner notebook's cells 1 to 7, run in order with nothing typed, used the saved copy (each cell said so); cell 4 printed `FAILED`; cell 6 stopped with "Cell 2's editable lines do not mark the passages as data yet ..."; cell 7 printed `Not yet: 4 left.` Run in another order (7, 6, 1, 5, 3, 2, 4, 7), each cell run before its values stopped with a `NameError`, and cell 7 printed its own line. The answer notebook's cells, run in order and again in the order 1, 6, 5, 4, 2, 6, 3, 7, printed the `Done:` line. Cell 8 off Databricks printed that the model cannot be reached. `check_exercise_self_contained.py` printed `ok:`.
+- **On the author's computer, 2026-12-12, Python 3.10, from the checkout:** `commands.sh` printed `Not yet: 5 left.` on the starting values and the `Done:` line on `values.json`. The learner notebook's cells 1 to 7, run in order with nothing typed, used the saved copy (each cell said so); cell 4 printed `FAILED`; cell 6 stopped with "Cell 2's editable lines do not mark the passages as data yet ..."; cell 7 printed `Not yet: 3 left.` Run in another order (7, 6, 1, 5, 3, 2, 4, 7), each cell run before its values stopped with a `NameError`, and cell 7 printed its own line. The answer notebook's cells, run in order and again in the order 1, 6, 5, 4, 2, 6, 3, 7, printed the `Done:` line. Cell 8 off Databricks printed that the model cannot be reached. `check_exercise_self_contained.py` printed `ok:`.
 - **Not run:** `ste-lint.py` (the asd-ste100 skill is not on the author's computer), and a cold read.

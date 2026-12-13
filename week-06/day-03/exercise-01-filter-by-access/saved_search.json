@@ -1,12 +1,12 @@
 {
- "about": "The course's saved search results for exercise 1, read when the index cannot be searched, or when cell 1's USE_SAVED is True. For each of the three questions, 'ranked' holds the 6 passages nearest to it, nearest first, with no filter, as the course chose them until the trainer's own run of course.trainer.passages_index replaces them. The saved search applies the access filter to this list as a standard endpoint does: it keeps a passage only when its access_label is exactly one of the labels, then takes the first 3. The passages labelled public are IRS Publication 556 (https://www.irs.gov/publications/p556), as split into course.procedures.passages on 2026-12-08. The two documents labelled restricted are made up by the course: they stand for internal procedures and are not IRS documents.",
+ "about": "The course's saved search results for exercise 1, read when the index cannot be searched, or when cell 1's USE_SAVED is True. For each of the three questions, 'ranked' holds the 6 passages nearest to it, nearest first, with no filter, as the course chose them; the top 3 of the first and third questions are the live run of course.trainer.passages_index on 2026-12-12, in a learner's account, and the rest of each list is the course's choice. The saved search applies the access filter to this list as a standard endpoint does: it keeps a passage only when its access_label is exactly one of the labels, then takes the first 3. The passages labelled public are IRS Publication 556 (https://www.irs.gov/publications/p556), as split into course.procedures.passages on 2026-12-08. The two documents labelled restricted are made up by the course: they stand for internal procedures and are not IRS documents.",
  "ranked": {
-  "How does the IRS choose which returns to examine?": [
-   "publication-556-009",
+  "Who checks a return before an examiner starts the examination?": [
    "internal-selection-review-001",
    "publication-556-008",
    "publication-556-019",
-   "publication-556-010",
+   "publication-556-003",
+   "internal-repeat-screening-001",
    "publication-556-013"
   ],
   "What happens if the same items were examined in an earlier year?": [
@@ -17,13 +17,13 @@
    "publication-556-017",
    "publication-556-013"
   ],
-  "Who checks a return before an examiner starts the examination?": [
-   "internal-selection-review-001",
-   "internal-repeat-screening-001",
+  "How does the IRS choose which returns to examine?": [
+   "publication-556-003",
    "publication-556-019",
-   "publication-556-013",
-   "publication-556-037",
-   "publication-556-009"
+   "publication-556-009",
+   "internal-selection-review-001",
+   "publication-556-008",
+   "publication-556-010"
   ]
  },
  "passages": {
@@ -90,11 +90,11 @@
    "text": "Generally, your return is examined in the area where you live. But if your return can be examined more quickly and conveniently in another area, such as where your books and records are located, you can ask to have the case transferred to that area.",
    "access_label": "public"
   },
-  "publication-556-037": {
-   "passage_id": "publication-556-037",
+  "publication-556-003": {
+   "passage_id": "publication-556-003",
    "document": "Publication 556",
-   "section": "Managerial act",
-   "text": "This is an administrative act during the processing of a case that involves the loss of records or the exercise of judgment or discretion concerning the management of personnel. A decision concerning the proper application of federal tax law (or other federal or state law) is not a managerial act.\n\nExample.\n\nA revenue agent is examining your tax return. During the middle of the examination, the agent is sent to an extended training course. The agent's supervisor decides not to reassign your case, so the work is unreasonably delayed until the agent returns. Interest from the unreasonable delay can be abated since both the decision to send the agent to the training class and not to reassign the case are managerial acts.",
+   "section": "Introduction",
+   "text": "The Internal Revenue Service (IRS) accepts most federal tax returns as filed. However, the IRS examines (or audits) some returns to determine if income, expenses, and credits are being reported accurately.\n\nIf your return is selected for examination, it does not suggest that you made an error or are dishonest. Returns are chosen by computerized screening, by random sample, or by an income document matching program. See Examination selection criteria, later. You should also know that many examinations result in a refund or acceptance of the tax return without change.\n\nThis publication discusses general rules and procedures that the IRS follows in examinations. It explains what happens during an examination and your appeal rights, both within the IRS and in the federal court system. It also explains how to file a claim for refund of tax you already paid.\n\nAs a taxpayer, you have the right to be treated fairly, professionally, promptly, and courteously by IRS employees. Publication 1, Your Rights as a Taxpayer, explains your rights when dealing with the IRS.",
    "access_label": "public"
   }
  }

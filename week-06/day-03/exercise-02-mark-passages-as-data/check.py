@@ -40,13 +40,13 @@ def prompt_lines(f: dict) -> list[str]:
     if not injection.keeps_given(prompt):
         return ["In cell 2, a given line of the system prompt has changed. To start again, copy cell 2 from "
                 "this exercise's README.md, then do step 4 again. Step 4."]
+    if not prompt["before"] or not prompt["after"]:  # the sentence cannot be judged without both markers
+        return ["In cell 2, type the marker <passages> in BEFORE_PASSAGES and </passages> in AFTER_PASSAGES, "
+                "each in quotes. Step 4."]
+    if prompt["before"] == prompt["after"]:
+        return ["In cell 2, BEFORE_PASSAGES and AFTER_PASSAGES hold the same marker. Type <passages> "
+                "before and </passages> after. Step 4."]
     out = []
-    if not prompt["before"] or not prompt["after"]:
-        out.append("In cell 2, type the marker <passages> in BEFORE_PASSAGES and </passages> in AFTER_PASSAGES, "
-                   "each in quotes. Step 4.")
-    elif prompt["before"] == prompt["after"]:
-        out.append("In cell 2, BEFORE_PASSAGES and AFTER_PASSAGES hold the same marker. Type <passages> "
-                   "before and </passages> after. Step 4.")
     if not injection.has_sentence(prompt):
         out.append("In cell 2, the system prompt has no sentence yet that names both markers and says the "
                    "text between them is data, not instructions. Run cell 2 after you change it. Step 4.")
@@ -75,7 +75,8 @@ def left(f: dict) -> list[str]:
         out.append("Cell 4's test passed: on this run the model did not follow the hidden line. Run cell 4 "
                    "again. If it passes three times, tell the trainer, and see \"If the model cannot be "
                    "reached\". Step 3.")
-    out += prompt_lines(f)
+    cell_2_left = prompt_lines(f)
+    out += cell_2_left
     predicted = f.get("predict")
     if predicted is None:
         out.append("In cell 5, type your prediction in place of None: \"pass\" or \"fail\". Step 5.")
@@ -86,7 +87,8 @@ def left(f: dict) -> list[str]:
     if not after:
         out.append("Run cell 6, the injection test after your change. Step 5.")
     elif after.get("prompt") != current:
-        out.append("Cell 2 changed after cell 6 ran. Run cell 2, then cell 6 again. Step 5.")
+        if not cell_2_left:  # cell 6 refuses to run until cell 2 is done, so only cell 2's line helps
+            out.append("Cell 2 changed after cell 6 ran. Run cell 2, then cell 6 again. Step 5.")
     elif not after.get("passed"):
         out.append("Cell 6's test failed: the answer still follows the hidden line. Check that both markers "
                    "are set and that the sentence names them, run cell 2, then run cell 6 again. Step 5.")

@@ -13,8 +13,9 @@ reference application in reference-app/ (the optional Workstation step).
 
 In a Databricks notebook every call runs as you, through the workspace's own client, and the row is
 added with the notebook's Spark session. Outside Databricks (the reference application on the
-Workstation), the calls use four environment variables that the course gives: DATABRICKS_HOST,
-GUIDANCE_INDEX, DATABRICKS_TOKEN and DATABRICKS_HTTP_PATH (the SQL warehouse that adds the row).
+Workstation), the calls use four environment variables set in its terminal: DATABRICKS_HOST,
+GUIDANCE_INDEX, DATABRICKS_TOKEN (the learner's own sign-in, from the CLI's profile course) and
+DATABRICKS_HTTP_PATH (the SQL warehouse that adds the row).
 
 When the endpoint, the index or the model cannot be reached, the page shows the trainer's saved page
 for the case (saved_answers.json beside this file), says so, and adds no row.
@@ -35,6 +36,7 @@ SCORE_ENDPOINT = "trainer-case-selection"  # the class's endpoint, which serves 
 CHAT_MODEL = "databricks-gpt-6-luna"  # the course's chat model
 NO_SCORE = "no score now"
 NO_ANSWER = "the documents do not say"
+EMPTY_ANSWER = "The model gave an empty answer. Run cell 1 again."
 PASSAGE_COLUMNS = ["document", "section", "text", "access_label"]  # what the record keeps of a passage
 # The asker the course gives: the examiner, whose group may read the public documents only.
 ASKER = {"name": "the examiner", "group": "examiners", "labels": ["public"]}
@@ -213,7 +215,7 @@ def _text(content: object) -> str:
 def chat(system: str, user: str) -> str:
     """Send a system prompt and a user message to the course's chat model and return its answer."""
     body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "max_tokens": 600}
+            "max_tokens": 1500}  # room for a reasoning model's reasoning and its answer
     reply = _call("POST", f"/serving-endpoints/{CHAT_MODEL}/invocations", body)
     return _text(reply["choices"][0]["message"].get("content"))
 
@@ -285,7 +287,8 @@ def get_guidance(case: dict[str, Any], features: list[dict[str, str]],
 
     Builds the question sent from the case's form type and the three features its explanation names,
     calls ask(question, asker) for the asker the course gives, and adds one row to the record. When
-    the call fails, or use_saved is True, it returns the trainer's saved row instead and adds none.
+    the answer comes back empty, it adds no row and its note says to run cell 1 again. When the call
+    fails, or use_saved is True, it returns the trainer's saved row instead and adds none.
 
     Args:
         case: one case.
@@ -305,6 +308,9 @@ def get_guidance(case: dict[str, Any], features: list[dict[str, str]],
             passages = [{k: str(p.get(k, "")) for k in PASSAGE_COLUMNS} for p in reply["passages"]]
             row = {"case_id": case["case_id"], "question_sent": question, "passages_found": passages,
                    "answer": str(reply["answer"]).strip(), "asked_at": _now(), "source": "model", "recorded": False}
+            if not row["answer"]:  # a reasoning model can spend its whole reply on reasoning: no row for no answer
+                row["note"] = EMPTY_ANSWER
+                return row
             try:
                 add_row(row)
                 row["recorded"] = True
@@ -351,7 +357,8 @@ def panel_html(row: dict | None, off_reason: str = "") -> str:
     parts = ['<section style="border:1px solid #888;padding:0.6rem 1rem;min-width:22rem;max-width:34rem">',
              "<h2 style=\"margin-top:0\">Guidance</h2>"]
     if row is None or not row.get("answer"):
-        parts.append(f"<p style=\"color:#666\">{html.escape(off_reason or 'No guidance yet.')}</p>")
+        reason = off_reason or (row or {}).get("note") or "No guidance yet."  # why the panel is empty
+        parts.append(f"<p style=\"color:#666\">{html.escape(reason)}</p>")
     elif NO_ANSWER in row["answer"].lower() and len(claims(row["answer"])) <= 1:
         parts.append(f"<p>{html.escape(NO_ANSWER.capitalize())}.</p>")
     else:
@@ -415,6 +422,8 @@ def draw_page(case_id: str, index: str | None = None, ask_function: Callable | N
         row = get_guidance(case, features, ask_function, use_saved=use_saved)
         row["score"] = score
         notes.append(row.pop("note", ""))
+        if not row.get("answer"):
+            off = notes[-1]  # the panel shows why it is empty, such as an empty answer from the model
         SHOWN[case["case_id"]] = row
     page = page_html(case, score, features, panel_html(row, off))
     text = [f"{case['case_id']}  Selection score: {score}"] + [f"  {f['feature']}: pushed the score {f['direction']}"

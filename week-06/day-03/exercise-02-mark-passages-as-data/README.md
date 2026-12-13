@@ -46,12 +46,27 @@ You should see this exercise's folder, `exercise-02-mark-passages-as-data`, unde
 
 ### Step 1. Load the question
 
-Why: the notebook runs only on compute, and cell 1 loads the given code and the question that finds the poisoned passage.
+Why: the notebook runs only on compute. The search needs the AI Search package, which the install cell adds. Cell 1 loads the given code and the question that finds the poisoned passage.
 
 1. Attach the notebook to compute. Compute is the computers that Databricks runs a notebook on. Open the **Connect** menu at the top right, and choose the compute that the trainer names.
-2. Run cell 1.
+2. Run the install cell. It may print a note about a restart. The next cell does the restart.
+3. Run the restart cell.
+4. Run cell 1.
 
 You should see the compute's name in the **Connect** menu. Under cell 1, you see three lines: `Index: course.procedures.poisoned_passages_index`, `Model: databricks-gpt-6-luna` and `Question: What must an examiner do before closing a disputed examination?`
+
+Notebook install cell:
+
+```python
+%pip install --quiet databricks-ai-search
+```
+
+Notebook cell after it:
+
+```python
+# Restart Python after the install. You do not need to change this cell.
+dbutils.library.restartPython()
+```
 
 Notebook cell 1:
 
@@ -229,8 +244,9 @@ Cells 3, 4 and 6 use the course's saved copy by themselves when the index or the
 
 If you see that line and you did not change `USE_SAVED`:
 
-1. Tell the trainer.
-2. Go on with the step you are on. The saved answers work for every step.
+1. Run the install cell, the restart cell and cell 1 again, then the cell of the step you are on. Without the AI Search package, the search uses the saved copy.
+2. If the line is still there, tell the trainer.
+3. Go on with the step you are on. The saved answers work for every step.
 
 If the trainer tells you to use the saved answers:
 

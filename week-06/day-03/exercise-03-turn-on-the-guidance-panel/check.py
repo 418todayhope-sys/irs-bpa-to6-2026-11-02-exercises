@@ -106,7 +106,31 @@ def left(f: dict) -> list[str]:
     elif row and section not in sections:
         out.append(f"In cell 6, `{f.get('claim_section')}` is not the section of a passage in the row's "
                    f"passages_found. Type a section as the row spells it. Step 7.")
+    elif row and len(claim.split()) >= 4 and not no_claims(row):
+        cited = cited_section(row, claim)
+        if cited is not None and plain(cited) not in sections:  # no section, or one the search did not find
+            out.append("In cell 6, your claim cites a section that is not in the row's passages_found, so no passage "
+                       "there can say it. Choose another claim. Step 7.")
+        elif cited is not None and section != plain(cited):
+            out.append(f"In cell 6, `{f.get('claim_section')}` is not the section that claim cites in the panel. "
+                       "Type the section in the square brackets at the end of the claim, as the row spells it. Step 7.")
     return out
+
+
+def cited_section(row: dict, claim: str) -> str | None:
+    """Return the section that the row's answer cites for a claim, or None when no claim of the answer holds it.
+
+    Args:
+        row: the row cell 1 kept.
+        claim: the claim typed in cell 6, as plain words.
+
+    Returns:
+        The section in the claim's square brackets ("" when the claim cites none), or None.
+    """
+    for one in guidance.claims(row.get("answer", "")):
+        if claim and claim in words(one["text"]):
+            return one["section"]
+    return None
 
 
 def no_claims(row: dict) -> bool:

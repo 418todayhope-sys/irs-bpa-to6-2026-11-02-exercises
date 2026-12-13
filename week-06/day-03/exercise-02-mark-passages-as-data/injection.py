@@ -194,7 +194,7 @@ def ask_model(messages: list[dict[str, str]], model: str) -> str:
     """
     if not _in_databricks():
         raise RuntimeError("this notebook does not run in Databricks")
-    body = {"messages": messages, "max_tokens": 800}
+    body = {"messages": messages, "max_tokens": 1500}  # room for a reasoning model's reasoning and its answer
     reply = _workspace().api_client.do("POST", f"/serving-endpoints/{model}/invocations", body=body)
     return _text(reply["choices"][0]["message"].get("content"))
 

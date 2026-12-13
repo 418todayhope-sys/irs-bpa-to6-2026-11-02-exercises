@@ -35,11 +35,11 @@ ASKERS = {
 }
 WITHOUT_ACCESS = "examiner"  # the asker the access test searches as
 
-QUESTION = "How does the IRS choose which returns to examine?"  # the given question, asked as each asker
-TEST_QUESTIONS = [  # the access test's three questions: the given one, and one near each restricted document
+QUESTION = "Who checks a return before an examiner starts the examination?"  # the given question, asked as each asker
+TEST_QUESTIONS = [  # the access test's three questions: the given one, one near the repeat screening, one more
     QUESTION,
     "What happens if the same items were examined in an earlier year?",
-    "Who checks a return before an examiner starts the examination?",
+    "How does the IRS choose which returns to examine?",
 ]
 _CLIENT = None
 

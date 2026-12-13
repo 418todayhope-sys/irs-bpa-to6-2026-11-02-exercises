@@ -146,7 +146,8 @@ def search(question: str, index_name: str) -> list[dict]:
         Three passages, nearest first, each a dict with passage_id, document, section, text and access_label.
     """
     found = client().get_index(index_name=index_name).similarity_search(
-        query_text=question, columns=COLUMNS, num_results=TOP, disable_notice=True)
+        query_text=question, columns=COLUMNS, num_results=TOP, disable_notice=True,
+        filters={"access_label": ["public"]})  # only public passages: later in the week an index may also hold restricted ones
     names = [c["name"] for c in found["manifest"]["columns"]]
     return [{k: v for k, v in zip(names, row) if k in COLUMNS} for row in found["result"].get("data_array", [])]
 

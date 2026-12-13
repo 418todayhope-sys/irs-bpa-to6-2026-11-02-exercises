@@ -70,7 +70,9 @@ folder = os.getcwd()  # this notebook's folder, where guidance.py and check.py a
 if not os.path.exists(os.path.join(folder, "guidance.py")):
     folder = os.path.join(folder, "..", "..", "exercise-03-turn-on-the-guidance-panel")
 sys.path.insert(0, folder)  # for the cells below
-import guidance, check
+import importlib, guidance, check
+for module in (guidance, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 page = guidance.draw_page(CASE_ID, globals().get("GUIDANCE_INDEX"), globals().get("ask"), use_saved=USE_SAVED)
 guidance.show(page, globals().get("displayHTML"))  # Databricks draws the page; elsewhere it prints as text

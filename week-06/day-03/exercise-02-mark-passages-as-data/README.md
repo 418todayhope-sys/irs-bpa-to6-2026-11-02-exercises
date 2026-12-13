@@ -80,7 +80,9 @@ folder = os.getcwd()  # this notebook's folder, where injection.py and check.py 
 if not os.path.exists(os.path.join(folder, "injection.py")):
     folder = os.path.join(folder, "..", "..", "exercise-02-mark-passages-as-data")
 sys.path.insert(0, folder)  # for the cells below
-import injection, check
+import importlib, injection, check
+for module in (injection, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 QUESTION = injection.saved()["question"]  # the question whose search finds the poisoned passage
 print("Index:", injection.POISONED_INDEX)

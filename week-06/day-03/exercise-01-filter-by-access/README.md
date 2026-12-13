@@ -78,7 +78,9 @@ folder = os.getcwd()  # this notebook's folder, where access.py and check.py are
 if not os.path.exists(os.path.join(folder, "access.py")):
     folder = os.path.join(folder, "..", "..", "exercise-01-filter-by-access")
 sys.path.insert(0, folder)  # for the cells below
-import access, check
+import importlib, access, check
+for module in (access, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 QUESTION = access.QUESTION  # the given question, asked as each asker
 print("Index:", INDEX)

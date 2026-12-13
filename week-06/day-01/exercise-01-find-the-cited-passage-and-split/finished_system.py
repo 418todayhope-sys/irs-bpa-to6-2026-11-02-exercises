@@ -214,7 +214,8 @@ def show_passages(pairs: list[tuple[str, str]], words: int = 60) -> str:
     """
     from pyspark.sql import SparkSession, functions as F
 
-    table = SparkSession.getActiveSession().table("course.procedures.passages")
+    # only public passages: later in the week the course table also holds restricted ones
+    table = SparkSession.getActiveSession().table("course.procedures.passages").where(F.col("access_label") == "public")
     out = []
     for n, (document, section) in enumerate(pairs, 1):
         rows = table.where((F.col("document") == document.strip()) & (F.col("section") == section.strip())).collect()

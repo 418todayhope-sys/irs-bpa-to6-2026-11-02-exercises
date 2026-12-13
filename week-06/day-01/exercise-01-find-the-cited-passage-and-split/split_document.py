@@ -98,7 +98,8 @@ def save(schema: str, passages: list[dict[str, str]]) -> str:
     spark = SparkSession.getActiveSession()
     table = f"{schema}.passages"
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
-    course = spark.table("course.procedures.passages")
+    # only public passages: later in the week the course table also holds restricted ones
+    course = spark.table("course.procedures.passages").where("access_label = 'public'")
     mine = spark.createDataFrame(passages, "passage_id string, document string, section string, text string, "
                                            "access_label string")
     course.unionByName(mine, allowMissingColumns=True).write.mode("overwrite").option(

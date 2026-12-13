@@ -120,7 +120,8 @@ def in_notebook(g: dict) -> str:
 
     spark = SparkSession.getActiveSession()
     typed = {k: str(g.get(k, "")) for k in ("document_1", "section_1", "document_2", "section_2")}
-    course = spark.table(COURSE_TABLE)
+    # only public passages: later in the week the course table also holds restricted ones
+    course = spark.table(COURSE_TABLE).where(F.col("access_label") == "public")
     rows_found = [course.where((F.col("document") == typed[f"document_{n}"].strip()) &
                                (F.col("section") == typed[f"section_{n}"].strip())).count() for n in (1, 2)]
     schema = str(g.get("schema", "")).strip().strip("'\"`").strip()

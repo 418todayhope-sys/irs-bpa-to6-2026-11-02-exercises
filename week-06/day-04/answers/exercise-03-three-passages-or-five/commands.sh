@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exercise 0's answer, checked with no Databricks, no index search and no model call:
+# Exercise 3's answer, checked with no Databricks, no index search and no model call:
 #   sh week-06/day-04/answers/exercise-03-three-passages-or-five/commands.sh
 # Run it from the course folder. It runs the exercise's check on the notebook's starting values
 # (nothing typed: it prints Not yet), then on the kept answer, values.json beside this file (it prints

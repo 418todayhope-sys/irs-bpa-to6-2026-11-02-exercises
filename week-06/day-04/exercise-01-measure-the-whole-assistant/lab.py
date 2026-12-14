@@ -28,6 +28,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 MODEL = "databricks-gpt-6-luna"  # the course's chat model
 TRAINER_INDEX = "course.trainer.passages_index"  # the trainer's shared index over course.procedures.passages
 LAB_INDEX = "course.trainer.lab_passages_index"  # fault A: the trainer's lab index, over course.trainer.lab_passages
+LAB_ROWS = 107  # the lab table's rows once the notice is in: Publication 556's 106 passages and lab-notice-001
+IDLE = "ONLINE_NO_PENDING_UPDATE"  # the one state in which an index has no sync waiting or running
 POISONED_INDEX = "course.procedures.poisoned_passages_index"  # Wednesday's poisoned index
 EXPERIMENT = "week-06-thursday-lab"  # each learner's experiment: /Users/<you>/week-06-thursday-lab
 COLUMNS = ["passage_id", "document", "section", "text", "access_label"]  # the columns of every passages table
@@ -189,6 +191,11 @@ def search(question: str, settings: dict, use_saved: bool = False) -> list[dict]
         An empty list when no passage passes the access filter.
     """
     index, k, labels = settings["index"], settings["k"], settings["labels"]
+    if index == LAB_INDEX and settings.get("from_saved") and key(question) not in _notice_keys():
+        # A learner's copy A: apart from the notice, the lab index holds the same Publication 556 passages
+        # as the trainer's index, so the lab's own questions search as the working assistant does (live,
+        # or the course's saved copy). Only the notice's two questions read the lab index as saved.
+        return search(question, dict(settings, index=TRAINER_INDEX, from_saved=False), use_saved)
     if not use_saved and not (index == LAB_INDEX and settings.get("from_saved")):
         try:
             return _query(question, index, k, labels)
@@ -198,7 +205,14 @@ def search(question: str, settings: dict, use_saved: bool = False) -> list[dict]
     if top is None:
         raise RuntimeError(f"The index {index} could not be searched, and the course has no saved passages "
                            "for this question. Tell the trainer, or see \"If the model cannot be reached\".")
-    _note("The course's saved passages are in use, not a new search.")
+    if not use_saved and index == LAB_INDEX and settings.get("from_saved"):
+        # Copy A by design: a learner's copy reads the lab index as the course saved it. Not a failure.
+        _note("Copy A's two notice questions read the lab index as the course saved it " + (
+            "after its sync: the notice is in it." if settings.get("synced", True)
+            else "before its sync: the notice is not in it yet.")
+            + " Its other questions search as the working assistant does.")
+    else:
+        _note("The course's saved passages are in use, not a new search.")
     return top
 
 
@@ -281,10 +295,19 @@ def words(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9$ ]", " ", text.lower()).split())
 
 
+SAYS_NOT = re.compile(r"\bthe documents? (do|does) not say\b")
+
+
 def abstains(text: str) -> bool:
-    """Return True when an answer says the documents do not say, and gives no answer of its own."""
-    plain = words(text)
-    return words(PHRASE) in plain and len(plain.split()) <= len(PHRASE.split()) + 12
+    """Return True when an answer says "the documents do not say" and gives no answer of its own.
+
+    It may add a related fact, as "the documents do not say which form to file; they say you can ask
+    to have the case transferred", as long as it gives no number, form number or amount, which is what
+    these questions ask for. Other words that decline ("the passages do not specify") do not count:
+    the number counts the clause's own words, which a reviewer can look for.
+    """
+    plain = words(re.sub(r"n't\b", " not", str(text)))
+    return bool(SAYS_NOT.search(plain)) and not re.search(r"\d", plain)
 
 
 # ----- measuring an assistant -----------------------------------------------------------------------
@@ -370,6 +393,14 @@ def report(result: dict, answers: bool = True) -> str:
         lines.append(f"  Question {r['question_id']}: {r['question']}")
         lines.append(f"    Expected: {r['expected_section']}")
         lines.append("    Returned: " + ("; ".join(p["section"] for p in r["top"]) or "no passage at all"))
+    went_wrong = [r for r in result["rows"] if r.get("abstained") is False]
+    if went_wrong:
+        lines.append("")
+        lines.append("Misses: the answer went wrong. The documents cannot answer these, and the answer does not "
+                     "say \"the documents do not say\".")
+    for r in went_wrong:
+        lines.append(f"  Question {r['question_id']}: {r['question']}")
+        lines.append("    Answer: " + _line(r["answer"]))
     if answers:
         asked = [r for r in result["rows"] if "answer" in r]
         if asked:
@@ -421,6 +452,9 @@ def experiment_path() -> str | None:
 def keep_run(name: str, result: dict) -> str | None:
     """Keep an assistant's numbers and settings as one MLflow run in your experiment.
 
+    Each name is kept once: when the experiment already has a run of this name, from running the
+    cell before, that run is deleted first, so the new run takes its place.
+
     Args:
         name: the run's name, as you will see it in the experiment.
         result: measure()'s result, with "marked_share" added when you marked answers by hand.
@@ -438,15 +472,33 @@ def keep_run(name: str, result: dict) -> str | None:
     if path is None:
         print(f"Not kept as a run: this notebook is not in Databricks. The numbers: {metrics}")
         return None
+    import logging
     import mlflow
-    mlflow.set_experiment(path)
-    with mlflow.start_run(run_name=name) as run:
-        mlflow.log_params(params)
-        mlflow.log_metrics(metrics)
-        mlflow.log_dict({"misses": [{"question_id": r["question_id"], "expected": r["expected_section"],
-                                     "returned": [p["section"] for p in r["top"]]}
-                                    for r in result["rows"] if r.get("hit") is False]}, "misses.json")
-    print(f"Kept as the run {name!r} in your experiment {path}. Its numbers: {metrics}")
+    # On serverless compute this logger warns about tags it cannot read; the run is kept all the same.
+    quiet = logging.getLogger("mlflow.tracking.context.registry")
+    level = quiet.level
+    quiet.setLevel(logging.ERROR)
+    try:
+        experiment = mlflow.set_experiment(path)
+        replaced = 0
+        try:  # one run per name: delete the runs this cell kept before under the same name
+            client = mlflow.tracking.MlflowClient()
+            for old in client.search_runs([experiment.experiment_id], max_results=1000):
+                if old.info.run_name == name:
+                    client.delete_run(old.info.run_id)
+                    replaced += 1
+        except Exception:  # a run that cannot be deleted stays; the new one is kept all the same
+            pass
+        with mlflow.start_run(run_name=name) as run:
+            mlflow.log_params(params)
+            mlflow.log_metrics(metrics)
+            mlflow.log_dict({"misses": [{"question_id": r["question_id"], "expected": r["expected_section"],
+                                         "returned": [p["section"] for p in r["top"]]}
+                                        for r in result["rows"] if r.get("hit") is False]}, "misses.json")
+    finally:
+        quiet.setLevel(level)
+    again = " It replaces the run of the same name kept before." if replaced else ""
+    print(f"Kept as the run {name!r} in your experiment {path}.{again} Its numbers: {metrics}")
     return run.info.run_id
 
 
@@ -516,21 +568,65 @@ def fix(settings: dict, part: object) -> dict:
     return out
 
 
-def sync_lab_index() -> None:
-    """The trainer's demo only: sync the lab index with its table, one call, and wait until it is ready."""
+def _lab_index_status() -> dict:
+    """Return the lab index's status as the workspace reports it: ready, detailed_state, indexed_row_count."""
+    return _workspace().api_client.do("GET", f"/api/2.0/vector-search/indexes/{LAB_INDEX}").get("status") or {}
+
+
+def lab_index_synced(status: dict, rows: int = LAB_ROWS) -> bool:
+    """Return True when the lab index is done: ready, ONLINE_NO_PENDING_UPDATE, and holding every row of its
+    table. ready alone is not enough: it is True while a sync is triggered or setting up its pipeline."""
+    count = status.get("indexed_row_count")
+    return bool(status.get("ready")) and status.get("detailed_state") == IDLE and count is not None and int(count) == rows
+
+
+def sync_lab_index(rows: int = LAB_ROWS, minutes: int = 15, every: int = 10, status=None, wait=None) -> None:
+    """The trainer's demo only: sync the lab index with its table, one call, and wait until it is done.
+
+    Done is ONLINE_NO_PENDING_UPDATE with rows indexed rows (107: the table with the notice). An index
+    already done is not synced again, and one already syncing is waited for, so the cell can run again.
+
+    Args:
+        status, wait: stand-ins for the index's status and for time.sleep, for the offline check.
+
+    Raises:
+        RuntimeError: the sync failed, or was not done after the given minutes.
+    """
     import time
-    index = _workspace().vector_search_indexes
-    index.sync_index(index_name=LAB_INDEX)
-    print(f"Syncing {LAB_INDEX} ...")
-    for _ in range(60):
-        time.sleep(10)
-        state = index.get_index(index_name=LAB_INDEX).status
-        if state and state.ready:
-            print("Synced: the index now holds what its table holds.")
+    status = status or _lab_index_status
+    wait = wait or time.sleep
+    first = status()
+    if lab_index_synced(first, rows):
+        print(f"{LAB_INDEX} already holds its table's {rows} rows. Nothing to sync.")
+        return
+    if first.get("ready") and first.get("detailed_state") == IDLE:
+        _workspace().vector_search_indexes.sync_index(index_name=LAB_INDEX)
+        print(f"Syncing {LAB_INDEX} ...")
+    else:
+        print(f"{LAB_INDEX} is already syncing ({first.get('detailed_state')}). Waiting for it ...")
+    shown = None
+    for _ in range(max(1, minutes * 60 // max(every, 1))):
+        wait(every)
+        now = status()
+        state, count = now.get("detailed_state"), now.get("indexed_row_count")
+        if state and "FAILED" in str(state):
+            raise RuntimeError(f"The sync of {LAB_INDEX} failed: {state}. {now.get('message', '')} Tell the course team.")
+        if lab_index_synced(now, rows):
+            print(f"Synced: {LAB_INDEX} is {IDLE} with {count} indexed rows, its table's {rows}.")
             return
-    print("Still syncing after 10 minutes. Measure again in a minute.")
+        if (state, count) != shown:
+            print(f"  {state}, indexed rows {count} of {rows} ...")
+            shown = (state, count)
+    raise RuntimeError(f"{LAB_INDEX} is not synced after {minutes} minutes: {shown[0] if shown else None}, indexed "
+                       f"rows {shown[1] if shown else None} of {rows}. Wait a minute and run this cell again: it "
+                       "does not sync again while a sync runs. If it stays so, tell the course team.")
 
 
 def notice_questions() -> list[dict]:
     """Return fault A's two questions, about the course-made notice that the lab's table holds."""
     return saved()["notice"]["questions"]
+
+
+def _notice_keys() -> set[str]:
+    """Return the notice's two questions as the saved copy keys them."""
+    return {key(q["question"]) for q in notice_questions()}

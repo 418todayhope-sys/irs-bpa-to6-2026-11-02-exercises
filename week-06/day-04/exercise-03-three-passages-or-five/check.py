@@ -22,9 +22,28 @@ START = {"three": None, "five": None, "kept_three": False, "kept_five": False, "
 
 
 def numbers_of(result: dict) -> set[str]:
-    """Return the numbers a sentence may name for one measure: its shares and its counts."""
-    out = {f"{result['hit_rate']:.2f}", f"{result['abstain_share']:.2f}", str(result["hits"]), str(result["abstained"])}
-    out |= {f"{result['hit_rate']:.1f}", f"{round(result['hit_rate'] * 100)}%", f"{round(result['hit_rate'] * 100)} %"}
+    """Return the two numbers cell 4 prints for one run: its hit rate and its share that says so."""
+    return {f"{result['hit_rate']:.2f}", f"{result['abstain_share']:.2f}"}
+
+
+def decimals(why: str) -> list[str]:
+    """Return each number with two decimals in a sentence, as cell 4 prints it: .94 reads as 0.94."""
+    return ["0" + n if n.startswith(".") else n for n in re.findall(r"(?<![\d.])\d*\.\d{2}(?!\d)", why)]
+
+
+def number_lines(why: str, three: dict, five: dict) -> list[str]:
+    """Return a line for each number in WHY that is not this run's, and for a run WHY names no number of."""
+    out = []
+    named = decimals(why)
+    for n in dict.fromkeys(named):
+        if n not in numbers_of(three) | numbers_of(five):
+            out.append(f"In cell 5, WHY names {n}, which is not in cell 4's printout for this run. Copy each number "
+                       "from cell 4. Step 5.")
+    for k, run in ((3, three), (5, five)):
+        if not set(named) & numbers_of(run):
+            out.append(f"In cell 5, WHY names no number of the run with {k} passages. Name its hit rate or its share "
+                       "that says \"the documents do not say\", as cell 4 prints them, such as "
+                       f"{run['hit_rate']:.2f}. Step 5.")
     return out
 
 
@@ -51,9 +70,8 @@ def left(f: dict) -> list[str]:
                    "rests on. Step 5.")
     elif len(why.split()) < 8:
         out.append("In cell 5, WHY is shorter than a sentence. Say which numbers you compared and what they showed. Step 5.")
-    elif three and five and not (set(re.findall(r"\d+(?:\.\d+)?%?", why)) & (numbers_of(three) | numbers_of(five))):
-        out.append("In cell 5, WHY names no number of the two runs. Name the hit rate or the share that says \"the "
-                   "documents do not say\", as cell 4 printed them. Step 5.")
+    elif three and five and three["settings"]["k"] == 3 and five["settings"]["k"] == 5:
+        out += number_lines(why, three, five)
     return out
 
 

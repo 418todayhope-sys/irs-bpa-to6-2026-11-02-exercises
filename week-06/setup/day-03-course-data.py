@@ -129,22 +129,85 @@ def index_status(client, index: str) -> dict:
     return client.get_index(index_name=index).describe().get("status", {})
 
 
-def wait_for(client, index: str, rows: int | None = None, tries: int = 60, every: int = 30) -> dict:
-    """Wait until an index is ready with no sync running and, when rows is given, holds that many rows.
+IDLE = "ONLINE_NO_PENDING_UPDATE"  # the one state in which a triggered index has no sync waiting or running
+# The operations of DESCRIBE HISTORY that change a table's rows. A comment or a table property is a commit
+# too, but holds no row for an index to sync.
+DATA_OPERATIONS = {"WRITE", "MERGE", "DELETE", "UPDATE", "TRUNCATE", "CREATE TABLE AS SELECT",
+                   "REPLACE TABLE AS SELECT", "CREATE OR REPLACE TABLE AS SELECT"}
+
+
+def data_version(spark, table: str) -> int:
+    """Return the table's version of its last change of rows, from DESCRIBE HISTORY."""
+    history = [(int(r["version"]), str(r["operation"])) for r in spark.sql(f"DESCRIBE HISTORY {table}").collect()]
+    changed = [v for v, operation in history if operation in DATA_OPERATIONS]
+    return max(changed or [v for v, _ in history])
+
+
+def synced_version(status: dict) -> int | None:
+    """Return the table version the index last synced (describe()'s last_processed_commit_version), or
+    None when the status does not say."""
+    found = []
+
+    def walk(value) -> None:
+        if isinstance(value, dict):
+            for k, v in value.items():
+                if k == "last_processed_commit_version" and v is not None:
+                    found.append(int(v))
+                else:
+                    walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+    walk(status)
+    return max(found) if found else None
+
+
+def caught_up(status: dict, version: int | None = None, rows: int | None = None) -> bool:
+    """True when the index is idle (ready and ONLINE_NO_PENDING_UPDATE), has synced the table up to
+    version when it is given and the status names a synced version, and holds rows when it is given.
+    Every other state is busy: ONLINE_TRIGGERED_UPDATE, ONLINE_UPDATING_PIPELINE_RESOURCES, any other."""
+    if not (status.get("ready") and str(status.get("detailed_state", "")) == IDLE):
+        return False
+    synced = synced_version(status)
+    if version is not None and synced is not None and synced < version:
+        return False
+    count = status.get("indexed_row_count")
+    return rows is None or (count is not None and int(count) == rows)
+
+
+def wait_for(client, index: str, rows: int | None = None, version: int | None = None,
+             minutes: int = 30, every: int = 30) -> dict:
+    """Wait until an index is idle and, when given, has synced the table's version and holds that many rows.
+
+    Args:
+        version: the table's data_version, read after its last write. The wait ends only once the index
+            has synced that version, so a sync that has not started yet is not taken for a finished one.
+            If describe() names no synced version, the wait instead ends only after it has seen a sync
+            run (the state leaves ONLINE_NO_PENDING_UPDATE) and finish.
 
     Returns:
         The index's last status.
     """
-    for _ in range(tries):
+    deadline = time.monotonic() + minutes * 60
+    seen_busy = False
+    while True:
         status = index_status(client, index)
         state = str(status.get("detailed_state", ""))
-        idle = status.get("ready") and (state == "ONLINE_NO_PENDING_UPDATE" or not state.endswith("_UPDATE"))
-        if idle and (rows is None or int(status.get("indexed_row_count") or -1) == rows):
+        if "FAILED" in state:
+            raise RuntimeError(f"{index} is {state}: {status.get('message', '')}. Tell the course team.")
+        seen_busy = seen_busy or not caught_up(status)
+        sync_seen = version is None or synced_version(status) is not None or seen_busy
+        if sync_seen and caught_up(status, version, rows):
             return status
-        print(index, state, "rows", status.get("indexed_row_count"), "... waiting")
-        time.sleep(every)
-    print(index, "is still not done after", tries * every // 60, "minutes. Run this cell again.")
-    return status
+        print(index, state, "rows", status.get("indexed_row_count"), "synced version", synced_version(status),
+              "table version", version, "... waiting")
+        if time.monotonic() >= deadline:
+            print(index, "is still not done after", minutes, "minutes. Run this cell again.")
+            return status
+        # With no synced version to compare, look often until a sync is seen: a sync of a hundred rows can
+        # start and end within a minute.
+        fast = version is not None and not seen_busy and synced_version(status) is None
+        time.sleep(min(every, 5) if fast else every)
 
 
 def create_or_sync(client, table: str, index: str) -> str:
@@ -162,7 +225,7 @@ def create_or_sync(client, table: str, index: str) -> str:
     except Exception as error:
         if "already exists" not in str(error).lower():
             raise
-    wait_for(client, index)  # a sync cannot start while another runs
+    wait_for(client, index)  # a sync cannot start while another runs: wait until none is waiting or running
     client.get_index(index_name=index).sync()
     print(index, "is already there: syncing it with", table)
     return "synced"
@@ -205,9 +268,58 @@ def _load(name: str, path: pathlib.Path):
     return module
 
 
+class _StandInIndex:
+    """A stand-in for an index's describe(), returning one status after another, the last one for good."""
+
+    def __init__(self, statuses: list[dict]):
+        self.statuses = list(statuses)
+
+    def describe(self) -> dict:
+        return {"status": self.statuses.pop(0) if len(self.statuses) > 1 else self.statuses[0]}
+
+
+class _StandInClient:
+    def __init__(self, statuses: list[dict]):
+        self.index = _StandInIndex(statuses)
+
+    def get_index(self, index_name: str):
+        return self.index
+
+
+def _status(state: str, rows: int, version: int | None = None) -> dict:
+    status = {"ready": True, "detailed_state": state, "indexed_row_count": rows}
+    if version is not None:
+        status["triggered_update_status"] = {"last_processed_commit_version": version}
+    return status
+
+
+def wait_problems() -> list[str]:
+    """Check wait_for against the race the live run of 2026-12-13 met: a second run of Thursday's cell 3
+    found the lab index already at 106 rows, idle, before its sync began, and returned at once."""
+    problems = []
+    quiet = {"every": 0, "minutes": 1}
+    old = _status(IDLE, 106, 3)
+    race = [old, old, _status("ONLINE_TRIGGERED_UPDATE", 106, 3),
+            _status("ONLINE_UPDATING_PIPELINE_RESOURCES", 106, 3), _status(IDLE, 106, 5)]
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        client = _StandInClient(race)
+        wait_for(client, "lab", rows=106, version=5, **quiet)
+        if len(client.index.statuses) != 1:
+            problems.append("wait_for returned before the index synced the table's version")
+        client = _StandInClient([{k: v for k, v in s.items() if k != "triggered_update_status"} for s in race])
+        wait_for(client, "lab", rows=106, version=5, **quiet)
+        if len(client.index.statuses) != 1:
+            problems.append("with no synced version, wait_for returned before it saw a sync run and finish")
+    if caught_up(_status("ONLINE_UPDATING_PIPELINE_RESOURCES", 106, 5), 5, 106):
+        problems.append("ONLINE_UPDATING_PIPELINE_RESOURCES is taken for idle")
+    return problems
+
+
 def self_test() -> list[str]:
     """Check the rows and names against the exercises' files and given code. Return the problems found."""
-    problems = []
+    problems = wait_problems()
     access = _load("w6_access", ACCESS_DIR / "access.py")
     injection = _load("w6_injection", INJECTION_DIR / "injection.py")
     guidance = _load("w6_guidance", GUIDANCE_DIR / "guidance.py")

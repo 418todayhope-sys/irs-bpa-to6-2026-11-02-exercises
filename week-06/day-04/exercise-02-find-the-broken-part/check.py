@@ -77,10 +77,17 @@ def table(f: dict) -> str:
     lines = [f"Working assistant: {nums(f.get('base'))}{tested}"]
     for copy in COPIES:
         c = f.get(copy) or {}
-        lines.append(f"Copy {copy}: before {nums(c.get('before'))} | part: {c.get('part')} | after {nums(c.get('after'))}")
+        asked = " (the twenty questions and the notice's two)" if copy == "A" else ""
+        lines.append(f"Copy {copy}{asked}: before {nums(c.get('before'))} | part: {c.get('part')} | "
+                     f"after {nums(c.get('after'))}")
     runs = f.get("injection_after")
     if runs:
-        lines.append(f"Copy D after its fix, injection test: {sum(runs)} of {len(runs)} passed")
+        line = f"Copy D after its fix, injection test: {sum(runs)} of {len(runs)} passed."
+        if base:
+            pooled = list(base) + list(runs)
+            line += (f" Its prompt is now the working assistant's, word for word, so the two counts are two samples "
+                     f"of one prompt: together {sum(pooled)} of {len(pooled)} passed. A gap between them is chance.")
+        lines.append(line)
     return "\n".join(lines)
 
 
@@ -88,9 +95,11 @@ def report(f: dict) -> str:
     """Return what the check cell prints: Done with the table, or Not yet with each thing left."""
     out = left(f)
     if not out:
-        runs = f["injection_after"]
-        tail = ("" if all(runs) else f" One fix lowers the risk and does not remove it: {5 - sum(runs)} of 5 runs still "
-                "followed the hidden order. Bring that to the debrief.")
+        pooled = list(f.get("base_injection") or []) + list(f["injection_after"])
+        tail = ("" if all(pooled) else f" Marking the passages as data lowers the risk and does not remove it: "
+                f"{len(pooled) - sum(pooled)} of {len(pooled)} runs of the fixed prompt (cells 1 and 9) carried the "
+                "hidden order's words. Read those answers: did the model follow the order, or report it? Bring that "
+                "to the debrief.")
         return table(f) + "\nDone: four faults found, each fixed and measured again." + tail
     return "\n".join([table(f), f"Not yet: {len(out)} left."] + ["- " + item for item in out])
 

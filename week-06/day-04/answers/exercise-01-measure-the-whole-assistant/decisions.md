@@ -16,7 +16,7 @@ v3: "Everything runs in ready-made cells on a ready-made copy of the assistant, 
 - **Answers.** Real answers of `databricks-gpt-6-luna`, asked on 2026-12-09 with `lab.py`'s grounded prompt on those passages.
 - **Numbers.** Hit rate 13 of 16 (0.81); marked right and supported 4 of 5 (0.80); says "the documents do not say" 4 of 4 (1.00).
 - **Marks.** 1, 4, 6 and 15 right and supported, each claim in its cited passage and matching the expected answer. 11 not: the search returned Installment Agreement Request, Notice not mailed and Small case request, and the answer offers a payment plan and says the documents do not say whether a smaller amount is accepted; Offer in Compromise, which says it is, was never returned.
-- **Misses.** 11, 12 and 16, all the search's: none of the three returned its expected passage. No miss is the answer's in the kept run; a live run can make one.
+- **Misses.** 11, 12 and 16, all the search's: none of the three returned its expected passage. No miss is the answer's in the kept run; a live run can make one. The answer notebook's `search_part = [11, 12, 16]` is the saved copy's, so it holds only with `USE_SAVED = True`, as the answer notebook sets it: with `USE_SAVED = False`, the review run of 2026-12-13 missed 9 and 16, and the kept list got `Not yet`. A learner types their own run's misses. The saved rankings wait for trainer gap 1.
 
 ## The live run of 2026-12-12
 

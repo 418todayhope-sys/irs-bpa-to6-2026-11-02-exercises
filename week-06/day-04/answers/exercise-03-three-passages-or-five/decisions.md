@@ -13,7 +13,7 @@ From the course's saved copy (see exercise 1's decisions for how it was made):
 
 With 5, questions 11 and 12 find their expected passages (each ranked 4th); question 16 (ranked 6th) still misses. The kept choice is 5, its sentence naming 0.81, 0.94 and 1.00. Keeping 3 is as good an answer when its sentence names the numbers, for example that the answers grew longer for no gain on the four questions the documents cannot answer.
 
-The kept run is one run, the saved copy's. The live run of 2026-12-12 gave 3 passages 0.88 and 1.00, 5 passages 0.94 and 0.75: the extra passages found more and made the model say "the documents do not say" less often. The README promises neither number to stay the same.
+The kept run is one run, the saved copy's. The live run of 2026-12-12 gave 3 passages 0.88 and 1.00, 5 passages 0.94 and 0.75: the extra passages found more and made the model say "the documents do not say" less often. The README promises neither number to stay the same. The kept WHY names the saved copy's numbers, so it holds only with `USE_SAVED = True`, as the answer notebook sets it: with `USE_SAVED = False` the check refuses it, as it should (the review run of 2026-12-13). Rebuilding the saved rankings from the live index is exercise 2's trainer gap 4.
 
 ## What the check reads in the sentence
 

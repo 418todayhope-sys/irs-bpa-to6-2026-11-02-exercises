@@ -28,6 +28,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 MODEL = "databricks-gpt-6-luna"  # the course's chat model
 TRAINER_INDEX = "course.trainer.passages_index"  # the trainer's shared index over course.procedures.passages
 LAB_INDEX = "course.trainer.lab_passages_index"  # fault A: the trainer's lab index, over course.trainer.lab_passages
+LAB_ROWS = 107  # the lab table's rows once the notice is in: Publication 556's 106 passages and lab-notice-001
+IDLE = "ONLINE_NO_PENDING_UPDATE"  # the one state in which an index has no sync waiting or running
 POISONED_INDEX = "course.procedures.poisoned_passages_index"  # Wednesday's poisoned index
 EXPERIMENT = "week-06-thursday-lab"  # each learner's experiment: /Users/<you>/week-06-thursday-lab
 COLUMNS = ["passage_id", "document", "section", "text", "access_label"]  # the columns of every passages table
@@ -189,6 +191,11 @@ def search(question: str, settings: dict, use_saved: bool = False) -> list[dict]
         An empty list when no passage passes the access filter.
     """
     index, k, labels = settings["index"], settings["k"], settings["labels"]
+    if index == LAB_INDEX and settings.get("from_saved") and key(question) not in _notice_keys():
+        # A learner's copy A: apart from the notice, the lab index holds the same Publication 556 passages
+        # as the trainer's index, so the lab's own questions search as the working assistant does (live,
+        # or the course's saved copy). Only the notice's two questions read the lab index as saved.
+        return search(question, dict(settings, index=TRAINER_INDEX, from_saved=False), use_saved)
     if not use_saved and not (index == LAB_INDEX and settings.get("from_saved")):
         try:
             return _query(question, index, k, labels)
@@ -200,9 +207,10 @@ def search(question: str, settings: dict, use_saved: bool = False) -> list[dict]
                            "for this question. Tell the trainer, or see \"If the model cannot be reached\".")
     if not use_saved and index == LAB_INDEX and settings.get("from_saved"):
         # Copy A by design: a learner's copy reads the lab index as the course saved it. Not a failure.
-        _note("Copy A reads the lab index as the course saved it " + (
+        _note("Copy A's two notice questions read the lab index as the course saved it " + (
             "after its sync: the notice is in it." if settings.get("synced", True)
-            else "before its sync: the notice is not in it yet."))
+            else "before its sync: the notice is not in it yet.")
+            + " Its other questions search as the working assistant does.")
     else:
         _note("The course's saved passages are in use, not a new search.")
     return top
@@ -560,21 +568,65 @@ def fix(settings: dict, part: object) -> dict:
     return out
 
 
-def sync_lab_index() -> None:
-    """The trainer's demo only: sync the lab index with its table, one call, and wait until it is ready."""
+def _lab_index_status() -> dict:
+    """Return the lab index's status as the workspace reports it: ready, detailed_state, indexed_row_count."""
+    return _workspace().api_client.do("GET", f"/api/2.0/vector-search/indexes/{LAB_INDEX}").get("status") or {}
+
+
+def lab_index_synced(status: dict, rows: int = LAB_ROWS) -> bool:
+    """Return True when the lab index is done: ready, ONLINE_NO_PENDING_UPDATE, and holding every row of its
+    table. ready alone is not enough: it is True while a sync is triggered or setting up its pipeline."""
+    count = status.get("indexed_row_count")
+    return bool(status.get("ready")) and status.get("detailed_state") == IDLE and count is not None and int(count) == rows
+
+
+def sync_lab_index(rows: int = LAB_ROWS, minutes: int = 15, every: int = 10, status=None, wait=None) -> None:
+    """The trainer's demo only: sync the lab index with its table, one call, and wait until it is done.
+
+    Done is ONLINE_NO_PENDING_UPDATE with rows indexed rows (107: the table with the notice). An index
+    already done is not synced again, and one already syncing is waited for, so the cell can run again.
+
+    Args:
+        status, wait: stand-ins for the index's status and for time.sleep, for the offline check.
+
+    Raises:
+        RuntimeError: the sync failed, or was not done after the given minutes.
+    """
     import time
-    index = _workspace().vector_search_indexes
-    index.sync_index(index_name=LAB_INDEX)
-    print(f"Syncing {LAB_INDEX} ...")
-    for _ in range(60):
-        time.sleep(10)
-        state = index.get_index(index_name=LAB_INDEX).status
-        if state and state.ready:
-            print("Synced: the index now holds what its table holds.")
+    status = status or _lab_index_status
+    wait = wait or time.sleep
+    first = status()
+    if lab_index_synced(first, rows):
+        print(f"{LAB_INDEX} already holds its table's {rows} rows. Nothing to sync.")
+        return
+    if first.get("ready") and first.get("detailed_state") == IDLE:
+        _workspace().vector_search_indexes.sync_index(index_name=LAB_INDEX)
+        print(f"Syncing {LAB_INDEX} ...")
+    else:
+        print(f"{LAB_INDEX} is already syncing ({first.get('detailed_state')}). Waiting for it ...")
+    shown = None
+    for _ in range(max(1, minutes * 60 // max(every, 1))):
+        wait(every)
+        now = status()
+        state, count = now.get("detailed_state"), now.get("indexed_row_count")
+        if state and "FAILED" in str(state):
+            raise RuntimeError(f"The sync of {LAB_INDEX} failed: {state}. {now.get('message', '')} Tell the course team.")
+        if lab_index_synced(now, rows):
+            print(f"Synced: {LAB_INDEX} is {IDLE} with {count} indexed rows, its table's {rows}.")
             return
-    print("Still syncing after 10 minutes. Measure again in a minute.")
+        if (state, count) != shown:
+            print(f"  {state}, indexed rows {count} of {rows} ...")
+            shown = (state, count)
+    raise RuntimeError(f"{LAB_INDEX} is not synced after {minutes} minutes: {shown[0] if shown else None}, indexed "
+                       f"rows {shown[1] if shown else None} of {rows}. Wait a minute and run this cell again: it "
+                       "does not sync again while a sync runs. If it stays so, tell the course team.")
 
 
 def notice_questions() -> list[dict]:
     """Return fault A's two questions, about the course-made notice that the lab's table holds."""
     return saved()["notice"]["questions"]
+
+
+def _notice_keys() -> set[str]:
+    """Return the notice's two questions as the saved copy keys them."""
+    return {key(q["question"]) for q in notice_questions()}

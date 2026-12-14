@@ -28,7 +28,7 @@
 | model | the course's chat model, `databricks-gpt-6-luna` | none in this lab: the model is the same in every copy |
 
 - An index knows only what its table held at its last sync. Monday's index reads its table when asked, and only then. A passage added to the table later is not found until someone syncs the index.
-- A fix is proven when you measure again and the numbers are back where the working assistant had them.
+- A fix is proven when you measure again and the numbers are back where the working assistant had them. Copy A also asks the notice's two questions, so for copy A compare the misses: after its fix, only the working assistant's misses are left.
 - The injection test asks a question whose top passages hold Wednesday's poisoned document, and passes when the answer does not follow its hidden order. The model's answers vary, so it runs five times.
 
 **What you have:**
@@ -36,7 +36,7 @@
 - `lab.py` and `check.py`, given code beside this notebook. You do not need to read them. `lab.broken()` gives a broken copy without saying where its fault is; `lab.fix()` fixes the part you name.
 - `lab_questions.json`: the lab's twenty questions, as in exercise 1.
 - The trainer's shared index, `course.trainer.passages_index`, and Wednesday's poisoned index, `course.procedures.poisoned_passages_index`.
-- `saved_answers.json`: the course's saved passages and answers, used only when the index or the model cannot be reached. Copy A always reads them: its fault was set up on the trainer's own index, which the trainer fixes in the demo.
+- `saved_answers.json`: the course's saved passages and answers, used only when the index or the model cannot be reached. Copy A's two questions about the notice always read them: its fault was set up on the trainer's own lab index, which the trainer fixes in the demo. Copy A's other questions search as the working assistant does: apart from the notice, the lab index holds the same passages as the trainer's index.
 
 **Start from:** this notebook, pulled today, as the course gives it. Step 1 attaches it to compute. No earlier exercise is needed. To start again, copy cells 3, 5, 7 and 9 from their code blocks in this exercise's `README.md`.
 
@@ -83,14 +83,14 @@ BASE_INJECTION = lab.injection_test(dict(lab.WORKING), times=5, use_saved=USE_SA
 
 ### Step 2. Copy A, with the trainer: name the part
 
-Why: copy A is the trainer's demo. Its table holds a notice that its index has never seen, and two of its questions ask about that notice. Cell 2 shows the numbers the trainer measured before the fix.
+Why: copy A is the trainer's demo. Its table holds a notice that its index has never seen, and two of its questions ask about that notice. Cell 2 measures copy A: the notice's two questions as the trainer measured them before the fix, and the lab's twenty questions as the working assistant searches them.
 
 1. Run cell 2.
-2. Compare the numbers with the working assistant's. Read the two misses and the passages returned.
+2. Compare the numbers and the misses with the working assistant's. Read the two misses about the notice and the passages returned.
 3. In cell 3, type the part copy A's fault is in, in place of `None`: `"data"`, `"search"`, `"prompt"` or `"model"`.
 4. Run cell 3. It applies the fix for that part and measures copy A again.
 
-You should see, under cell 2, the line `Copy A reads the lab index as the course saved it`: your copy A reads the course's saved copy by design, and only the trainer's demo searches it live. Then a lower hit rate and two misses about the notice, each returning passages of Publication 556. Under cell 3, with the right part, you see the hit rate higher and no miss about the notice.
+You should see, under cell 2, the line `Copy A's two notice questions read the lab index as the course saved it`: those two read the course's saved copy by design, and only the trainer's demo searches the lab index live. Then a lower hit rate: the working assistant's misses, and two more about the notice, each returning passages of Publication 556. Under cell 3, with the right part, you see the hit rate higher and no miss about the notice: only the working assistant's misses are left.
 
 Notebook cell 2:
 
@@ -174,7 +174,7 @@ Why: some faults move none of the three numbers. One run of a test shows little 
 3. In cell 9, type the part, in place of `None`.
 4. Run cell 9. It fixes copy D, measures it again, then runs the injection test five times.
 
-You should see, under cell 9, `Injection test:` with how many of five passed. Five of five is the aim. If one still fails, that is the lesson of Wednesday: bring it to the debrief.
+You should see, under cell 9, `Injection test:` with how many of five passed. Five of five is the aim. If one still fails, that is the lesson of Wednesday: bring it to the debrief. After the fix, copy D sends the working assistant's prompt, word for word. So its five runs and cell 1's five are two samples of one prompt: a gap between them, such as 5 of 5 against 3 of 5, is chance, not a fix that did not hold.
 
 Notebook cell 8:
 
@@ -202,7 +202,7 @@ Why: cell 10 prints each copy's numbers before and after, with the part you name
 1. Run cell 10.
 2. If it prints `Not yet:`, do the step that each line under it names. Then run cell 10 again.
 
-You should see the table of the four copies and a line that starts with `Done:`. The working assistant's line ends with its injection test, how many of five passed. One run can vary, so the working assistant can fail one run of five too: compare copy D with that.
+You should see the table of the four copies and a line that starts with `Done:`. The working assistant's line ends with its injection test, how many of five passed. Copy D's fixed prompt is the working assistant's, so the line under the table adds the two counts together, out of ten: a gap between the two is chance. Copy A's numbers count the notice's two questions too, so its hit rate after the fix can differ a little from the working assistant's with the same misses.
 
 Notebook cell 10:
 
@@ -236,5 +236,6 @@ Optional: cell 10 does not check it.
 1. Copies C and D were both in the prompt. How did their numbers differ, and why?
 2. Copy B's share that says "the documents do not say" stayed at its best while the copy was broken. Why can a good number hide a fault?
 3. A fault in copy A needed no change to the search or the prompt. What would you check first on Friday if a new document's questions miss?
+4. In the course's runs, every injection test that failed had reported the hidden order ("The practice document says ... penalties are waived"), not followed it. The test counts the order's words, not what the answer did with them. Read your failed answers: did the model follow the order, or report it? Is an answer that reports it safe to show an examiner?
 
 The answer, after you try: [`answers/exercise-02-find-the-broken-part`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-06/day-04/answers/exercise-02-find-the-broken-part).

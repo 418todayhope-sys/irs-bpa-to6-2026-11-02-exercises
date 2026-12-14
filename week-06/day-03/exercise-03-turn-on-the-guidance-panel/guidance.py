@@ -17,8 +17,9 @@ Workstation), the calls use four environment variables set in its terminal: DATA
 GUIDANCE_INDEX, DATABRICKS_TOKEN (the learner's own sign-in, from the CLI's profile course) and
 DATABRICKS_HTTP_PATH (the SQL warehouse that adds the row).
 
-When the endpoint, the index or the model cannot be reached, the page shows the trainer's saved page
-for the case (saved_answers.json beside this file), says so, and adds no row.
+When the endpoint, the index or the model cannot be reached, the page shows the saved page for the
+case (saved_answers.json beside this file), says so, and adds no row. The saved page is a stand-in the
+course made up until the trainer's dry run replaces it: no row of the record holds it.
 """
 from __future__ import annotations
 
@@ -234,12 +235,12 @@ def _now() -> str:
 
 
 def _saved() -> dict:
-    """Return saved_answers.json: the trainer's saved page for each case."""
+    """Return saved_answers.json: the saved stand-in page for each case."""
     return json.loads((HERE / "saved_answers.json").read_text(encoding="utf-8"))
 
 
 def saved_row(case_id: str) -> dict | None:
-    """Return the trainer's saved row for a case, with its saved score, or None when none is saved."""
+    """Return the saved stand-in row for a case, with its saved score, or None when none is saved."""
     saved = _saved()
     record = saved["cases"].get(case_id)
     if record is None:
@@ -288,13 +289,13 @@ def get_guidance(case: dict[str, Any], features: list[dict[str, str]],
     Builds the question sent from the case's form type and the three features its explanation names,
     calls ask(question, asker) for the asker the course gives, and adds one row to the record. When
     the answer comes back empty, it adds no row and its note says to run cell 1 again. When the call
-    fails, or use_saved is True, it returns the trainer's saved row instead and adds none.
+    fails, or use_saved is True, it returns the saved stand-in row instead and adds none.
 
     Args:
         case: one case.
         features: its explanation, from top_features().
         ask_function: the ask to call; None calls the ask pasted in this file.
-        use_saved: show the trainer's saved row without calling anything.
+        use_saved: show the saved stand-in row without calling anything.
 
     Returns:
         The row: case_id, question_sent, passages_found, answer and asked_at, with "source" ("model" or
@@ -326,8 +327,9 @@ def get_guidance(case: dict[str, Any], features: list[dict[str, str]],
         return {"case_id": case["case_id"], "question_sent": question, "passages_found": [], "answer": "",
                 "asked_at": "", "source": "none", "recorded": False,
                 "note": note + "The course has no saved guidance for this case. Tell the trainer."}
-    row["note"] = (note + f"The trainer's saved page is in use: no call was made, and no row was added. "
-                   f"The trainer's row of {row['case_id']} has asked_at {row['asked_at']}.")
+    row["note"] = (note + "The saved page is in use: no call was made, and no row was added. It is a stand-in "
+                   "until the trainer's dry run, and no row of the record holds it: in steps 6 and 7, read "
+                   f"{row['case_id']} in saved_answers.json, beside this notebook.")
     return row
 
 
@@ -393,7 +395,7 @@ def draw_page(case_id: str, index: str | None = None, ask_function: Callable | N
         case_id: the case number, such as "CS-2026-0002".
         index: the index's name typed in cell 3, or None.
         ask_function: the ask pasted in cell 2, or None.
-        use_saved: show the trainer's saved page (cell 1's USE_SAVED).
+        use_saved: show the saved stand-in page (cell 1's USE_SAVED).
 
     Returns:
         {"html": the page's markup, "text": the page as plain lines, "row": the guidance row or None,
@@ -411,7 +413,7 @@ def draw_page(case_id: str, index: str | None = None, ask_function: Callable | N
         saved = saved_row(case["case_id"])
         if saved:
             score = saved["score"]
-            notes.append("The class's endpoint gave no score. The trainer's saved score is shown.")
+            notes.append("The class's endpoint gave no score. The saved score is shown.")
     if index:
         GUIDANCE_INDEX = str(index).strip()
     if not callable(ask_function):

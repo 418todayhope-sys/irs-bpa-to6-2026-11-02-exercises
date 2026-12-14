@@ -96,8 +96,10 @@ def left(f: dict) -> list[str]:
         out.append("In cell 6, claim is too short. Copy the whole claim, from its first word to the end of its "
                    "sentence. Step 7.")
     elif row and not no_claims(row) and claim not in words(row.get("answer", "")):
-        out.append(f"In cell 6, the claim is not in the answer of {CASE}'s row that cell 1 drew. Open the row whose "
-                   "answer is the one your panel shows, and copy one claim from it. Step 7.")
+        where = (f"Read the answer of {CASE} in saved_answers.json" if row.get("source") == "saved" else
+                 "Open the row whose answer is the one your panel shows")
+        out.append(f"In cell 6, the claim is not in the answer of {CASE}'s row that cell 1 drew. {where}, and copy "
+                   "one claim from it. Step 7.")
     section = plain(f.get("claim_section") or "")
     sections = {plain(p.get("section", "")): p.get("section", "") for p in (row or {}).get("passages_found", [])}
     if not section:
@@ -149,7 +151,7 @@ def report(f: dict) -> str:
     out = left(f)
     if not out:
         row = f["row"]
-        saved = " (the trainer's saved page)" if row.get("source") == "saved" else ""
+        saved = " (the saved stand-in page: no row was added)" if row.get("source") == "saved" else ""
         return (f"Done: the guidance panel shows beside {CASE}'s score, {row.get('score')}{saved}. In its row, "
                 f"question_sent holds no sensitive field, and you found the claim \"{str(f['claim']).strip()}\" in "
                 f"the passage {str(f['claim_section']).strip()}. You predicted {plain(f['predict'])}.")

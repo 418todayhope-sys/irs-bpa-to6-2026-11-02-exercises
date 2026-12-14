@@ -33,7 +33,7 @@
 - `data/`: the cases, and the direction each feature pushed each case's score. The course made up every value. No case is real.
 - The class's endpoint, `trainer-case-selection`, which gives the score.
 - The trainer's shared index, `course.trainer.passages_index`, the same index that exercise 1 can search. It holds the course's passages: IRS Publication 556 and two made-up documents labelled restricted. You do not need your own index.
-- `saved_answers.json`: the trainer's saved page for each case. Cell 1 uses it only when the endpoint, the index or the model cannot be reached.
+- `saved_answers.json`: a saved page for each case, made up by the course as a stand-in until the trainer's dry run replaces it. No model gave its answers, and no row of the guidance record holds them. Cell 1 uses it only when the endpoint, the index or the model cannot be reached.
 - `reference-app/`: the case workbench, for the optional Workstation step only.
 
 **Start from:** this notebook, pulled today, as the course gives it. Step 1 attaches it to compute and draws the page. No earlier exercise is needed: the course gives `ask`. To start again, copy cells 2 to 6 from their code blocks in this exercise's `README.md`.
@@ -63,7 +63,7 @@ Notebook cell 1:
 ```python
 # 1. The page cell: draws case CS-2026-0002's page. Change only USE_SAVED, and only as the trainer says.
 CASE_ID = "CS-2026-0002"
-USE_SAVED = False  # True: show the trainer's saved page. See "If the model cannot be reached".
+USE_SAVED = False  # True: show the saved page. See "If something cannot be reached".
 
 import os, sys
 folder = os.getcwd()  # this notebook's folder, where guidance.py and check.py are
@@ -264,9 +264,9 @@ Do this if cell 1 says that the search or the model could not be reached, or tha
 1. Tell the trainer.
 2. In cell 1, change `USE_SAVED = False` to `USE_SAVED = True`.
 3. Run cell 1.
-4. In steps 6 and 7, open the trainer's row: the row of `CS-2026-0002` whose `asked_at` is the time that cell 1 names.
+4. In steps 6 and 7, read the saved page in place of a row. No row was added, and no row of the record holds the saved page: it is a stand-in until the trainer's dry run. In the workspace's file browser, in this exercise's folder, click `saved_answers.json`. Under `"cases"`, find `"CS-2026-0002"`. In step 6, read its `question_sent`. In step 7, read its `answer`; its passages are under `"passages"`, one for each section that its `sections` lists.
 
-You should see the line `The trainer's saved page is in use: no call was made, and no row was added.` above the page. The panel shows the trainer's saved guidance for the case.
+You should see the line `The saved page is in use: no call was made, and no row was added.` above the page. The panel shows the saved guidance for the case.
 
 ### Finished early?
 
@@ -280,7 +280,7 @@ A second case gets its own question, from its own three features.
 4. If its panel says that the documents do not say: read `question_sent`, then `passages_found`. Name one thing the question asks that no passage answers.
 5. Otherwise, check one claim against its passage, as in step 7.
 
-You should see the second case's page, with its own features and its panel. If something cannot be reached, cell 8 shows the trainer's saved page for the case.
+You should see the second case's page, with its own features and its panel. If something cannot be reached, cell 8 shows the saved page for the case.
 
 Notebook cell 8:
 

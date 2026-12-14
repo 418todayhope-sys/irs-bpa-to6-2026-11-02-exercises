@@ -1,5 +1,5 @@
 {
- "about": "The trainer's saved page for each case, read when the class's endpoint, the index or the model cannot be reached, or when cell 1's USE_SAVED is True. Each passage's text is from IRS Publication 556 (https://www.irs.gov/publications/p556), read on 2026-12-07, under the heading its section names. The course wrote the answers in the form the given ask asks for; the scores (only CS-2026-0002 has one, \"yes\", the value week 5 served for the given body) and the times are stand-ins, until the trainer's dry run replaces each case's answer, score and asked_at with the trainer's own row of course.procedures.guidance_record.",
+ "about": "A stand-in, not the trainer's run: the course made up this page for each case, in the form the given ask asks for, until the trainer's dry run replaces each case's answer, score and asked_at with the trainer's own row of course.procedures.guidance_record. No model gave these answers and no row of the record holds them, so asked_at is empty. Cell 1 shows a case's page from here, and adds no row, when the class's endpoint, the index or the model cannot be reached, or when its USE_SAVED is True. Only CS-2026-0002 has a score, \"yes\", the value week 5 served for the given body. Each passage's text is from IRS Publication 556 (https://www.irs.gov/publications/p556), read on 2026-12-07, under the heading its section names.",
  "passages": {
   "The Examination": {
    "document": "Publication 556",
@@ -29,7 +29,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:00:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0002": {
@@ -40,7 +40,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:01:00",
+   "asked_at": "",
    "score": "yes"
   },
   "CS-2026-0003": {
@@ -51,7 +51,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:02:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0004": {
@@ -62,7 +62,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:03:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0005": {
@@ -73,7 +73,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:04:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0006": {
@@ -84,7 +84,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:05:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0007": {
@@ -95,7 +95,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:06:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0008": {
@@ -106,7 +106,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:07:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0009": {
@@ -117,7 +117,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:08:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0010": {
@@ -128,7 +128,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:09:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0011": {
@@ -139,7 +139,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:10:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0012": {
@@ -150,7 +150,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:11:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0013": {
@@ -161,7 +161,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:12:00",
+   "asked_at": "",
    "score": "no score now"
   },
   "CS-2026-0014": {
@@ -172,7 +172,7 @@
     "Examination of Returns"
    ],
    "answer": "- An examination usually begins when the taxpayer is notified that the return has been selected. [Publication 556, The Examination]\n- The IRS will tell the taxpayer which records will be needed. [Publication 556, The Examination]\n- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]",
-   "asked_at": "2026-12-15 16:13:00",
+   "asked_at": "",
    "score": "no score now"
   }
  }

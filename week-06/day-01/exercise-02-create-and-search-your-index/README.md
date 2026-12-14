@@ -10,7 +10,7 @@
 
 **Done when:** cell 8 prints `Done:` once your index is ready and questions 1 and 2 name their passages.
 
-**Cells:** a cell's number is the `# N.` comment on its first line.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **What you need to know first:** your schema is your own place for tables in the course catalog, `course.learner_NN`. NN is your learner number, which the trainer gives you.
 
@@ -61,7 +61,8 @@ schema = "learner_NN"
 import os, sys
 sys.path.insert(0, os.getcwd())  # finds supply.py and check.py. You do not need to change it.
 assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
-import supply
+import importlib, supply
+importlib.reload(supply)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(supply.passages_table(spark, schema.strip()))
 ```
@@ -116,7 +117,7 @@ Why: Catalog Explorer shows your index beside your tables, with its columns.
 5. Open `passages_index`. On its **Overview** tab, read its columns.
 6. Run cell 3 again every minute or two, until it prints `Ready: yes`.
 
-You should see the columns `passage_id`, `document`, `section`, `text` and `access_label`. Cell 3 prints `Ready: no` for a few minutes, then `Ready: yes`. The word after `State:` is the workspace's own, such as `ONLINE_NO_PENDING_UPDATE`. While you wait, read steps 4 and 5.
+You should see the columns `passage_id`, `document`, `section`, `text` and `access_label`. Cell 3 may print `Ready: no` for a few minutes, or `Ready: yes` at once. The word after `State:` is the workspace's own, such as `ONLINE_TRIGGERED_UPDATE` or `ONLINE_NO_PENDING_UPDATE`. Both are fine. While you wait, read steps 4 and 5.
 
 After 10 minutes of `Ready: no`, tell the trainer. Cell 8 needs your own index. The next exercise can use the trainer's shared index, `course.trainer.passages_index`.
 
@@ -133,7 +134,7 @@ print("Ready:", "yes" if facts["ready"] else "no", "| State:", facts["state"])
 Why: the given search function turns your question into numbers with the same model as the passages. It returns the 3 nearest passages, nearest first.
 
 1. Read `irs-audits-page.md`.
-2. In cell 4, type a question that the page answers, in your own words.
+2. In cell 4, type a question that the page answers, in your own words. Ask what happens when you agree with the audit findings. The course's table holds 106 passages of Publication 556 and only 3 of the page, so a question on another topic may find none of the page's.
 3. Run cell 4.
 
 You should see three passages, nearest first. Each shows its document, its section, the start of its text, and `Shared words:` with your question.
@@ -160,7 +161,7 @@ Why: a search by meaning can find a passage that uses other words:
 
 The cell compares whole words. It skips small words such as the, a, of, to, what, how, do, I and my. It counts return and returns as one word.
 
-You should see `Shared words: none` under that passage. If it shows words, change them and run cell 5 again. Keep your first `i_predict`.
+You should see `Shared words: none` under that passage. If it shows words, change them and run cell 5 again. Keep your first `i_predict`. After 2 tries, use the wording under **Stuck?** below.
 
 <details><summary>Stuck? One way to say it</summary>
 
@@ -230,7 +231,8 @@ Notebook cell 8:
 
 ```python
 # 8. Check. You do not need to read this code. It runs check.py, beside this notebook.
-import check
+import importlib, check
+importlib.reload(check)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(check.in_notebook(globals(), spark))
 ```

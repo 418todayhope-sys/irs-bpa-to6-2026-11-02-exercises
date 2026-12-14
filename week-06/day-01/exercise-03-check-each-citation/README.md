@@ -12,7 +12,7 @@
 
 **Done when:** cell 7 prints `Done:` once every claim is marked and the planted marks and numbers are right.
 
-**Cells:** a cell's number is the `# N.` comment on its first line, not the gray number that Databricks shows.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **Optional part:** Finished early? Cell 8 asks the model without the instruction.
 
@@ -62,7 +62,9 @@ folder = os.getcwd()  # this notebook's folder; the copy in the answers folder f
 if not os.path.exists(os.path.join(folder, "grounded.py")):
     folder = os.path.join(folder, "..", "..", "exercise-03-check-each-citation")
 sys.path.insert(0, folder)  # for the cells below
-import grounded, check
+import importlib, grounded, check
+for module in (grounded, check):
+    importlib.reload(module)  # after a Pull, use the new files, not the copies Python kept from before
 
 print("Index:", INDEX)
 print("Model:", MODEL)
@@ -127,7 +129,7 @@ Why: a cited answer is not always a supported one. You check each claim in the p
 | `not found` | The cited passage is in the top 3, but it does not say the claim. Or the claim ends with `[none]`. | You check what the passage says, not whether the claim is true. "So you don't fill gaps with what you know about IRS procedure. If the passage doesn't say it, the claim is not found." |
 | `not returned` | The cited document and section are not in the top 3. For a claim that cites two passages, one of them is not. | The model was not shown that passage. "You catch it by looking for the cited document and section among the three passages the search returned." |
 
-3. Type each mark between a pair of quotes, in lower case, as the table spells it.
+3. Type each mark between a pair of quotes, spelled as the table spells it. Capitals do not matter.
 4. Put a comma between two pairs of quotes. For three claims, cell 4 holds three pairs: `["found", "found", "not found"]`.
 5. Run cell 4.
 
@@ -142,7 +144,7 @@ my_marks = ["", ""]  # one pair of quotes for each claim, with a comma between t
 for number, (claim, mark) in enumerate(zip(claims, my_marks), 1):
     print(number, mark or "(empty)", "|", claim["text"][:70])
 if len(my_marks) != len(claims):
-    print(f"Cell 3 printed {len(claims)} claims, and cell 4 has {len(my_marks)} marks. Add or remove a pair of quotes.")
+    print(f"Cell 3 printed {grounded.count(len(claims), 'claim')}, and cell 4 has {grounded.count(len(my_marks), 'mark')}. Add or remove a pair of quotes.")
 ```
 
 ### Step 5. Read the planted answer

@@ -12,7 +12,8 @@ What it does for one question:
 4. It lists the passages the answer cites: those of the 3 that the answer names as [document, section].
 
 When the model gives no answer, or an answer that cites none of the 3 passages, it returns the trainer's
-saved answer to the same question, from saved_answers.json beside this file. Outside Databricks it
+saved answer to the same question, from saved_answers.json beside this file, and cell 1 prints a line that
+says why (the search or the model could not be reached, with the error's type). Outside Databricks it
 always returns the saved answer, and calls no model.
 """
 import json
@@ -60,9 +61,11 @@ def search(question: str, k: int = 3) -> list[dict[str, str]]:
     spark = SparkSession.getActiveSession()
     rows = [r.asDict() for r in spark.sql(
         f"SELECT * FROM vector_search(index => {sql_text(INDEX)}, query_text => {sql_text(question)}, "
-        f"num_results => {int(k)})").collect()]
+        f"num_results => {int(k) + 5})").collect()]  # 5 more, for the filter below
     if rows and "search_score" in rows[0]:
         rows.sort(key=lambda r: r["search_score"], reverse=True)  # nearest first; the score is not shown
+    # Only public passages: later in the week the index also holds restricted ones, which this system may not show.
+    rows = [r for r in rows if str(r.get("access_label") or "public") == "public"][:int(k)]
     keep = ("passage_id", "document", "section", "text", "access_label")
     return [{c: str(r.get(c) or "") for c in keep} for r in rows]
 
@@ -153,25 +156,33 @@ def ask(question: str, with_documents: bool = True) -> dict:
         question, answer, passages (the top 3 given to the model), cited (the passages the answer
         names) and source: "model", or "saved" for the trainer's saved answer.
     """
+    why = ""  # in Databricks, why the saved answer replaces a live one: show() prints it
     if in_databricks():
+        step = "the model" if not with_documents else f"the search of {INDEX}"
         try:
             if not with_documents:
                 return {"question": question, "answer": call_model([{"role": "user", "content": question}]),
                         "passages": [], "cited": [], "source": "model"}
             top = search(question)
+            step = "the model"
             answer = call_model(messages(question, top))
             result = {"question": question, "answer": answer,
                       "passages": [{"document": p["document"], "section": p["section"]} for p in top],
                       "cited": cited(answer, top), "source": "model"}
             if result["cited"]:
                 return result
+            why = "the model's answer cited none of the 3 passages found"
         except Exception as failure:  # no answer from the index or the model: the saved answer, if any
+            why = f"{step} could not be reached ({type(failure).__name__})"
             result = {"question": question, "answer": f"No answer: {failure}", "passages": [], "cited": [],
                       "source": "none"}
     else:
         result = {"question": question, "answer": "No model outside Databricks.", "passages": [], "cited": [],
                   "source": "none"}
-    return saved(question) or result
+    kept = saved(question)
+    if kept and why:
+        kept["why"] = why
+    return kept or result
 
 
 def show(n: int, result: dict) -> str:
@@ -186,8 +197,9 @@ def show(n: int, result: dict) -> str:
     """
     source = {"model": f"from {MODEL}", "saved": "the trainer's saved answer"}.get(result["source"], "no answer")
     cites = "; ".join(f"document {c['document']}, section {c['section']}" for c in result["cited"]) or "nothing"
+    why = f"Why the saved answer: {result['why']}. Tell the trainer.\n" if result.get("why") else ""
     return (f"Question {n}: {result['question']}\nAnswer {n} ({source}): {result['answer']}\n"
-            f"Answer {n} cites: {cites}\n")
+            f"Answer {n} cites: {cites}\n{why}")
 
 
 def show_passages(pairs: list[tuple[str, str]], words: int = 60) -> str:
@@ -202,7 +214,8 @@ def show_passages(pairs: list[tuple[str, str]], words: int = 60) -> str:
     """
     from pyspark.sql import SparkSession, functions as F
 
-    table = SparkSession.getActiveSession().table("course.procedures.passages")
+    # only public passages: later in the week the course table also holds restricted ones
+    table = SparkSession.getActiveSession().table("course.procedures.passages").where(F.col("access_label") == "public")
     out = []
     for n, (document, section) in enumerate(pairs, 1):
         rows = table.where((F.col("document") == document.strip()) & (F.col("section") == section.strip())).collect()

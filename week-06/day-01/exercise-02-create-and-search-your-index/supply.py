@@ -69,7 +69,9 @@ def table_exists(spark, name: str) -> bool:
 
 def course_documents(spark) -> set[str]:
     """Return the names of the documents in the course's passages table."""
-    return {r[0] for r in spark.sql(f"SELECT DISTINCT document FROM {COURSE_PASSAGES}").collect()}
+    # only public passages: later in the week the course table also holds restricted ones
+    return {r[0] for r in spark.sql(
+        f"SELECT DISTINCT document FROM {COURSE_PASSAGES} WHERE access_label = 'public'").collect()}
 
 
 def by_sections() -> list[dict[str, str]]:
@@ -112,7 +114,8 @@ def passages_table(spark, schema: str) -> str:
     if not table_exists(spark, name):
         spark.sql(f"CREATE SCHEMA IF NOT EXISTS course.{schema}")
         mine = spark.createDataFrame(by_sections(), ", ".join(f"{c} string" for c in COLUMNS))
-        (spark.table(COURSE_PASSAGES).select(*COLUMNS).unionByName(mine)
+        # only public passages: later in the week the course table also holds restricted ones
+        (spark.table(COURSE_PASSAGES).where("access_label = 'public'").select(*COLUMNS).unionByName(mine)
          .write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(name))
         made = True
     missing = [c for c in COLUMNS if c not in spark.table(name).columns]

@@ -242,7 +242,7 @@ This step is worth no points, and the check cell does not read it. The trainer d
    databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}' | python3 -c 'import json,sys; [print(r["info"]["run_name"], {m["key"]: m["value"] for m in r["data"]["metrics"]}) for r in json.load(sys.stdin)]'
    ```
 
-5. Look for the lines that start `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. Other lines are runs from other cells, such as `working assistant, 3 passages` from exercise 1. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
+5. Look for the lines that start `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. Other lines are runs from other cells, such as `working assistant, 3 passages` from exercise 1. If cell 1's `USE_SAVED` was `True`, the runs were still kept, and they carry the course's saved numbers.
 
 ### Afterwards, together
 

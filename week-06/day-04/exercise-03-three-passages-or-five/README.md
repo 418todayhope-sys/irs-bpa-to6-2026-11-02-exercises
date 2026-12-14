@@ -16,6 +16,8 @@
 
 **Optional part:** Finished early? Cell 7 keeps a third run with the clause in your own words.
 
+**Workstation step:** after the optional part, on your Google Workstation, worth no points. The trainer does it with you in the tutorial after the day's close.
+
 **What you need to know first:**
 
 - The number of passages is how many of the nearest passages the search returns and the prompt carries. The week has used 3.
@@ -200,6 +202,47 @@ mine["own_instruction"] = lab.INSTRUCTION + MY_CLAUSE + "\n" + lab.DATA_RULE
 MINE = lab.measure(mine, QUESTIONS)
 RUN_MINE = lab.keep_run("3 passages, my clause", MINE)
 ```
+
+### Workstation step (worth no points)
+
+**What you do:** Read the two runs that cells 2 and 3 kept, from your Workstation's terminal.
+
+**What it shows:** Your runs are kept in Databricks, not in this notebook, so the terminal reads the same numbers that cell 4 showed.
+
+This step is worth no points, and the check cell does not read it. The trainer does it with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
+
+**Words in this step:**
+
+- **Run:** one record in an MLflow experiment: the settings and the numbers they gave. Cell 2 kept the run `3 passages`, and cell 3 the run `5 passages`.
+- **Experiment:** the place in Databricks that holds your runs, `/Users/<you>/week-06-thursday-lab`. `<you>` is your sign-in name.
+- **Experiment id:** the number Databricks gives your experiment. The second command needs it.
+- **`hit_rate`:** the hit rate, the share of questions whose expected passage is among the top passages.
+- **`abstain_share`:** the share of the questions the documents cannot answer that are answered "the documents do not say".
+- **Terminal:** the window on your Workstation where you type commands.
+- **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
+- **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
+
+**Steps:**
+
+1. On your Workstation, open a terminal. If the Workstation has stopped after a while unused, open the Cloud Workstations page, click **Start**, wait for **Running**, then click **Launch**.
+2. Copy this command into the terminal. Replace `<you>` with your sign-in name, as Databricks shows it. Press Enter.
+
+   Terminal:
+
+   ```text
+   databricks experiments get-by-name "/Users/<you>/week-06-thursday-lab" -p course -o json
+   ```
+
+3. In what it prints, copy the number after `experiment_id`.
+4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter. The part after `|` prints only each run's name and numbers, one line per run, instead of every detail Databricks keeps.
+
+   Terminal:
+
+   ```text
+   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}' | python3 -c 'import json,sys; [print(r["info"]["run_name"], {m["key"]: m["value"] for m in r["data"]["metrics"]}) for r in json.load(sys.stdin)]'
+   ```
+
+5. Look for the lines that start `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. Other lines are runs from other cells, such as `working assistant, 3 passages` from exercise 1. If cell 1's `USE_SAVED` was `True`, the runs were still kept, and they carry the course's saved numbers.
 
 ### Afterwards, together
 

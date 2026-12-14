@@ -16,6 +16,8 @@
 
 **Optional part:** Finished early? Cell 8 asks a question of your own with the clause.
 
+**Workstation step:** after the optional part, on your Google Workstation, worth no points. The trainer does it with you in the tutorial after the day's close.
+
 **What you need to know first:**
 
 - A question the documents cannot answer is about the procedures and sounds answerable, but no passage holds its answer.
@@ -261,6 +263,38 @@ why = None          # if the answer is still confident: what it claims that its 
 if MY_QUESTION:
     mine = abstain.ask_mine(MY_QUESTION, INSTRUCTION, INDEX, MODEL)
 ```
+
+### Workstation step (worth no points)
+
+**What you do:** Run the search from cell 3 again, from your Workstation's terminal, and compare its passages with cell 3's.
+
+**What it shows:** The terminal and this notebook search the same index, so the same question gets the same 3 passages.
+
+This step is worth no points, and the check cell does not read it. The trainer does it with you in the Workstation tutorial, after the day's close. The tutorial first installs the Databricks CLI on your Google Workstation and saves your sign-in as the profile `course`.
+
+**Words in this step:**
+
+- **Passage:** a short piece of an IRS procedure document, such as one section of Publication 556. The course split the documents into passages and put them in an index.
+- **Index:** a searchable store of the passages. This step uses the trainer's shared index, `course.trainer.passages_index`, the same one this notebook uses.
+- **The search:** the step that takes a question and returns the passages closest to it in meaning.
+- **Top 3:** the 3 passages the search returns, nearest first.
+- **Terminal:** the window on your Workstation where you type commands.
+- **Databricks CLI** (command-line interface): commands you type in the terminal that act on the Databricks workspace as you.
+- **Profile `course`:** the CLI's saved sign-in to the course's workspace. Each command names it with `-p course`.
+
+**Steps:**
+
+1. On your Workstation, open a terminal. If the Workstation has stopped after a while unused, open the Cloud Workstations page, click **Start**, wait for **Running**, then click **Launch**.
+2. Copy this command into the terminal. Replace `<a question from cell 3>` with the first question that cell 3 printed, between the same quotes. Press Enter.
+
+   Terminal:
+
+   ```text
+   databricks api post /api/2.0/vector-search/indexes/course.trainer.passages_index/query -p course --json '{"columns": ["document", "section", "text"], "query_text": "<a question from cell 3>", "num_results": 3}'
+   ```
+
+3. The terminal prints the 3 passages the search picked for that question, under `"data_array"`: each with its document, its section, its text and its score, nearest first.
+4. Compare their sections with the sections that cell 3 printed under the same question. They are the same sections, in the same order.
 
 ### Afterwards, together
 

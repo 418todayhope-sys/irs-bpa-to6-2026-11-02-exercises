@@ -1,5 +1,5 @@
 {
- "about": "The kept answer of exercise 1, as the notebook's values after cell 8. The top 3 lists are written by hand, a stand-in for a run on the trainer's shared index: they are not a run (decisions.md, Where it ran).",
+ "about": "The kept answer of exercise 1, as the notebook's values after cell 8. The top 3 lists are copied from a live run in Databricks on 2026-12-12, as a learner, on the AI Search index; the schema and index name are the example's (decisions.md, Where it ran).",
  "schema": "learner_07",
  "index_name": "course.trainer.passages_index",
  "questions": [
@@ -78,11 +78,11 @@
     },
     {
      "document": "Publication 556",
-     "section": "If Your Return Is Examined"
+     "section": "The Examination"
     },
     {
      "document": "Publication 556",
-     "section": "The Examination"
+     "section": "If Your Return Is Examined"
     }
    ]
   },
@@ -91,15 +91,15 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "If Your Return Is Examined"
-    },
-    {
-     "document": "Publication 556",
      "section": "Transfers to another area"
     },
     {
      "document": "Publication 556",
-     "section": "The Examination"
+     "section": "Ministerial act"
+    },
+    {
+     "document": "Publication 556",
+     "section": "If Your Return Is Examined"
     }
    ]
   },
@@ -108,15 +108,15 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "Requesting a copy of your tax account information"
-    },
-    {
-     "document": "Publication 556",
      "section": "Requesting a copy of your tax return"
     },
     {
      "document": "Publication 556",
-     "section": "Ordering forms and publications"
+     "section": "Requesting a copy of your tax account information"
+    },
+    {
+     "document": "Publication 556",
+     "section": "Repeat examinations"
     }
    ]
   },
@@ -125,15 +125,15 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "How To Stop Interest From Accruing"
-    },
-    {
-     "document": "Publication 556",
-     "section": "Payment or Deposit"
-    },
-    {
-     "document": "Publication 556",
      "section": "If you later agree"
+    },
+    {
+     "document": "Publication 556",
+     "section": "If You Agree"
+    },
+    {
+     "document": "Publication 556",
+     "section": "Example 1"
     }
    ]
   },
@@ -142,15 +142,15 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "Written protest"
-    },
-    {
-     "document": "Publication 556",
      "section": "Small case request"
     },
     {
      "document": "Publication 556",
      "section": "Protests and Small Case Requests"
+    },
+    {
+     "document": "Publication 556",
+     "section": "Written protest"
     }
    ]
   },
@@ -159,15 +159,15 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "30-day letter and 90-day letter"
-    },
-    {
-     "document": "Publication 556",
      "section": "Tax Court"
     },
     {
      "document": "Publication 556",
-     "section": "Appeals to the Courts"
+     "section": "90-day letter"
+    },
+    {
+     "document": "Publication 556",
+     "section": "Refund or Credit of Overpayments Before Final Determination"
     }
    ]
   },
@@ -180,11 +180,11 @@
     },
     {
      "document": "Publication 556",
-     "section": "Third party authorization"
+     "section": "Notice not mailed"
     },
     {
      "document": "Publication 556",
-     "section": "Examination selection criteria"
+     "section": "The Examination"
     }
    ]
   },
@@ -197,11 +197,11 @@
     },
     {
      "document": "Publication 556",
-     "section": "Payment or Deposit"
+     "section": "How To Stop Interest From Accruing"
     },
     {
      "document": "Publication 556",
-     "section": "Using a Deposit To Pay the Tax"
+     "section": "If you later agree"
     }
    ]
   }
@@ -210,9 +210,9 @@
   "1": "hit",
   "2": "hit",
   "3": "hit",
-  "4": "miss",
+  "4": "hit",
   "5": "hit",
-  "6": "miss",
+  "6": "hit",
   "7": "hit",
   "8": "hit"
  },
@@ -237,11 +237,11 @@
     },
     {
      "document": "Publication 556",
-     "section": "If Your Return Is Examined"
+     "section": "The Examination"
     },
     {
-     "document": "Publication 556",
-     "section": "The Examination"
+     "document": "IRS audits page",
+     "section": "How does the IRS conclude an audit?"
     }
    ]
   },
@@ -250,37 +250,37 @@
    "top": [
     {
      "document": "Publication 556",
-     "section": "Small case request"
-    },
-    {
-     "document": "Publication 556",
-     "section": "Tax Court"
+     "section": "Small tax case procedure"
     },
     {
      "document": "Publication 556",
      "section": "Appeals to the Courts"
+    },
+    {
+     "document": "Publication 556",
+     "section": "Tax Court"
     }
    ]
   }
  },
  "marks_own": {
   "9": "hit",
-  "10": "miss"
+  "10": "hit"
  },
  "marked_ten": {
   "marks": {
    "1": "hit",
    "2": "hit",
    "3": "hit",
-   "4": "miss",
+   "4": "hit",
    "5": "hit",
-   "6": "miss",
+   "6": "hit",
    "7": "hit",
    "8": "hit",
    "9": "hit",
-   "10": "miss"
+   "10": "hit"
   },
-  "hits": 7,
+  "hits": 10,
   "rows": 10
  },
  "sections": [

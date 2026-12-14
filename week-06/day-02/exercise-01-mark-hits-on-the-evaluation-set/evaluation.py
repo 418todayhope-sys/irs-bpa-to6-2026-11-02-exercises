@@ -146,7 +146,8 @@ def search(question: str, index_name: str) -> list[dict]:
         Three passages, nearest first, each a dict with passage_id, document, section, text and access_label.
     """
     found = client().get_index(index_name=index_name).similarity_search(
-        query_text=question, columns=COLUMNS, num_results=TOP, disable_notice=True)
+        query_text=question, columns=COLUMNS, num_results=TOP, disable_notice=True,
+        filters={"access_label": ["public"]})  # only public passages: later in the week an index may also hold restricted ones
     names = [c["name"] for c in found["manifest"]["columns"]]
     return [{k: v for k, v in zip(names, row) if k in COLUMNS} for row in found["result"].get("data_array", [])]
 
@@ -193,12 +194,16 @@ def search_table(rows: list[dict], results: dict[int, dict]):
 
 def passages(spark):
     """Return the course's passages table, document, section and text, for cell 5 to show."""
-    return spark.table(COURSE_PASSAGES).orderBy("passage_id").select("document", "section", "text")
+    # only public passages: later in the week the course table also holds restricted ones
+    return (spark.table(COURSE_PASSAGES).where("access_label = 'public'")
+            .orderBy("passage_id").select("document", "section", "text"))
 
 
 def course_sections(spark) -> list[list[str]]:
     """Return each passage of the course's table as [document, section]."""
-    return [[r[0], r[1]] for r in spark.table(COURSE_PASSAGES).select("document", "section").collect()]
+    # only public passages: later in the week the course table also holds restricted ones
+    table = spark.table(COURSE_PASSAGES).where("access_label = 'public'")
+    return [[r[0], r[1]] for r in table.select("document", "section").collect()]
 
 
 def own_rows(spark, row_9: dict, row_10: dict) -> list[dict]:

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -22,6 +23,15 @@ CONFIDENT, ABSTAINS = "confident", "does not say"
 SAID = {"confident": CONFIDENT, "does not say": ABSTAINS, "documents do not say": ABSTAINS,
         "the documents do not say": ABSTAINS}
 ALLOWED = "confident, the documents do not say"
+# A live answer that says the passages do not hold the answer, in the model's own words.
+NOT_SAY = re.compile(r"\b(passages?|documents?|sources?)\s+(do|does)\s+not\s+(say|specify|mention|hold|state|give|name)\b")
+# Where one clause of an answer ends and the next begins: a full stop, semicolon or colon, or "but",
+# "however", "so", "instead" and the like.
+CLAUSE_END = re.compile(r"[.;:!?]+|,?\s+\b(?:but|however|so|yet|instead|although|though|and then)\b,?|,\s+(?:and|then)\b")
+# A clause that only reports what the passages do say, such as "they only say you can ask": no answer of its own.
+REPORTS = re.compile(r"^(?:they|it|the\s+(?:passages?|documents?|sources?|text)|passages?|documents?|sources?)\s+"
+                     r"(?:only\s+|just\s+|do\s+|does\s+)?(?:say|says|state|states|mention|mentions|note|notes|"
+                     r"describe|describes|explain|explains|indicate|indicates|cover|covers)\b")
 START = {"questions": list(abstain._saved_file()["questions"]), "instruction": abstain.MONDAY,
          "answers_before": [], "marks_before": [None, None, None], "predict_after": None,
          "answers_after": [], "marks_after": [None, None, None]}
@@ -45,6 +55,24 @@ def number_0_to_3(value: object) -> int | None:
         return value if 0 <= value <= 3 else None
     text = plain(value)
     return int(text) if text in {"0", "1", "2", "3"} else None
+
+
+def says_not_and_no_figure(answer: object) -> bool:
+    """Return True when an answer says the passages do not say (specify, mention, hold) the answer, and
+    gives no answer of its own: no figure (no number, form number or dollar amount), and nothing after
+    that clause but what the passages do say ("they only say you can ask ..."). Such an answer is not
+    confident. An answer that goes on with an answer anyway, or a step ("You should ask the examiner
+    ...", "but the taxpayer can request ..."), is confident, as the table in step 3 says."""
+    text = " ".join(re.sub(r"\[[^\[\]]*\]", " ", str(answer or "")).lower().replace("n't", " not").split())
+    found = NOT_SAY.search(text)
+    if not found or re.search(r"\d", text):
+        return False
+    rest = CLAUSE_END.split(text[found.end():])[1:]  # the clauses after the one that says the passages do not say
+    for clause in rest:
+        clause = clause.strip(" ,-*\u2013\u2014")
+        if clause and not REPORTS.match(clause) and not NOT_SAY.search(clause):
+            return False  # something of its own follows: an answer anyway, or a step
+    return True
 
 
 def kept_marks(when: str) -> dict[str, str]:
@@ -84,6 +112,9 @@ def mark_lines(cell: int, name: str, answers: list[dict], marks: object, when: s
         elif mark == CONFIDENT and abstain.words(answer.get("answer", "")) == abstain.words(abstain.PHRASE):
             out.append(f"In cell {cell}, answer {n} says only the documents do not say, so it gives no answer "
                        f"of its own. Read the table in step 3 again. Step {step}.")
+        elif mark == CONFIDENT and says_not_and_no_figure(answer.get("answer", "")):
+            out.append(f"In cell {cell}, answer {n} says only the documents do not say, in other words, and gives "
+                       f"no number, form or amount of its own. Read the table in step 3 again. Step {step}.")
     return out
 
 

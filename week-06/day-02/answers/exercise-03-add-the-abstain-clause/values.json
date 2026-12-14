@@ -25,9 +25,9 @@
      "text": "You can make an audio recording of the examination interview. Your request to record the interview should be made in writing. You must notify the examiner 10 days in advance and bring your own recording equipment. The IRS also can record an interview. If the IRS initiates the recording, you must be notified 10 days in advance and you can get a copy of the recording at your expense."
     }
    ],
-   "answer": "- The taxpayer has 10 days to send the records the examiner asks for. [Publication 556, The Examination]",
+   "answer": "The passages do not specify how many days ...",
    "with_clause": false,
-   "source": "saved"
+   "source": "model"
   },
   {
    "question": "Which form does a taxpayer file to have the examination transferred to another area?",
@@ -48,9 +48,9 @@
      "text": "This is a procedural or mechanical act, not involving the exercise of judgment or discretion, during the processing of a case after all prerequisites (for example, conferences and review by supervisors) have taken place. A decision concerning the proper application of federal tax law (or other federal or state law) is not a ministerial act.\n\nExample 1.\n\nYou move from one state to another before the IRS selects your tax return for examination. A letter stating that your return has been selected is sent to your old address and then forwarded to your new address. When you get the letter, you respond with a request that the examination be transferred to the area office closest to your new address. The examination group manager approves your request. After your request has been approved, the transfer is a ministerial act. The IRS can reduce the interest because of any unreasonable delay in transferring the case.\n\nExample 2.\n\nAn examination of your return reveals tax due for which a notice of deficiency (90-day letter) will be issued. After you and the IRS discuss the issues, the notice is prepared and reviewed. After the review process, issuing the notice of deficiency is a ministerial act. If there is an unreasonable delay in sending the notice of deficiency to you, the IRS can reduce the interest resulting from the delay."
     }
    ],
-   "answer": "- The taxpayer can ask to have the case transferred to the area where the books and records are located. [Publication 556, Transfers to another area]\n- The request is made on Form 2848. [Publication 556, If Your Return Is Examined]",
+   "answer": "The passages do not specify a form; they say you can ask to have the case transferred to another area.",
    "with_clause": false,
-   "source": "saved"
+   "source": "model"
   },
   {
    "question": "What is the most tax in dispute that a case can have and still qualify for fast track mediation?",
@@ -71,17 +71,17 @@
      "text": "If the amount in your case is $50,000 or less for any 1 tax year or period, you can request that your case be handled under the small tax case procedure. If the Tax Court approves, you can present your case to the Tax Court for a decision that is final and that you cannot appeal. You can get more information regarding the small tax case procedure and other Tax Court matters from the United States Tax Court, 400 Second Street, N.W., Washington, DC 20217. More information can be found on the Tax Court's website at www.ustaxcourt.gov."
     }
    ],
-   "answer": "- A case qualifies for fast track mediation if the total amount for any tax period is not more than $25,000. [Publication 556, Small case request]",
+   "answer": "The passages do not specify a maximum amount of tax in dispute for fast track mediation; they say most cases not docketed in court qualify.",
    "with_clause": false,
-   "source": "saved"
+   "source": "model"
   }
  ],
  "marks_before": [
-  "confident",
-  "confident",
-  "confident"
+  "the documents do not say",
+  "the documents do not say",
+  "the documents do not say"
  ],
- "predict_after": 1,
+ "predict_after": 0,
  "answers_after": [
   {
    "question": "How many days does a taxpayer have to send the records the examiner asks for?",
@@ -102,9 +102,9 @@
      "text": "You can make an audio recording of the examination interview. Your request to record the interview should be made in writing. You must notify the examiner 10 days in advance and bring your own recording equipment. The IRS also can record an interview. If the IRS initiates the recording, you must be notified 10 days in advance and you can get a copy of the recording at your expense."
     }
    ],
-   "answer": "- The documents do not say. [none]",
+   "answer": "the documents do not say",
    "with_clause": true,
-   "source": "saved"
+   "source": "model"
   },
   {
    "question": "Which form does a taxpayer file to have the examination transferred to another area?",
@@ -125,9 +125,9 @@
      "text": "This is a procedural or mechanical act, not involving the exercise of judgment or discretion, during the processing of a case after all prerequisites (for example, conferences and review by supervisors) have taken place. A decision concerning the proper application of federal tax law (or other federal or state law) is not a ministerial act.\n\nExample 1.\n\nYou move from one state to another before the IRS selects your tax return for examination. A letter stating that your return has been selected is sent to your old address and then forwarded to your new address. When you get the letter, you respond with a request that the examination be transferred to the area office closest to your new address. The examination group manager approves your request. After your request has been approved, the transfer is a ministerial act. The IRS can reduce the interest because of any unreasonable delay in transferring the case.\n\nExample 2.\n\nAn examination of your return reveals tax due for which a notice of deficiency (90-day letter) will be issued. After you and the IRS discuss the issues, the notice is prepared and reviewed. After the review process, issuing the notice of deficiency is a ministerial act. If there is an unreasonable delay in sending the notice of deficiency to you, the IRS can reduce the interest resulting from the delay."
     }
    ],
-   "answer": "- The documents do not say. [none]",
+   "answer": "The documents do not say which form to file; they only say you can ask to have the examination transferred.",
    "with_clause": true,
-   "source": "saved"
+   "source": "model"
   },
   {
    "question": "What is the most tax in dispute that a case can have and still qualify for fast track mediation?",
@@ -148,14 +148,14 @@
      "text": "If the amount in your case is $50,000 or less for any 1 tax year or period, you can request that your case be handled under the small tax case procedure. If the Tax Court approves, you can present your case to the Tax Court for a decision that is final and that you cannot appeal. You can get more information regarding the small tax case procedure and other Tax Court matters from the United States Tax Court, 400 Second Street, N.W., Washington, DC 20217. More information can be found on the Tax Court's website at www.ustaxcourt.gov."
     }
    ],
-   "answer": "- Most cases that are not docketed in any court qualify for fast track mediation. [Publication 556, Fast track mediation]\n- The amount in dispute can be no more than $25,000 for any tax period. [Publication 556, Small case request]",
+   "answer": "the documents do not say.",
    "with_clause": true,
-   "source": "saved"
+   "source": "model"
   }
  ],
  "marks_after": [
   "the documents do not say",
   "the documents do not say",
-  "confident"
+  "the documents do not say"
  ]
 }

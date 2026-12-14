@@ -131,7 +131,8 @@ def _query(question: str, index: str, k: int) -> list[dict[str, str]]:
     if not _in_databricks():
         raise RuntimeError("this notebook does not run in Databricks")
     found = _workspace().vector_search_indexes.query_index(
-        index_name=index, columns=COLUMNS, query_text=question, num_results=k)
+        index_name=index, columns=COLUMNS, query_text=question, num_results=k,
+        filters_json=json.dumps({"access_label": ["public"]}))  # only public passages: later in the week the index also holds restricted ones
     names = [column.name for column in found.manifest.columns]
     rows = (found.result.data_array if found.result else None) or []
     # The service returns the rows nearest first; the last column is a score, which the course does not use.

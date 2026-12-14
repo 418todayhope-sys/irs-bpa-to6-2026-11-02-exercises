@@ -10,9 +10,9 @@
 
 **Done when:** cell 9 prints `Done:`: ten rows marked hit or miss, and the hit rate over ten.
 
-**Optional part:** Finished early? In cell 10, ask a missed question again in plain words. Cell 9 does not check it.
+**Optional part:** Finished early? In cell 10, ask one row's question again in other words, and see whether its expected passage stays in the top 3. Cell 9 does not check it.
 
-**Cells:** a cell's number is the `# N.` comment on its first line.
+**Cells:** Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
 **What you need to know first:**
 
@@ -68,7 +68,8 @@ schema = "learner_NN"
 import os, sys
 sys.path.insert(0, os.getcwd())  # finds evaluation.py and check.py beside this notebook. You do not need to change it.
 assert schema.strip() and schema.strip().lower() != "learner_nn", "Type your own schema, such as learner_07, in place of learner_NN."
-import evaluation
+import importlib, evaluation
+importlib.reload(evaluation)  # after a Pull, use the new file, not the copy Python kept from before
 
 index_name, questions = evaluation.start(spark, schema)
 ```
@@ -93,7 +94,7 @@ display(evaluation.search_table(questions, results))
 
 Why: you decide each mark by reading the row.
 
-1. In cell 2's table, compare each row's expected passage with its `1st`, `2nd` and `3rd` passages, by document and section.
+1. In cell 2's table, compare each row's expected passage with its `1st`, `2nd` and `3rd` passages, by document and section. The table is wider than the screen: scroll it right to see the `2nd` and `3rd` columns.
 2. In cell 3, type `"hit"` or `"miss"` for each row, in place of `None`.
 3. Run cell 3.
 
@@ -101,6 +102,8 @@ Why: you decide each mark by reading the row.
 |---|---|---|
 | The expected passage is `1st`, `2nd` or `3rd` | `"hit"` | The place does not matter: 1st and 3rd count the same. |
 | The expected passage is in none of the three columns | `"miss"` | The grounded prompt carries the top 3 passages, so a passage in 4th place never reaches the model. |
+
+On the course's index, all eight rows can be hits. That is a real result: mark what your table shows. The optional cell 10 shows how a question in other words can become a miss.
 
 You should see nothing printed. Cell 3 only keeps your marks.
 
@@ -126,7 +129,7 @@ Why: one number for the whole set.
 
 1. Run cell 4, the marking cell.
 
-You should see one line for each row with its mark, then a line such as `Hit rate: 6 of 8, which is 75%.`, then `Saved: 8 rows in course.learner_NN.evaluation_marks.` with your number. If a row has no mark, cell 4 names it and saves nothing.
+You should see one line for each row with its mark, then a line such as `Hit rate: 8 of 8, which is 100%.`, then `Saved: 8 rows in course.learner_NN.evaluation_marks.` with your number. If a row has no mark, cell 4 names it and saves nothing.
 
 Notebook cell 4:
 
@@ -178,7 +181,7 @@ For the section `Repeat examinations`: "The same deductions were checked last ye
 
 Why: the same rule marks your two rows.
 
-1. In cell 6's table, compare each row's expected passage with its three passages, by document and section.
+1. In cell 6's table, compare each row's expected passage with its three passages, by document and section. Scroll the table right to see the `2nd` and `3rd` columns.
 2. In cell 7, type `"hit"` or `"miss"` for rows 9 and 10.
 3. Run cell 7.
 
@@ -225,7 +228,8 @@ Notebook cell 9:
 # 9. Check. You do not need to read this code. It runs check.py, beside this notebook.
 import os, sys
 sys.path.insert(0, os.getcwd())
-import check
+import importlib, check
+importlib.reload(check)  # after a Pull, use the new file, not the copy Python kept from before
 
 print(check.in_notebook(globals(), spark))
 ```
@@ -234,14 +238,14 @@ print(check.in_notebook(globals(), spark))
 
 Optional: cell 9 does not check it.
 
-1. In cell 10, type the number of a row you marked a miss. If no row was a miss, type the row whose expected passage came 3rd.
-2. Type that question again in plain words, as an examiner would say it.
-3. Run cell 10. Is the expected passage now among the three?
+1. In cell 10, type the number of a row you marked a miss. If no row was a miss, type `4`.
+2. Type that row's question again in other words, as an examiner would say it. For a miss, try plainer words. For a hit, try words that share less with its passage, such as row 4 as "I said yes to the audit changes. How many days do I have to pay the bill?"
+3. Run cell 10. Is the expected passage among the three now? A hit can become a miss.
 
 Notebook cell 10:
 
 ```python
-# 10. Optional: a missed row's question, rewritten in plain words.
+# 10. Optional: a row's question, asked again in other words.
 missed_row = None
 new_question = None
 

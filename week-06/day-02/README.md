@@ -1,6 +1,6 @@
 # Week 6, day 2: measure the search, give each answer one mark, and have the system say when the documents do not say
 
-Three exercises, in order. Each runs in the class's Databricks workspace: open your Git folder of the course, pull, and open the exercise's notebook from it. Each starts from what the course gives, so you can do any of them without the one before. The questions are about public IRS procedure documents; the saved answers in exercises 2 and 3 are given by the course.
+Three exercises, in order. Each runs in the class's Databricks workspace: open your Git folder of the course, pull, and open the exercise's notebook from it. Each starts from what the course gives, so you can do any of them without the one before. The questions are about public IRS procedure documents; the saved answers in exercises 2 and 3 are given by the course. The trainer sets the day up first with [`../setup/day-02-setup.md`](../setup/day-02-setup.md).
 
 Cell numbers here are the `# N.` at the top of each cell, not the gray numbers Databricks shows.
 
